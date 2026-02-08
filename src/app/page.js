@@ -210,7 +210,7 @@ export default function AdminDashboard() {
                     <div className="flex space-x-4">
                         <button
                             onClick={() => setShowingActive(!showingActive)}
-                            className="px-4 py-2 bg-orange-100 text-gray-900 rounded-md hover:bg-orange-200 border border-orange-200 transition-colors"
+                            className="px-4 py-2 bg-gray-100 text-gray-900 rounded-md hover:bg-gray-200 border border-gray-200 transition-colors"
                         >
                             {showingActive
                                 ? "View All EOIs"
@@ -227,7 +227,7 @@ export default function AdminDashboard() {
 
                 {/* Statistics Overview */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                    <div className="bg-orange-50 shadow-md rounded-lg p-6 border border-orange-100">
+                    <div className="bg-gray-50 shadow-md rounded-lg p-6 border border-gray-100">
                         <div className="text-gray-700 text-sm font-medium">
                             Active Processes
                         </div>
@@ -236,7 +236,7 @@ export default function AdminDashboard() {
                         </div>
                     </div>
 
-                    <div className="bg-orange-50 shadow-md rounded-lg p-6 border border-orange-100">
+                    <div className="bg-gray-50 shadow-md rounded-lg p-6 border border-gray-100">
                         <div className="text-gray-700 text-sm font-medium">
                             Total Students
                         </div>
@@ -245,7 +245,7 @@ export default function AdminDashboard() {
                         </div>
                     </div>
 
-                    <div className="bg-orange-50 shadow-md rounded-lg p-6 border border-orange-100">
+                    <div className="bg-gray-50 shadow-md rounded-lg p-6 border border-gray-100">
                         <div className="text-gray-700 text-sm font-medium">
                             Placed Students
                         </div>
@@ -254,7 +254,7 @@ export default function AdminDashboard() {
                         </div>
                     </div>
 
-                    <div className="bg-orange-50 shadow-md rounded-lg p-6 border border-orange-100">
+                    <div className="bg-gray-50 shadow-md rounded-lg p-6 border border-gray-100">
                         <div className="text-gray-700 text-sm font-medium">
                             Placement %
                         </div>
@@ -304,7 +304,7 @@ export default function AdminDashboard() {
                             <div className="bg-white shadow-md rounded-lg overflow-hidden border border-gray-200">
                                 <div className="overflow-x-auto">
                                     <table className="min-w-full divide-y divide-gray-200">
-                                        <thead className="bg-orange-50">
+                                        <thead className="bg-gray-50">
                                             <tr>
                                                 <th
                                                     scope="col"
@@ -443,7 +443,7 @@ export default function AdminDashboard() {
                                                                               key={
                                                                                   batch
                                                                               }
-                                                                              className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-800 mr-1 mb-1"
+                                                                              className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 mr-1 mb-1"
                                                                           >
                                                                               {
                                                                                   batch
@@ -503,7 +503,7 @@ export default function AdminDashboard() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
                     <Link
                         href="/students"
-                        className="group block p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-orange-100 hover:border-orange-200"
+                        className="group block p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-gray-100 hover:border-gray-200"
                     >
                         <h2 className="mb-2 text-xl font-semibold text-gray-900">
                             Manage Students{" "}
@@ -518,7 +518,7 @@ export default function AdminDashboard() {
                     </Link>
                     <Link
                         href="/companies"
-                        className="group block p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-orange-100 hover:border-orange-200"
+                        className="group block p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-gray-100 hover:border-gray-200"
                     >
                         <h2 className="mb-2 text-xl font-semibold text-gray-900">
                             Manage Companies{" "}
@@ -533,7 +533,7 @@ export default function AdminDashboard() {
                     </Link>
                     <Link
                         href="/reports"
-                        className="group block p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-orange-100 hover:border-orange-200"
+                        className="group block p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-gray-100 hover:border-gray-200"
                     >
                         <h2 className="mb-2 text-xl font-semibold text-gray-900">
                             Student Placement Reports{" "}
