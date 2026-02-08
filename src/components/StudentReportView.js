@@ -146,26 +146,26 @@ export default function StudentReportView({ student, reportData }) {
     };
 
     return (
-        <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden">
+        <div className="bg-white shadow-md rounded-lg overflow-hidden border border-gray-200">
             {/* Student Information Header */}
-            <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-                <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200">
+            <div className="px-6 py-4 border-b border-gray-200 bg-orange-50">
+                <h2 className="text-2xl font-bold text-gray-900">
                     {student.name} ({student.rollNumber})
                 </h2>
                 <div className="flex flex-wrap gap-4 mt-2">
-                    <p className="text-gray-600 dark:text-gray-400">
+                    <p className="text-gray-700">
                         <span className="font-medium">Branch:</span>{" "}
                         {student.branch}
                     </p>
-                    <p className="text-gray-600 dark:text-gray-400">
+                    <p className="text-gray-700">
                         <span className="font-medium">CGPA:</span>{" "}
                         {student.cgpa.toFixed(2)}
                     </p>
-                    <p className="text-gray-600 dark:text-gray-400">
+                    <p className="text-gray-700">
                         <span className="font-medium">Batch:</span>{" "}
                         {student.passingOutYear}
                     </p>
-                    <p className="text-gray-600 dark:text-gray-400">
+                    <p className="text-gray-700">
                         <span className="font-medium">Placement Status:</span>{" "}
                         {student.placed ? "Placed" : "Not Placed"}
                     </p>
@@ -173,33 +173,30 @@ export default function StudentReportView({ student, reportData }) {
             </div>
 
             {/* Tab Navigation */}
-            <div className="flex border-b border-gray-200 dark:border-gray-700">
+            <div className="flex border-b border-gray-200">
                 <button
-                    className={`px-6 py-3 text-sm font-medium ${
-                        activeTab === "overview"
-                            ? "border-b-2 border-blue-500 text-blue-600 dark:text-blue-400"
-                            : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-                    }`}
+                    className={`px-6 py-3 text-sm font-medium ${activeTab === "overview"
+                        ? "border-b-2 border-orange-500 text-orange-600"
+                        : "text-gray-600 hover:text-gray-800"
+                        }`}
                     onClick={() => setActiveTab("overview")}
                 >
                     Overview
                 </button>
                 <button
-                    className={`px-6 py-3 text-sm font-medium ${
-                        activeTab === "applications"
-                            ? "border-b-2 border-blue-500 text-blue-600 dark:text-blue-400"
-                            : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-                    }`}
+                    className={`px-6 py-3 text-sm font-medium ${activeTab === "applications"
+                        ? "border-b-2 border-orange-500 text-orange-600"
+                        : "text-gray-600 hover:text-gray-800"
+                        }`}
                     onClick={() => setActiveTab("applications")}
                 >
                     Applications
                 </button>
                 <button
-                    className={`px-6 py-3 text-sm font-medium ${
-                        activeTab === "analytics"
-                            ? "border-b-2 border-blue-500 text-blue-600 dark:text-blue-400"
-                            : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-                    }`}
+                    className={`px-6 py-3 text-sm font-medium ${activeTab === "analytics"
+                        ? "border-b-2 border-orange-500 text-orange-600"
+                        : "text-gray-600 hover:text-gray-800"
+                        }`}
                     onClick={() => setActiveTab("analytics")}
                 >
                     Analytics
@@ -213,28 +210,28 @@ export default function StudentReportView({ student, reportData }) {
                     <div className="space-y-8">
                         {/* Stats Cards */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border-l-4 border-blue-500 border-y border-r border-gray-100 dark:border-gray-700">
-                                <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Applications</h3>
-                                <p className="text-3xl font-bold text-gray-800 dark:text-gray-100 mt-2">{stats.totalApplications}</p>
+                            <div className="bg-orange-50 p-6 rounded-xl shadow-sm border-l-4 border-blue-500 border-y border-r border-orange-100">
+                                <h3 className="text-sm font-medium text-gray-700">Total Applications</h3>
+                                <p className="text-3xl font-bold text-gray-900 mt-2">{stats.totalApplications}</p>
                             </div>
-                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border-l-4 border-emerald-500 border-y border-r border-gray-100 dark:border-gray-700">
-                                <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Shortlisted</h3>
-                                <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-2">{stats.shortlisted}</p>
+                            <div className="bg-orange-50 p-6 rounded-xl shadow-sm border-l-4 border-emerald-500 border-y border-r border-orange-100">
+                                <h3 className="text-sm font-medium text-gray-700">Shortlisted</h3>
+                                <p className="text-3xl font-bold text-emerald-600 mt-2">{stats.shortlisted}</p>
                             </div>
-                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border-l-4 border-red-500 border-y border-r border-gray-100 dark:border-gray-700">
-                                <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Rejected</h3>
-                                <p className="text-3xl font-bold text-red-600 dark:text-red-400 mt-2">{stats.rejected}</p>
+                            <div className="bg-orange-50 p-6 rounded-xl shadow-sm border-l-4 border-red-500 border-y border-r border-orange-100">
+                                <h3 className="text-sm font-medium text-gray-700">Rejected</h3>
+                                <p className="text-3xl font-bold text-red-600 mt-2">{stats.rejected}</p>
                             </div>
-                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border-l-4 border-violet-500 border-y border-r border-gray-100 dark:border-gray-700">
-                                <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Selected</h3>
-                                <p className="text-3xl font-bold text-violet-600 dark:text-violet-400 mt-2">{stats.selected}</p>
+                            <div className="bg-orange-50 p-6 rounded-xl shadow-sm border-l-4 border-violet-500 border-y border-r border-orange-100">
+                                <h3 className="text-sm font-medium text-gray-700">Selected</h3>
+                                <p className="text-3xl font-bold text-violet-600 mt-2">{stats.selected}</p>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             {/* Status Breakdown Chart */}
-                            <div className="p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 flex flex-col items-center">
-                                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-6 self-start">
+                            <div className="p-6 bg-white rounded-xl shadow-lg border border-orange-100 flex flex-col items-center">
+                                <h3 className="text-lg font-semibold text-gray-900 mb-6 self-start">
                                     Status Breakdown
                                 </h3>
                                 <div className="w-full max-w-xs h-64">
@@ -252,7 +249,7 @@ export default function StudentReportView({ student, reportData }) {
                                                         padding: 20,
                                                         usePointStyle: true,
                                                         pointStyle: "circle",
-                                                        color: document.documentElement.classList.contains("dark") ? "#ffffff" : "#e7e6e6"
+                                                        color: "#374151"
                                                     },
                                                 },
                                             },
@@ -262,13 +259,13 @@ export default function StudentReportView({ student, reportData }) {
                             </div>
 
                             {/* Summary Text */}
-                            <div className="p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700">
-                                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">
+                            <div className="p-6 bg-white rounded-xl shadow-lg border border-orange-100">
+                                <h3 className="text-lg font-semibold text-gray-900 mb-4">
                                     Quick Summary
                                 </h3>
-                                <div className="space-y-4 text-gray-600 dark:text-white">
+                                <div className="space-y-4 text-gray-700">
                                     <p className="flex justify-between items-center">
-                                        <span className="font-medium text-gray-900 dark:text-white">Conversion Rate:</span>
+                                        <span className="font-medium text-gray-900">Conversion Rate:</span>
                                         <span className="font-bold text-lg">
                                             {stats.totalApplications > 0
                                                 ? ((stats.selected / stats.totalApplications) * 100).toFixed(1) + '%'
@@ -276,14 +273,14 @@ export default function StudentReportView({ student, reportData }) {
                                         </span>
                                     </p>
                                     <p className="flex justify-between items-center">
-                                        <span className="font-medium text-gray-900 dark:text-white">Active Applications:</span>
-                                        <span className="font-bold text-lg text-emerald-600 dark:text-emerald-400">{stats.shortlisted}</span>
+                                        <span className="font-medium text-gray-900">Active Applications:</span>
+                                        <span className="font-bold text-lg text-emerald-600">{stats.shortlisted}</span>
                                     </p>
-                                    <div className="pt-4 mt-4 border-t border-gray-100 dark:border-gray-700">
+                                    <div className="pt-4 mt-4 border-t border-gray-200">
                                         <p className="text-sm leading-relaxed">
-                                            This student has applied to <span className="font-semibold text-gray-900 dark:text-white">{stats.totalApplications}</span> companies.
-                                            Currently, they have cleared rounds in <span className="font-semibold text-emerald-600 dark:text-emerald-400">{stats.shortlisted}</span> processes
-                                            and have faced rejection in <span className="font-semibold text-red-600 dark:text-red-400">{stats.rejected}</span>.
+                                            This student has applied to <span className="font-semibold text-gray-900">{stats.totalApplications}</span> companies.
+                                            Currently, they have cleared rounds in <span className="font-semibold text-emerald-600">{stats.shortlisted}</span> processes
+                                            and have faced rejection in <span className="font-semibold text-red-600">{stats.rejected}</span>.
                                         </p>
                                     </div>
                                 </div>
@@ -297,65 +294,64 @@ export default function StudentReportView({ student, reportData }) {
                     <div className="space-y-6">
                         {applications.length > 0 ? (
                             <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                    <thead className="bg-gray-50 dark:bg-gray-700">
+                                <table className="min-w-full divide-y divide-gray-200">
+                                    <thead className="bg-orange-50">
                                         <tr>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                                                 Company
                                             </th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                                                 Job Title
                                             </th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                                                 Type
                                             </th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                                                 Current Round
                                             </th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                                                 Status
                                             </th>
                                         </tr>
                                     </thead>
-                                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                    <tbody className="bg-white divide-y divide-gray-200">
                                         {applications.map((app) => {
                                             const lastRound =
                                                 app.rounds[
-                                                    app.rounds.length - 1
+                                                app.rounds.length - 1
                                                 ] || {};
                                             return (
                                                 <tr
                                                     key={app.processId}
-                                                    className="hover:bg-gray-50 dark:hover:bg-gray-700"
+                                                    className="hover:bg-orange-50 transition-colors"
                                                 >
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                                         {app.companyName}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
                                                         {app.jobTitle}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
                                                         {app.employmentType ||
                                                             "N/A"}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
                                                         {lastRound?.name ||
                                                             "N/A"}
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                         <span
-                                                            className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                                                lastRound?.studentStatus ===
+                                                            className={`px-2 py-1 rounded-full text-xs font-medium ${lastRound?.studentStatus ===
                                                                 "shortlisted"
-                                                                    ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                                                                ? "bg-green-100 text-green-800"
+                                                                : lastRound?.studentStatus ===
+                                                                    "rejected"
+                                                                    ? "bg-red-100 text-red-800"
                                                                     : lastRound?.studentStatus ===
-                                                                      "rejected"
-                                                                    ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                                                                    : lastRound?.studentStatus ===
-                                                                      "selected"
-                                                                    ? "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-                                                                    : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-                                                            }`}
+                                                                        "selected"
+                                                                        ? "bg-purple-100 text-purple-800"
+                                                                        : "bg-gray-100 text-gray-800"
+                                                                }`}
                                                         >
                                                             {lastRound?.studentStatus ||
                                                                 "N/A"}
@@ -368,27 +364,27 @@ export default function StudentReportView({ student, reportData }) {
                                 </table>
                             </div>
                         ) : (
-                            <div className="text-center py-8 text-gray-500 dark:text-gray-400">
+                            <div className="text-center py-8 text-gray-600">
                                 No applications found for this student.
                             </div>
                         )}
 
-                        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700">
-                            <h3 className="text-lg font-medium text-gray-800 dark:text-gray-200 mb-4">
+                        <div className="bg-white p-6 rounded-lg border border-orange-100">
+                            <h3 className="text-lg font-medium text-gray-900 mb-4">
                                 Application History
                             </h3>
 
                             {applications.map((app) => (
                                 <div
                                     key={app.processId}
-                                    className="mb-6 pb-6 border-b border-gray-200 dark:border-gray-700 last:border-0 last:mb-0 last:pb-0"
+                                    className="mb-6 pb-6 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0"
                                 >
-                                    <h4 className="text-md font-medium text-gray-800 dark:text-gray-200 mb-2">
+                                    <h4 className="text-md font-medium text-gray-900 mb-2">
                                         {app.companyName} - {app.jobTitle}
                                     </h4>
 
                                     <div className="relative">
-                                        <div className="absolute left-4 top-0 w-0.5 h-full bg-gray-200 dark:bg-gray-600"></div>
+                                        <div className="absolute left-4 top-0 w-0.5 h-full bg-orange-200"></div>
 
                                         {app.rounds.map((round, index) => (
                                             <div
@@ -397,38 +393,36 @@ export default function StudentReportView({ student, reportData }) {
                                             >
                                                 <div className="flex items-center mb-1">
                                                     <div
-                                                        className={`absolute left-4 -translate-x-1/2 w-2.5 h-2.5 rounded-full ${
+                                                        className={`absolute left-4 -translate-x-1/2 w-2.5 h-2.5 rounded-full ${round.studentStatus ===
+                                                            "shortlisted" ||
                                                             round.studentStatus ===
-                                                                "shortlisted" ||
-                                                            round.studentStatus ===
-                                                                "selected"
-                                                                ? "bg-green-500"
-                                                                : round.studentStatus ===
-                                                                  "rejected"
+                                                            "selected"
+                                                            ? "bg-green-500"
+                                                            : round.studentStatus ===
+                                                                "rejected"
                                                                 ? "bg-red-500"
                                                                 : "bg-gray-500"
-                                                        }`}
+                                                            }`}
                                                     ></div>
-                                                    <h5 className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                                                    <h5 className="text-sm font-medium text-gray-900">
                                                         {round.name}
                                                     </h5>
                                                 </div>
 
                                                 <div className="ml-2">
-                                                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                    <p className="text-xs text-gray-700">
                                                         Status:
                                                         <span
-                                                            className={`ml-1 ${
+                                                            className={`ml-1 ${round.studentStatus ===
+                                                                "shortlisted" ||
                                                                 round.studentStatus ===
-                                                                    "shortlisted" ||
-                                                                round.studentStatus ===
-                                                                    "selected"
-                                                                    ? "text-green-500"
-                                                                    : round.studentStatus ===
-                                                                      "rejected"
-                                                                    ? "text-red-500"
-                                                                    : "text-gray-500"
-                                                            }`}
+                                                                "selected"
+                                                                ? "text-green-600"
+                                                                : round.studentStatus ===
+                                                                    "rejected"
+                                                                    ? "text-red-600"
+                                                                    : "text-gray-600"
+                                                                }`}
                                                         >
                                                             {
                                                                 round.studentStatus
@@ -436,12 +430,12 @@ export default function StudentReportView({ student, reportData }) {
                                                         </span>
                                                     </p>
                                                     {round.score && (
-                                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                        <p className="text-xs text-gray-700">
                                                             Score: {round.score}
                                                         </p>
                                                     )}
                                                     {round.feedback && (
-                                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                        <p className="text-xs text-gray-700">
                                                             Feedback:{" "}
                                                             {round.feedback}
                                                         </p>
@@ -460,8 +454,8 @@ export default function StudentReportView({ student, reportData }) {
                 {activeTab === "analytics" && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         {/* Application Status */}
-                        <div className="p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 flex flex-col items-center">
-                            <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-6 self-start">
+                        <div className="p-6 bg-white rounded-xl shadow-lg border border-orange-100 flex flex-col items-center">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-6 self-start">
                                 Application Status Distribution
                             </h3>
                             <div className="w-full max-w-xs h-64">
@@ -478,7 +472,7 @@ export default function StudentReportView({ student, reportData }) {
                                                     padding: 20,
                                                     usePointStyle: true,
                                                     pointStyle: "circle",
-                                                    color: document.documentElement.classList.contains("dark") ? "#ffffff" : "#4b5563"
+                                                    color: "#374151"
                                                 },
                                             },
                                         },
@@ -488,8 +482,8 @@ export default function StudentReportView({ student, reportData }) {
                         </div>
 
                         {/* Round Progression */}
-                        <div className="p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 flex flex-col items-center">
-                            <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-6 self-start">
+                        <div className="p-6 bg-white rounded-xl shadow-lg border border-orange-100 flex flex-col items-center">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-6 self-start">
                                 Round Progression
                             </h3>
                             <div className="w-full max-w-xs h-64">
@@ -506,7 +500,7 @@ export default function StudentReportView({ student, reportData }) {
                                                     padding: 20,
                                                     usePointStyle: true,
                                                     pointStyle: "circle",
-                                                    color: document.documentElement.classList.contains("dark") ? "#ffffff" : "#4b5563"
+                                                    color: "#374151"
                                                 },
                                             },
                                         },
@@ -516,8 +510,8 @@ export default function StudentReportView({ student, reportData }) {
                         </div>
 
                         {/* Employment Type Distribution */}
-                        <div className="col-span-1 md:col-span-2 p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700">
-                            <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-6">
+                        <div className="col-span-1 md:col-span-2 p-6 bg-white rounded-xl shadow-lg border border-orange-100">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-6">
                                 Applications by Employment Type
                             </h3>
                             <div className="w-full h-64">
@@ -536,15 +530,15 @@ export default function StudentReportView({ student, reportData }) {
                                                 beginAtZero: true,
                                                 ticks: {
                                                     stepSize: 1,
-                                                    color: document.documentElement.classList.contains("dark") ? "#9ca3af" : "#4b5563"
+                                                    color: "#374151"
                                                 },
                                                 grid: {
-                                                    color: document.documentElement.classList.contains("dark") ? "#374151" : "#e5e7eb"
+                                                    color: "#e5e7eb"
                                                 }
                                             },
                                             x: {
                                                 ticks: {
-                                                    color: document.documentElement.classList.contains("dark") ? "#9ca3af" : "#4b5563"
+                                                    color: "#374151"
                                                 },
                                                 grid: {
                                                     display: false

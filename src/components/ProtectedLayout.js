@@ -18,8 +18,8 @@ export default function ProtectedLayout({ children }) {
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
-                <div className="loader w-16 h-16 border-4 border-gray-300 border-dashed rounded-full"></div>
+            <div className="flex items-center justify-center h-screen bg-gray-50">
+                <div className="loader w-16 h-16 border-4 border-gray-200 border-dashed rounded-full"></div>
                 <style jsx>{`
                     .loader {
                         border-top-color: #3498db;

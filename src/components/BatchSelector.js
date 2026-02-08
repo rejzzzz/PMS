@@ -25,19 +25,19 @@ export default function BatchSelector({ selectedBatches, onChange }) {
             styles={{
                 control: (provided, state) => ({
                     ...provided,
-                    backgroundColor: "var(--tw-bg-opacity-input, #1f2937)",
-                    borderColor: state.isFocused ? "#4f46e5" : "#4B5563",
+                    backgroundColor: "var(--color-background-light)",
+                    borderColor: state.isFocused ? "#4f46e5" : "#d1d5db",
                     boxShadow: state.isFocused
                         ? "0 0 0 1px #4f46e5"
                         : undefined,
                     "&:hover": {
                         borderColor: "#4f46e5",
                     },
-                    color: "white",
+                    color: "black",
                 }),
                 menu: (provided) => ({
                     ...provided,
-                    backgroundColor: "#1f2937",
+                    backgroundColor: "var(--color-background-light)",
                     zIndex: 999,
                 }),
                 option: (provided, state) => ({
@@ -45,40 +45,40 @@ export default function BatchSelector({ selectedBatches, onChange }) {
                     backgroundColor: state.isSelected
                         ? "#4f46e5"
                         : state.isFocused
-                        ? "#374151"
-                        : "#1f2937",
-                    color: "white",
+                          ? "#e5e7eb"
+                          : "var(--color-background-light)",
+                    color: state.isSelected ? "white" : "black",
                     "&:active": {
                         backgroundColor: "#4f46e5",
                     },
                 }),
                 multiValue: (provided) => ({
                     ...provided,
-                    backgroundColor: "#3b82f6",
+                    backgroundColor: "#dbeafe",
                 }),
                 multiValueLabel: (provided) => ({
                     ...provided,
-                    color: "white",
+                    color: "black",
                 }),
                 multiValueRemove: (provided) => ({
                     ...provided,
-                    color: "white",
+                    color: "black",
                     "&:hover": {
-                        backgroundColor: "#2563eb",
-                        color: "white",
+                        backgroundColor: "#bfdbfe",
+                        color: "black",
                     },
                 }),
                 input: (provided) => ({
                     ...provided,
-                    color: "white",
+                    color: "black",
                 }),
                 placeholder: (provided) => ({
                     ...provided,
-                    color: "#9CA3AF",
+                    color: "#6b7280",
                 }),
                 singleValue: (provided) => ({
                     ...provided,
-                    color: "white",
+                    color: "black",
                 }),
             }}
             theme={(theme) => ({

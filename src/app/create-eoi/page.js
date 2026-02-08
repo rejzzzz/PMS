@@ -123,7 +123,7 @@ export default function CreateEOI() {
             selectedBatchYears.length === 0
         ) {
             setError(
-                "Please fill in all required fields and select at least one batch"
+                "Please fill in all required fields and select at least one batch",
             );
             setIsGenerating(false);
             return;
@@ -298,7 +298,7 @@ Senior Training & Placement Officer
             if (eoiPreview) {
                 const updatedEoiBody = eoiPreview.body.replace(
                     /\[.*?academic details.*?\]\(.*?\)/,
-                    `[**link to fill your academic details**](${data.formURL})`
+                    `[**link to fill your academic details**](${data.formURL})`,
                 );
                 setEoiPreview({ ...eoiPreview, body: updatedEoiBody });
             }
@@ -334,14 +334,14 @@ Senior Training & Placement Officer
             // Try to extract from URL
             // Try the prefixed format first (e/...)
             const prefixMatch = manualFormLink.match(
-                /\/forms\/d\/e\/([a-zA-Z0-9_-]+)\//
+                /\/forms\/d\/e\/([a-zA-Z0-9_-]+)\//,
             );
             if (prefixMatch && prefixMatch[1]) {
                 formId = prefixMatch[1];
             } else {
                 // Try direct format
                 const directMatch = manualFormLink.match(
-                    /\/forms\/d\/([a-zA-Z0-9_-]+)/
+                    /\/forms\/d\/([a-zA-Z0-9_-]+)/,
                 );
                 if (directMatch && directMatch[1]) {
                     formId = directMatch[1];
@@ -351,7 +351,7 @@ Senior Training & Placement Officer
 
         if (!formId) {
             setError(
-                "Could not extract a valid Form ID from the link. Please enter the Form ID manually."
+                "Could not extract a valid Form ID from the link. Please enter the Form ID manually.",
             );
             return;
         }
@@ -370,7 +370,7 @@ Senior Training & Placement Officer
         if (eoiPreview) {
             const updatedEoiBody = eoiPreview.body.replace(
                 /\[.*?academic details.*?\]\(.*?\)/,
-                `[**link to fill your academic details**](${manualFormLink})`
+                `[**link to fill your academic details**](${manualFormLink})`,
             );
             setEoiPreview({ ...eoiPreview, body: updatedEoiBody });
         }
@@ -423,13 +423,13 @@ Senior Training & Placement Officer
             if (!formId && formLink) {
                 // Extract from URL using same logic as validateManualForm
                 const prefixMatch = formLink.match(
-                    /\/forms\/d\/e\/([a-zA-Z0-9_-]+)\//
+                    /\/forms\/d\/e\/([a-zA-Z0-9_-]+)\//,
                 );
                 if (prefixMatch && prefixMatch[1]) {
                     formId = prefixMatch[1];
                 } else {
                     const directMatch = formLink.match(
-                        /\/forms\/d\/([a-zA-Z0-9_-]+)/
+                        /\/forms\/d\/([a-zA-Z0-9_-]+)/,
                     );
                     if (directMatch && directMatch[1]) {
                         formId = directMatch[1];
@@ -471,7 +471,7 @@ Senior Training & Placement Officer
             if (!processResponse.ok) {
                 const processError = await processResponse.json();
                 throw new Error(
-                    processError.message || "Failed to save EOI process"
+                    processError.message || "Failed to save EOI process",
                 );
             }
 
@@ -498,7 +498,7 @@ Senior Training & Placement Officer
             <div className="flex flex-col space-y-6">
                 {/* Header */}
                 <div className="flex justify-between items-center">
-                    <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
+                    <h1 className="text-3xl font-bold text-black">
                         Create New EOI
                     </h1>
                 </div>
@@ -514,7 +514,7 @@ Senior Training & Placement Officer
                         className={`flex items-center justify-center w-10 h-10 rounded-full ${
                             step >= 1
                                 ? "bg-blue-600 text-white"
-                                : "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
+                                : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
                         }`}
                     >
                         1
@@ -530,7 +530,7 @@ Senior Training & Placement Officer
                         className={`flex items-center justify-center w-10 h-10 rounded-full ${
                             step >= 2
                                 ? "bg-blue-600 text-white"
-                                : "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
+                                : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
                         }`}
                     >
                         2
@@ -546,7 +546,7 @@ Senior Training & Placement Officer
                         className={`flex items-center justify-center w-10 h-10 rounded-full ${
                             step >= 3
                                 ? "bg-blue-600 text-white"
-                                : "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
+                                : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
                         }`}
                     >
                         3
@@ -554,14 +554,14 @@ Senior Training & Placement Officer
                 </div>
                 {/* Step content */}
                 {step === 1 && (
-                    <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
-                        <h2 className="text-xl font-semibold mb-6 text-gray-700 dark:text-white">
+                    <div className="shadow-md rounded-lg p-6 bg-(--color-background-light)">
+                        <h2 className="text-xl font-semibold mb-6 text-black">
                             Company & Job Details
                         </h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="companyName"
                                 >
                                     Company Name *
@@ -573,12 +573,12 @@ Senior Training & Placement Officer
                                     value={formData.companyName}
                                     onChange={handleChange}
                                     required
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                 />
                             </div>
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="website"
                                 >
                                     Company Website
@@ -589,13 +589,13 @@ Senior Training & Placement Officer
                                     name="website"
                                     value={formData.website}
                                     onChange={handleChange}
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                     placeholder="https://example.com"
                                 />
                             </div>
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="linkedinUrl"
                                 >
                                     LinkedIn URL
@@ -606,13 +606,13 @@ Senior Training & Placement Officer
                                     name="linkedinUrl"
                                     value={formData.linkedinUrl}
                                     onChange={handleChange}
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                     placeholder="https://www.linkedin.com/company/example"
                                 />
                             </div>
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="workLocation"
                                 >
                                     Work Location *
@@ -624,13 +624,13 @@ Senior Training & Placement Officer
                                     value={formData.workLocation}
                                     onChange={handleChange}
                                     required
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                     placeholder="Bangalore, Hyderabad, etc."
                                 />
                             </div>
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="jobDesignation"
                                 >
                                     Job Designation *
@@ -642,12 +642,12 @@ Senior Training & Placement Officer
                                     value={formData.jobDesignation}
                                     onChange={handleChange}
                                     required
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                 />
                             </div>
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="employmentType"
                                 >
                                     Type of Employment *
@@ -658,7 +658,7 @@ Senior Training & Placement Officer
                                     value={formData.employmentType}
                                     onChange={handleChange}
                                     required
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                 >
                                     <option value="">Select Type</option>
                                     <option value="SLP+FTE">
@@ -671,7 +671,7 @@ Senior Training & Placement Officer
                             {/* New field: Minimum CGPA */}
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="minCgpa"
                                 >
                                     Minimum CGPA Required
@@ -685,14 +685,14 @@ Senior Training & Placement Officer
                                     step="0.1"
                                     min="0"
                                     max="10"
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                     placeholder="e.g. 7.0"
                                 />
                             </div>
                             {/* New field: Maximum Backlogs */}
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="maxBacklogs"
                                 >
                                     Maximum Backlogs Allowed
@@ -704,13 +704,13 @@ Senior Training & Placement Officer
                                     value={formData.maxBacklogs}
                                     onChange={handleChange}
                                     min="0"
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                     placeholder="e.g. 0"
                                 />
                             </div>
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="stipend"
                                 >
                                     Stipend (₹)
@@ -721,12 +721,12 @@ Senior Training & Placement Officer
                                     name="stipend"
                                     value={formData.stipend}
                                     onChange={handleChange}
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                 />
                             </div>
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="ctc"
                                 >
                                     CTC (LPA)
@@ -737,13 +737,13 @@ Senior Training & Placement Officer
                                     name="ctc"
                                     value={formData.ctc}
                                     onChange={handleChange}
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                     placeholder="e.g. 12-15 LPA"
                                 />
                             </div>
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="otherBenefits"
                                 >
                                     Other Benefits
@@ -754,12 +754,12 @@ Senior Training & Placement Officer
                                     name="otherBenefits"
                                     value={formData.otherBenefits}
                                     onChange={handleChange}
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                 />
                             </div>
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="bond"
                                 >
                                     Bond if any
@@ -770,12 +770,12 @@ Senior Training & Placement Officer
                                     name="bond"
                                     value={formData.bond}
                                     onChange={handleChange}
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                 />
                             </div>
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="eligibilityCriteria"
                                 >
                                     Eligibility Criteria
@@ -786,13 +786,13 @@ Senior Training & Placement Officer
                                     name="eligibilityCriteria"
                                     value={formData.eligibilityCriteria}
                                     onChange={handleChange}
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                     placeholder="Any additional eligibility requirements"
                                 />
                             </div>
                             <div>
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="deadline"
                                 >
                                     Application Deadline *
@@ -804,12 +804,12 @@ Senior Training & Placement Officer
                                     value={formData.deadline}
                                     onChange={handleChange}
                                     required
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                 />
                             </div>
                             {/* Batch Selector Dropdown */}
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-white mb-1">
+                                <label className="block text-sm font-medium text-black mb-1">
                                     Target Batches *
                                 </label>
                                 <BatchSelector
@@ -818,7 +818,7 @@ Senior Training & Placement Officer
                                 />
                             </div>
                             <div className="md:col-span-2">
-                                <label className="block text-sm font-medium text-gray-700 dark:text-white mb-1">
+                                <label className="block text-sm font-medium text-black mb-1">
                                     Applicable Branches
                                 </label>
                                 <div className="mt-2 space-y-2">
@@ -835,7 +835,7 @@ Senior Training & Placement Officer
                                         />
                                         <label
                                             htmlFor="branch-CSE"
-                                            className="ml-2 block text-sm text-gray-700 dark:text-white"
+                                            className="ml-2 block text-sm text-black"
                                         >
                                             CSE
                                         </label>
@@ -853,7 +853,7 @@ Senior Training & Placement Officer
                                         />
                                         <label
                                             htmlFor="branch-ECE"
-                                            className="ml-2 block text-sm text-gray-700 dark:text-white"
+                                            className="ml-2 block text-sm text-black"
                                         >
                                             ECE
                                         </label>
@@ -873,7 +873,7 @@ Senior Training & Placement Officer
                                         />
                                         <label
                                             htmlFor="branch-AI/DS"
-                                            className="ml-2 block text-sm text-gray-700 dark:text-white"
+                                            className="ml-2 block text-sm text-black"
                                         >
                                             AI/DS
                                         </label>
@@ -882,7 +882,7 @@ Senior Training & Placement Officer
                             </div>
                             <div className="md:col-span-2">
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="jobDescription"
                                 >
                                     Job Description
@@ -893,12 +893,12 @@ Senior Training & Placement Officer
                                     rows={4}
                                     value={formData.jobDescription}
                                     onChange={handleChange}
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                 />
                             </div>
                             <div className="md:col-span-2">
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="aboutCompany"
                                 >
                                     About Company
@@ -909,12 +909,12 @@ Senior Training & Placement Officer
                                     rows={4}
                                     value={formData.aboutCompany}
                                     onChange={handleChange}
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                 />
                             </div>
                             <div className="md:col-span-2">
                                 <label
-                                    className="block text-sm font-medium text-gray-700 dark:text-white mb-1"
+                                    className="block text-sm font-medium text-black mb-1"
                                     htmlFor="selectionProcess"
                                 >
                                     Selection Process
@@ -925,7 +925,7 @@ Senior Training & Placement Officer
                                     rows={3}
                                     value={formData.selectionProcess}
                                     onChange={handleChange}
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                     placeholder="e.g. 1) Resume Shortlisting 2) Online Test 3) Technical Interview 4) HR Interview"
                                 />
                             </div>
@@ -945,13 +945,13 @@ Senior Training & Placement Officer
                     </div>
                 )}
                 {step === 2 && (
-                    <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
-                        <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-white">
+                    <div className="bg-(--color-background-light) shadow-md rounded-lg p-6">
+                        <h2 className="text-xl font-semibold mb-4 text-black">
                             Create Registration Form
                         </h2>
                         {/* Preview the email */}
                         <div className="mb-6 border border-gray-200 dark:border-gray-700 rounded-lg p-4 max-h-96 overflow-y-auto">
-                            <h3 className="text-lg font-medium text-gray-700 dark:text-white mb-2">
+                            <h3 className="text-lg font-medium text-black mb-2">
                                 EOI Preview
                             </h3>
                             <EmailPreview
@@ -960,7 +960,7 @@ Senior Training & Placement Officer
                             />
                         </div>
                         <div className="mb-6">
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                            <p className="text-sm text-black mb-4">
                                 Next, create or link a Google Form for students
                                 to register for this opportunity.
                             </p>
@@ -975,7 +975,7 @@ Senior Training & Placement Officer
                                         onChange={() => setFormMethod("auto")}
                                         className="h-4 w-4 text-blue-600"
                                     />
-                                    <span className="ml-2 text-gray-700 dark:text-gray-300">
+                                    <span className="ml-2 text-black">
                                         Create form automatically
                                     </span>
                                 </label>
@@ -989,18 +989,18 @@ Senior Training & Placement Officer
                                         onChange={() => setFormMethod("manual")}
                                         className="h-4 w-4 text-blue-600"
                                     />
-                                    <span className="ml-2 text-gray-700 dark:text-gray-300">
+                                    <span className="ml-2 text-black">
                                         Use existing form
                                     </span>
                                 </label>
                             </div>
 
                             {formMethod === "auto" ? (
-                                <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-md mb-4">
-                                    <h3 className="font-medium text-gray-800 dark:text-gray-200 mb-2">
+                                <div className="bg-(--color-background-light) dark:bg-(--color-background-light) p-4 rounded-md mb-4">
+                                    <h3 className="font-medium text-black mb-2">
                                         Automatic Form Creation
                                     </h3>
-                                    <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600 dark:text-gray-400">
+                                    <ul className="list-disc pl-5 space-y-1 text-sm text-black">
                                         <li>
                                             Student basic information (Name,
                                             Roll Number, etc.)
@@ -1034,19 +1034,19 @@ Senior Training & Placement Officer
                                         {formCreated
                                             ? "Form Created"
                                             : isGenerating
-                                            ? "Creating Form..."
-                                            : "Create Google Form"}
+                                              ? "Creating Form..."
+                                              : "Create Google Form"}
                                     </button>
                                 </div>
                             ) : (
-                                <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-md mb-4">
-                                    <h3 className="font-medium text-gray-800 dark:text-gray-200 mb-2">
+                                <div className="bg-(--color-background-light) dark:bg-(--color-background-light) p-4 rounded-md mb-4">
+                                    <h3 className="font-medium text-black mb-2">
                                         Manual Form Details
                                     </h3>
 
                                     <div className="space-y-4">
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                            <label className="block text-sm font-medium text-black mb-1">
                                                 Google Form Link *
                                             </label>
                                             <input
@@ -1054,11 +1054,11 @@ Senior Training & Placement Officer
                                                 value={manualFormLink}
                                                 onChange={(e) =>
                                                     setManualFormLink(
-                                                        e.target.value
+                                                        e.target.value,
                                                     )
                                                 }
                                                 placeholder="https://docs.google.com/forms/d/e/..."
-                                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                                 required={
                                                     formMethod === "manual"
                                                 }
@@ -1066,7 +1066,7 @@ Senior Training & Placement Officer
                                         </div>
 
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                            <label className="block text-sm font-medium text-black mb-1">
                                                 Form ID (optional)
                                             </label>
                                             <input
@@ -1074,13 +1074,13 @@ Senior Training & Placement Officer
                                                 value={manualFormId}
                                                 onChange={(e) =>
                                                     setManualFormId(
-                                                        e.target.value
+                                                        e.target.value,
                                                     )
                                                 }
                                                 placeholder="Extract from URL or leave blank to auto-extract"
-                                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                             />
-                                            <p className="text-xs text-gray-500 mt-1">
+                                            <p className="text-xs text-black mt-1">
                                                 If you leave this blank,
                                                 we&apos;ll try to extract the ID
                                                 from the form link
@@ -1113,7 +1113,7 @@ Senior Training & Placement Officer
 
                             {formCreated && (
                                 <div className="mt-4">
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                    <label className="block text-sm font-medium text-black mb-1">
                                         Form Link
                                     </label>
                                     <div className="flex">
@@ -1121,16 +1121,16 @@ Senior Training & Placement Officer
                                             type="text"
                                             value={formLink}
                                             readOnly
-                                            className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-l-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
+                                            className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-l-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                         />
                                         <button
                                             type="button"
                                             onClick={() =>
                                                 navigator.clipboard.writeText(
-                                                    formLink
+                                                    formLink,
                                                 )
                                             }
-                                            className="inline-flex items-center px-3 py-2 border border-l-0 border-gray-300 dark:border-gray-600 text-sm font-medium rounded-r-md text-gray-700 dark:text-gray-200 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                                            className="inline-flex items-center px-3 py-2 border border-l-0 border-gray-300 dark:border-gray-600 text-sm font-medium rounded-r-md text-black dark:text-black bg-(--color-background-light) dark:bg-(--color-background-light) hover:bg-gray-100 dark:hover:bg-gray-600 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
                                         >
                                             Copy
                                         </button>
@@ -1139,101 +1139,6 @@ Senior Training & Placement Officer
                             )}
                         </div>
 
-                        {/* <div className="mb-6">
-                            <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
-                                Next, create a Google Form for students to
-                                register for this opportunity. This form will
-                                collect their academic details and consent.
-                            </p>
-
-                            <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-md mb-4">
-                                <h3 className="font-medium text-gray-800 dark:text-white mb-2">
-                                    Form will include:
-                                </h3>
-                                <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600 dark:text-gray-300">
-                                    <li>
-                                        Student basic information (Name, Roll
-                                        Number, etc.)
-                                    </li>
-                                    <li>Academic details (CGPA, Backlogs)</li>
-                                    <li>Resume upload</li>
-                                    <li>
-                                        Why interested in this role (optional)
-                                    </li>
-                                    <li>
-                                        Consent to share information with the
-                                        company
-                                    </li>
-                                </ul>
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={createGoogleForm}
-                                className={`px-4 py-2 ${
-                                    formCreated ? "bg-green-500" : "bg-blue-600"
-                                } text-white rounded-md hover:${
-                                    formCreated ? "bg-green-600" : "bg-blue-700"
-                                } focus:outline-none focus:ring-2 focus:ring-${
-                                    formCreated ? "green" : "blue"
-                                }-500 focus:ring-opacity-50 disabled:opacity-50 disabled:cursor-not-allowed`}
-                                disabled={isGenerating || formCreated}
-                            >
-                                {formCreated
-                                    ? "Form Created"
-                                    : isGenerating
-                                    ? "Creating Form..."
-                                    : "Create Google Form"}
-                            </button>
-
-                            {formCreated && (
-                                <div className="mt-4">
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-white mb-1">
-                                        Form Link
-                                    </label>
-                                    <div className="flex">
-                                        <input
-                                            type="text"
-                                            value={formLink}
-                                            readOnly
-                                            className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-l-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-white"
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                navigator.clipboard.writeText(
-                                                    formLink
-                                                )
-                                            }
-                                            className="inline-flex items-center px-3 py-2 border border-l-0 border-gray-300 dark:border-gray-600 text-sm font-medium rounded-r-md text-gray-700 dark:text-white bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
-                                        >
-                                            Copy
-                                        </button>
-                                    </div>
-                                </div>
-                            )}
-
-                            <div className="mt-6 flex justify-between">
-                                <button
-                                    type="button"
-                                    onClick={goBack}
-                                    className="px-4 py-2 bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-white rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50"
-                                >
-                                    Back
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={() => setStep(3)}
-                                    disabled={!formCreated}
-                                    className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    Next: Preview & Send EOI
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}{" "} */}
                         <div className="mt-6 flex justify-between">
                             <button
                                 type="button"
@@ -1255,14 +1160,14 @@ Senior Training & Placement Officer
                     </div>
                 )}
                 {step === 3 && (
-                    <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
-                        <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-white">
+                    <div className="bg-(--color-background-light) shadow-md rounded-lg p-6">
+                        <h2 className="text-xl font-semibold mb-4 text-black">
                             Preview & Send EOI
                         </h2>
 
                         <div className="mb-6">
                             <div className="mb-6">
-                                <h3 className="text-md font-medium text-gray-800 dark:text-white mb-2">
+                                <h3 className="text-md font-medium text-black mb-2">
                                     Selected batches:
                                 </h3>
                                 <div className="flex flex-wrap gap-2 mt-2">
@@ -1278,7 +1183,7 @@ Senior Training & Placement Officer
                             </div>
 
                             <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 max-h-96 overflow-y-auto my-6">
-                                <h3 className="text-lg font-medium text-gray-700 dark:text-white mb-2">
+                                <h3 className="text-lg font-medium text-black mb-2">
                                     EOI Preview
                                 </h3>
                                 <EmailPreview

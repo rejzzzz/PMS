@@ -13,7 +13,7 @@ export default function AdminDashboard() {
     // State for processes
     const [processes, setProcesses] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);   
+    const [error, setError] = useState(null);
 
     // State for statistics
     const [stats, setStats] = useState({
@@ -44,12 +44,12 @@ export default function AdminDashboard() {
             try {
                 // Fetch EOIs based on current view setting
                 const eoiResponse = await fetch(
-                    `/api/eoi?includeOld=${!showingActive}`
+                    `/api/eoi?includeOld=${!showingActive}`,
                 );
 
                 if (!eoiResponse.ok) {
                     throw new Error(
-                        `HTTP error! status: ${eoiResponse.status}`
+                        `HTTP error! status: ${eoiResponse.status}`,
                     );
                 }
                 const eoiData = await eoiResponse.json();
@@ -59,7 +59,7 @@ export default function AdminDashboard() {
                     setStats((prev) => ({
                         ...prev,
                         activeProcesses: eoiData.data.filter(
-                            (p) => p.status === "active"
+                            (p) => p.status === "active",
                         ).length,
                     }));
                 }
@@ -129,7 +129,7 @@ export default function AdminDashboard() {
         // Confirmation dialog
         if (
             !confirm(
-                "Are you sure you want to close this form? This will prevent further submissions."
+                "Are you sure you want to close this form? This will prevent further submissions.",
             )
         ) {
             return; // User canceled
@@ -159,8 +159,8 @@ export default function AdminDashboard() {
                               status: "completed",
                               completedAt: new Date().toISOString(),
                           }
-                        : p
-                )
+                        : p,
+                ),
             );
         } catch (err) {
             console.error("Error closing form:", err);
@@ -202,7 +202,7 @@ export default function AdminDashboard() {
             <div className="flex flex-col space-y-6">
                 {/* Dashboard Header */}
                 <div className="flex justify-between items-center mb-6">
-                    <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
+                    <h1 className="text-3xl font-bold text-gray-900">
                         {showingActive
                             ? "Active Placement Processes"
                             : "All Placement Processes"}
@@ -210,14 +210,14 @@ export default function AdminDashboard() {
                     <div className="flex space-x-4">
                         <button
                             onClick={() => setShowingActive(!showingActive)}
-                            className="px-4 py-2 bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-white rounded-md hover:bg-gray-300 dark:hover:bg-gray-600"
+                            className="px-4 py-2 bg-orange-100 text-gray-900 rounded-md hover:bg-orange-200 border border-orange-200 transition-colors"
                         >
                             {showingActive
                                 ? "View All EOIs"
                                 : "View Active EOIs"}
                         </button>
-                        <Link 
-                            href="/create-eoi" 
+                        <Link
+                            href="/create-eoi"
                             className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
                         >
                             Create New EOI
@@ -227,38 +227,38 @@ export default function AdminDashboard() {
 
                 {/* Statistics Overview */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                    <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
-                        <div className="text-gray-500 dark:text-gray-400 text-sm font-medium">
+                    <div className="bg-orange-50 shadow-md rounded-lg p-6 border border-orange-100">
+                        <div className="text-gray-700 text-sm font-medium">
                             Active Processes
                         </div>
-                        <div className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
+                        <div className="mt-2 text-3xl font-bold text-gray-900">
                             {stats.activeProcesses}
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
-                        <div className="text-gray-500 dark:text-gray-400 text-sm font-medium">
+                    <div className="bg-orange-50 shadow-md rounded-lg p-6 border border-orange-100">
+                        <div className="text-gray-700 text-sm font-medium">
                             Total Students
                         </div>
-                        <div className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
+                        <div className="mt-2 text-3xl font-bold text-gray-900">
                             {stats.totalStudents}
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
-                        <div className="text-gray-500 dark:text-gray-400 text-sm font-medium">
+                    <div className="bg-orange-50 shadow-md rounded-lg p-6 border border-orange-100">
+                        <div className="text-gray-700 text-sm font-medium">
                             Placed Students
                         </div>
-                        <div className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
+                        <div className="mt-2 text-3xl font-bold text-gray-900">
                             {stats.placedStudents}
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
-                        <div className="text-gray-500 dark:text-gray-400 text-sm font-medium">
+                    <div className="bg-orange-50 shadow-md rounded-lg p-6 border border-orange-100">
+                        <div className="text-gray-700 text-sm font-medium">
                             Placement %
                         </div>
-                        <div className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
+                        <div className="mt-2 text-3xl font-bold text-gray-900">
                             {stats.placementPercentage.toFixed(1)}%
                         </div>
                     </div>
@@ -285,108 +285,109 @@ export default function AdminDashboard() {
                 {/* Ongoing Processes Section */}
                 {!loading && !error && (
                     <div>
-                        <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-gray-200">
+                        <h2 className="text-xl font-semibold mb-4 text-gray-900">
                             Ongoing EOI Processes
                         </h2>
                         {processes.length === 0 ? (
-                            <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-8 text-center">
-                                <p className="text-gray-500 dark:text-gray-400">
+                            <div className="bg-white shadow-md rounded-lg p-8 text-center border border-gray-200">
+                                <p className="text-gray-600">
                                     No active placement processes found.
                                 </p>
-                                <Link href="/create-eoi" legacyBehavior>
-                                    <a className="inline-block mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
-                                        Create EOI
-                                    </a>
+                                <Link
+                                    href="/create-eoi"
+                                    className="inline-block mt-4 px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition-colors"
+                                >
+                                    Create EOI
                                 </Link>
                             </div>
                         ) : (
-                            <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden">
+                            <div className="bg-white shadow-md rounded-lg overflow-hidden border border-gray-200">
                                 <div className="overflow-x-auto">
-                                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                        <thead className="bg-gray-50 dark:bg-gray-700">
+                                    <table className="min-w-full divide-y divide-gray-200">
+                                        <thead className="bg-orange-50">
                                             <tr>
                                                 <th
                                                     scope="col"
-                                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                                                    className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider"
                                                 >
                                                     Company / Position
                                                 </th>
                                                 <th
                                                     scope="col"
-                                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                                                    className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider"
                                                 >
                                                     Type
                                                 </th>
                                                 <th
                                                     scope="col"
-                                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                                                    className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider"
                                                 >
                                                     Deadline
                                                 </th>
                                                 <th
                                                     scope="col"
-                                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                                                    className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider"
                                                 >
                                                     Batches
                                                 </th>
                                                 <th
                                                     scope="col"
-                                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                                                    className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider"
                                                 >
                                                     Status
                                                 </th>
                                                 <th
                                                     scope="col"
-                                                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                                                    className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider"
                                                 >
                                                     Actions
                                                 </th>
                                             </tr>
                                         </thead>
-                                        <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                        <tbody className="bg-white divide-y divide-gray-200">
                                             {processes.map((process) => (
                                                 <tr
                                                     key={process._id}
                                                     className={
                                                         process.status ===
                                                         "completed"
-                                                            ? "bg-gray-50 dark:bg-gray-700/50"
+                                                            ? "bg-gray-50"
                                                             : ""
                                                     }
                                                 >
                                                     <td className="px-6 py-4 whitespace-nowrap">
-                                                        <div className="font-medium text-gray-900 dark:text-white">
+                                                        <div className="font-medium text-gray-900">
                                                             {
                                                                 process.companyName
                                                             }
                                                         </div>
-                                                        <div className="text-sm text-gray-500 dark:text-gray-400">
+                                                        <div className="text-sm text-gray-600">
                                                             {
                                                                 process.jobDesignation
                                                             }
                                                         </div>
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
                                                         {process.employmentType}
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                         <div
                                                             className={`${
                                                                 isDeadlinePassed(
-                                                                    process.deadline
+                                                                    process.deadline,
                                                                 )
-                                                                    ? "text-red-500 dark:text-red-400"
-                                                                    : "text-gray-500 dark:text-gray-400"
+                                                                    ? "text-red-600"
+                                                                    : "text-gray-700"
                                                             }`}
                                                         >
                                                             {formatDate(
-                                                                process.deadline
+                                                                process.deadline,
                                                             )}
                                                         </div>
                                                         {isDeadlinePassed(
-                                                            process.deadline
+                                                            process.deadline,
                                                         ) && (
-                                                            <span className="text-xs text-red-500 dark:text-red-400">
+                                                            <span className="text-xs text-red-600">
                                                                 Passed
                                                             </span>
                                                         )}
@@ -397,30 +398,30 @@ export default function AdminDashboard() {
                                                                 ? // If we have branch information
                                                                   process.batches.flatMap(
                                                                       (
-                                                                          batch
+                                                                          batch,
                                                                       ) => {
                                                                           // Get applicable branches
                                                                           const branches =
                                                                               Object.keys(
-                                                                                  process.applicableBranches
+                                                                                  process.applicableBranches,
                                                                               ).filter(
                                                                                   (
-                                                                                      branch
+                                                                                      branch,
                                                                                   ) =>
                                                                                       process
                                                                                           .applicableBranches[
                                                                                           branch
-                                                                                      ]
+                                                                                      ],
                                                                               );
 
                                                                           // Create a tag for each batch+branch combination
                                                                           return branches.map(
                                                                               (
-                                                                                  branch
+                                                                                  branch,
                                                                               ) => (
                                                                                   <span
                                                                                       key={`${batch}-${branch}`}
-                                                                                      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 mr-1 mb-1"
+                                                                                      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 mr-1 mb-1"
                                                                                   >
                                                                                       {
                                                                                           batch
@@ -429,26 +430,26 @@ export default function AdminDashboard() {
                                                                                           branch
                                                                                       }
                                                                                   </span>
-                                                                              )
+                                                                              ),
                                                                           );
-                                                                      }
+                                                                      },
                                                                   )
                                                                 : // Fallback to just showing batch years if no branch info
                                                                   process.batches.map(
                                                                       (
-                                                                          batch
+                                                                          batch,
                                                                       ) => (
                                                                           <span
                                                                               key={
                                                                                   batch
                                                                               }
-                                                                              className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 mr-1 mb-1"
+                                                                              className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-800 mr-1 mb-1"
                                                                           >
                                                                               {
                                                                                   batch
                                                                               }
                                                                           </span>
-                                                                      )
+                                                                      ),
                                                                   )}
                                                         </div>
                                                     </td>
@@ -457,8 +458,8 @@ export default function AdminDashboard() {
                                                             className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                                                                 process.status ===
                                                                 "active"
-                                                                    ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-                                                                    : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+                                                                    ? "bg-green-100 text-green-800"
+                                                                    : "bg-gray-100 text-gray-800"
                                                             }`}
                                                         >
                                                             {process.status ===
@@ -470,7 +471,7 @@ export default function AdminDashboard() {
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                                                         <Link
                                                             href={`/eoi/${process._id}/responses`}
-                                                            className="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
+                                                            className="text-indigo-600 hover:text-indigo-800"
                                                         >
                                                             View Responses
                                                         </Link>
@@ -479,10 +480,10 @@ export default function AdminDashboard() {
                                                             <button
                                                                 onClick={() =>
                                                                     handleCloseForm(
-                                                                        process._id
+                                                                        process._id,
                                                                     )
                                                                 }
-                                                                className="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                                                                className="text-red-600 hover:text-red-800"
                                                             >
                                                                 Close Form
                                                             </button>
@@ -500,53 +501,56 @@ export default function AdminDashboard() {
 
                 {/* Quick Links Section */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-                    <Link href="/students" legacyBehavior>
-                        <a className="group block p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-gray-200 dark:border-gray-700">
-                            <h2 className="mb-2 text-xl font-semibold text-gray-900 dark:text-white">
-                                Manage Students{" "}
-                                <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
-                                    -&gt;
-                                </span>
-                            </h2>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">
-                                View and manage student records, eligibility,
-                                and placement status.
-                            </p>
-                        </a>
+                    <Link
+                        href="/students"
+                        className="group block p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-orange-100 hover:border-orange-200"
+                    >
+                        <h2 className="mb-2 text-xl font-semibold text-gray-900">
+                            Manage Students{" "}
+                            <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
+                                -&gt;
+                            </span>
+                        </h2>
+                        <p className="text-sm text-gray-700">
+                            View and manage student records, eligibility, and
+                            placement status.
+                        </p>
                     </Link>
-                    <Link href="/companies" legacyBehavior>
-                        <a className="group block p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-gray-200 dark:border-gray-700">
-                            <h2 className="mb-2 text-xl font-semibold text-gray-900 dark:text-white">
-                                Manage Companies{" "}
-                                <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
-                                    -&gt;
-                                </span>
-                            </h2>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Manage company contacts, job descriptions, and
-                                recruitment processes.
-                            </p>
-                        </a>
+                    <Link
+                        href="/companies"
+                        className="group block p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-orange-100 hover:border-orange-200"
+                    >
+                        <h2 className="mb-2 text-xl font-semibold text-gray-900">
+                            Manage Companies{" "}
+                            <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
+                                -&gt;
+                            </span>
+                        </h2>
+                        <p className="text-sm text-gray-700">
+                            Manage company contacts, job descriptions, and
+                            recruitment processes.
+                        </p>
                     </Link>
-                    <Link href="/reports" legacyBehavior>
-                        <a className="group block p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-gray-200 dark:border-gray-700">
-                            <h2 className="mb-2 text-xl font-semibold text-gray-900 dark:text-white">
-                                Student Placement Reports{" "}
-                                <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
-                                    -&gt;
-                                </span>
-                            </h2>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">
-                                View detailed placement progress for individual
-                                students.
-                            </p>
-                        </a>
+                    <Link
+                        href="/reports"
+                        className="group block p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-orange-100 hover:border-orange-200"
+                    >
+                        <h2 className="mb-2 text-xl font-semibold text-gray-900">
+                            Student Placement Reports{" "}
+                            <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
+                                -&gt;
+                            </span>
+                        </h2>
+                        <p className="text-sm text-gray-700">
+                            View detailed placement progress for individual
+                            students.
+                        </p>
                     </Link>
                 </div>
 
                 {/* Reports Section */}
-                <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6 mt-8">
-                    <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">
+                <div className="bg-white shadow-md rounded-lg p-6 mt-8 border border-gray-200">
+                    <h2 className="text-xl font-semibold text-gray-900 mb-4">
                         Select a Student
                     </h2>
                     <StudentSelector
@@ -556,10 +560,10 @@ export default function AdminDashboard() {
                 </div>
 
                 {loading ? (
-                    <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6 animate-pulse">
-                        <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-1/3 mb-4"></div>
-                        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full mb-3"></div>
-                        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full mb-3"></div>
+                    <div className="bg-white shadow-md rounded-lg p-6 animate-pulse border border-gray-200">
+                        <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
+                        <div className="h-4 bg-gray-200 rounded w-full mb-3"></div>
+                        <div className="h-4 bg-gray-200 rounded w-full mb-3"></div>
                     </div>
                 ) : studentReport ? (
                     <StudentReportView
@@ -567,7 +571,7 @@ export default function AdminDashboard() {
                         reportData={studentReport}
                     />
                 ) : (
-                    <div className="text-center text-gray-500 dark:text-gray-400">
+                    <div className="text-center text-gray-600">
                         Select a student to view their report.
                     </div>
                 )}

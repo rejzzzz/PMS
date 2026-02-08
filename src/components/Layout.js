@@ -8,9 +8,9 @@ export default function Layout({ children }) {
     const { user, logout } = useAuth();
 
     return (
-        <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900">
+        <div className="flex flex-col min-h-screen bg-gray-50">
             {/* Header */}
-            <header className="bg-white dark:bg-gray-800 shadow">
+            <header className="bg-white shadow-sm border-b border-gray-200">
                 <div className="container mx-auto px-4 py-3 flex justify-between items-center">
                     <div className="flex items-center">
                         <Link href="/">
@@ -23,7 +23,7 @@ export default function Layout({ children }) {
                                     priority
                                     className="h-10 w-auto"
                                 />
-                                <span className="ml-3 text-xl font-semibold text-gray-900 dark:text-white">
+                                <span className="ml-3 text-xl font-semibold text-gray-800">
                                     Placement Cell Admin
                                 </span>
                             </div>
@@ -33,12 +33,12 @@ export default function Layout({ children }) {
                     {/* Add the logout section here */}
                     {user && (
                         <div className="flex items-center">
-                            <span className="mr-4 text-sm text-gray-700 dark:text-gray-300">
+                            <span className="mr-4 text-sm text-gray-600">
                                 {user.username}
                             </span>
                             <button
                                 onClick={logout}
-                                className="text-sm text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300"
+                                className="text-sm text-red-500 hover:text-red-700 font-medium transition-colors"
                             >
                                 Logout
                             </button>
@@ -49,69 +49,69 @@ export default function Layout({ children }) {
 
             <div className="flex flex-col md:flex-row flex-1">
                 {/* Sidebar Navigation */}
-                <div className="w-full md:w-64 bg-gray-800 md:h-screen md:sticky md:top-16">
-                    <nav className="mt-6 px-2">
+                <div className="w-full md:w-64 bg-white border-r border-gray-200 md:min-h-screen md:sticky md:top-0">
+                    <nav className="mt-6 px-3">
                         <div className="space-y-1">
                             <Link
                                 href="/"
-                                className={`px-3 py-2 rounded-md flex items-center ${pathname === "/"
-                                        ? "bg-gray-900 text-white"
-                                        : "text-gray-300 hover:bg-gray-700"
+                                className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname === "/"
+                                        ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                                     }`}
                             >
                                 <span>Dashboard</span>
                             </Link>
                             <Link
                                 href="/students"
-                                className={`px-3 py-2 rounded-md flex items-center ${pathname.startsWith("/students")
-                                        ? "bg-gray-900 text-white"
-                                        : "text-gray-300 hover:bg-gray-700"
+                                className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/students")
+                                        ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                                     }`}
                             >
                                 <span>Students</span>
                             </Link>
                             <Link
                                 href="/eoi"
-                                className={`px-3 py-2 rounded-md flex items-center ${pathname.startsWith("/eoi") &&
+                                className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/eoi") &&
                                         !pathname.startsWith("/create-eoi")
-                                        ? "bg-gray-900 text-white"
-                                        : "text-gray-300 hover:bg-gray-700"
+                                        ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                                     }`}
                             >
                                 <span>EOI Management</span>
                             </Link>
                             <Link
                                 href="/companies"
-                                className={`px-3 py-2 rounded-md flex items-center ${pathname.startsWith("/companies")
-                                        ? "bg-gray-900 text-white"
-                                        : "text-gray-300 hover:bg-gray-700"
+                                className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/companies")
+                                        ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                                     }`}
                             >
                                 <span>Companies</span>
                             </Link>
                             <Link
                                 href="/recruitment"
-                                className={`px-3 py-2 rounded-md flex items-center ${pathname.startsWith("/recruitment")
-                                        ? "bg-gray-900 text-white"
-                                        : "text-gray-300 hover:bg-gray-700"
+                                className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/recruitment")
+                                        ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                                     }`}
                             >
                                 <span>Recruitment</span>
                             </Link>
                             <Link
                                 href="/create-eoi"
-                                className={`px-3 py-2 rounded-md flex items-center ${pathname.startsWith("/create-eoi")
-                                        ? "bg-gray-900 text-white"
-                                        : "text-gray-300 hover:bg-gray-700"
+                                className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/create-eoi")
+                                        ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                                     }`}
                             >
                                 <span>Create EOI</span>
                             </Link>
                             <Link
                                 href="/reports"
-                                className={`px-3 py-2 rounded-md flex items-center ${pathname.startsWith("/reports")
-                                        ? "bg-gray-900 text-white"
-                                        : "text-gray-300 hover:bg-gray-700"
+                                className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/reports")
+                                        ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                                     }`}
                             >
                                 <span>Reports</span>
@@ -121,14 +121,14 @@ export default function Layout({ children }) {
                 </div>
 
                 {/* Main Content Area */}
-                <main className="flex-grow p-6">
+                <main className="flex-grow p-6 bg-gray-50">
                     {children}{" "}
                     {/* Page-specific content will be rendered here */}
                 </main>
             </div>
 
             {/* Footer */}
-            <footer className="py-4 px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-700">
+            <footer className="py-4 px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-500 border-t border-gray-200 bg-white">
                 © {new Date().getFullYear()} Placement Cell - All rights
                 reserved.
             </footer>

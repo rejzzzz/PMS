@@ -62,11 +62,12 @@ export default function ReportsPage() {
             <div className="mb-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-200">
+                        <h1 className="text-3xl font-bold text-black">
                             Student Placement Reports
                         </h1>
-                        <p className="text-gray-600 dark:text-gray-400 mt-2">
-                            View detailed placement progress for individual students
+                        <p className="text-black mt-2">
+                            View detailed placement progress for individual
+                            students
                         </p>
                     </div>
                     <Link href="/reports/companies">
@@ -78,8 +79,8 @@ export default function ReportsPage() {
             </div>
 
             {/* Student Selector */}
-            <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6 mb-6">
-                <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">
+            <div className="bg-(--color-background-light) shadow-md rounded-lg p-6 mb-6">
+                <h2 className="text-xl font-semibold text-black mb-4">
                     Select a Student
                 </h2>
                 <StudentSelector
@@ -90,10 +91,10 @@ export default function ReportsPage() {
 
             {/* Student Report View */}
             {loading ? (
-                <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6 animate-pulse">
-                    <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-1/3 mb-4"></div>
-                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full mb-3"></div>
-                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full mb-3"></div>
+                <div className="bg-(--color-background-light) shadow-md rounded-lg p-6 animate-pulse">
+                    <div className="h-8 bg-(--color-background-light) rounded w-1/3 mb-4"></div>
+                    <div className="h-4 bg-(--color-background-light) rounded w-full mb-3"></div>
+                    <div className="h-4 bg-(--color-background-light) rounded w-full mb-3"></div>
                 </div>
             ) : studentReport ? (
                 <StudentReportView
