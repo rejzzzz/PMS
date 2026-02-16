@@ -12,6 +12,16 @@ export default function BatchSelector({ selectedBatches, onChange }) {
         { value: "2028", label: "B.Tech 2028" },
     ];
 
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    if (!mounted) {
+        return null;
+    }
+
     return (
         <Select
             isMulti
@@ -45,8 +55,8 @@ export default function BatchSelector({ selectedBatches, onChange }) {
                     backgroundColor: state.isSelected
                         ? "#4f46e5"
                         : state.isFocused
-                          ? "#e5e7eb"
-                          : "var(--color-background-light)",
+                            ? "#e5e7eb"
+                            : "var(--color-background-light)",
                     color: state.isSelected ? "white" : "black",
                     "&:active": {
                         backgroundColor: "#4f46e5",

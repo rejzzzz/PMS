@@ -53,7 +53,7 @@ export default function RecruitmentProcessesPage() {
                     >
                         {syncLoading ? "Syncing..." : "Sync Companies"}
                     </button>
-                    <Link href="/eoi">
+                    <Link href="/admin/eoi">
                         <button className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
                             Manage EOIs
                         </button>
@@ -75,7 +75,7 @@ export default function RecruitmentProcessesPage() {
                     <p className="text-gray-600 mb-4">
                         No recruitment processes found.
                     </p>
-                    <Link href="/eoi" className="text-blue-500 hover:underline">
+                    <Link href="/admin/eoi" className="text-blue-500 hover:underline">
                         Go to EOI management to create a process
                     </Link>
                 </div>
@@ -117,12 +117,11 @@ export default function RecruitmentProcessesPage() {
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                 <span
-                                                    className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                                        process.status ===
+                                                    className={`px-2 py-1 rounded-full text-xs font-medium ${process.status ===
                                                         "active"
-                                                            ? "bg-green-100 text-green-800"
-                                                            : "bg-blue-100 text-blue-800"
-                                                    }`}
+                                                        ? "bg-green-100 text-green-800"
+                                                        : "bg-blue-100 text-blue-800"
+                                                        }`}
                                                 >
                                                     {process.status === "active"
                                                         ? "Active"

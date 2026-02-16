@@ -70,7 +70,7 @@ export default function ReportsPage() {
                             students
                         </p>
                     </div>
-                    <Link href="/reports/companies">
+                    <Link href="/admin/reports/companies">
                         <button className="px-4 py-2 text-sm bg-teal-600 text-white rounded-md hover:bg-teal-700 transition-colors shadow-sm">
                             Company Reports →
                         </button>

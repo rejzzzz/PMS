@@ -21,22 +21,22 @@ export default function CompanyDetailsPage({ params: paramsPromise }) {
     const fetchCompanyDetails = async () => {
         try {
             setLoading(true);
-            
+
             // Fetch company details
             const companyRes = await fetch(`/api/companies/${id}`);
             const companyData = await companyRes.json();
-            
+
             if (!companyData.success) {
                 toast.error("Failed to load company details");
                 return;
             }
-            
+
             setCompany(companyData.data);
-            
+
             // Fetch recruitment history
             const historyRes = await fetch(`/api/companies/${id}/recruitment-history`);
             const historyData = await historyRes.json();
-            
+
             if (historyData.success) {
                 setRecruitmentHistory(historyData.data);
             } else {
@@ -57,9 +57,9 @@ export default function CompanyDetailsPage({ params: paramsPromise }) {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ eoiId }),
             });
-            
+
             const data = await res.json();
-            
+
             if (data.success) {
                 toast.success("Recruitment process created successfully");
                 // Refresh the page to show the new process
@@ -76,15 +76,15 @@ export default function CompanyDetailsPage({ params: paramsPromise }) {
     const handleSyncEOIs = async (companyName) => {
         try {
             toast.info(`Looking for EOIs related to ${companyName}...`);
-            
+
             const res = await fetch("/api/companies/sync-eois", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ companyName }),
             });
-            
+
             const data = await res.json();
-            
+
             if (data.success) {
                 toast.success(data.message);
                 // Refresh the page
@@ -115,7 +115,7 @@ export default function CompanyDetailsPage({ params: paramsPromise }) {
                     <h2 className="text-xl font-bold mb-3">Company Not Found</h2>
                     <p>The company you are looking for does not exist.</p>
                     <div className="mt-4">
-                        <Link href="/companies">
+                        <Link href="/admin/companies">
                             <button className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
                                 Back to Companies
                             </button>
@@ -132,7 +132,7 @@ export default function CompanyDetailsPage({ params: paramsPromise }) {
                 <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-200">
                     {company.name}
                 </h1>
-                <Link href="/companies">
+                <Link href="/admin/companies">
                     <button className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600">
                         Back to Companies
                     </button>
@@ -151,9 +151,9 @@ export default function CompanyDetailsPage({ params: paramsPromise }) {
                                 Website
                             </dt>
                             <dd className="mt-1 text-gray-900 dark:text-gray-200">
-                                <a 
-                                    href={company.website.startsWith("http") ? company.website : `https://${company.website}`} 
-                                    target="_blank" 
+                                <a
+                                    href={company.website.startsWith("http") ? company.website : `https://${company.website}`}
+                                    target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-blue-600 hover:underline"
                                 >
@@ -162,16 +162,16 @@ export default function CompanyDetailsPage({ params: paramsPromise }) {
                             </dd>
                         </div>
                     )}
-                    
+
                     {company.linkedinUrl && (
                         <div>
                             <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">
                                 LinkedIn
                             </dt>
                             <dd className="mt-1 text-gray-900 dark:text-gray-200">
-                                <a 
-                                    href={company.linkedinUrl.startsWith("http") ? company.linkedinUrl : `https://${company.linkedinUrl}`} 
-                                    target="_blank" 
+                                <a
+                                    href={company.linkedinUrl.startsWith("http") ? company.linkedinUrl : `https://${company.linkedinUrl}`}
+                                    target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-blue-600 hover:underline"
                                 >
@@ -180,7 +180,7 @@ export default function CompanyDetailsPage({ params: paramsPromise }) {
                             </dd>
                         </div>
                     )}
-                    
+
                     {company.address && (
                         <div className="md:col-span-2">
                             <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">
@@ -191,7 +191,7 @@ export default function CompanyDetailsPage({ params: paramsPromise }) {
                             </dd>
                         </div>
                     )}
-                    
+
                     {company.description && (
                         <div className="md:col-span-2">
                             <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">
@@ -210,7 +210,7 @@ export default function CompanyDetailsPage({ params: paramsPromise }) {
                 <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">
                     Recruitment History
                 </h2>
-                
+
                 {recruitmentHistory.length === 0 ? (
                     <div className="p-6 text-center">
                         <p className="text-gray-500 dark:text-gray-400 mb-4">
@@ -260,13 +260,12 @@ export default function CompanyDetailsPage({ params: paramsPromise }) {
                                             {item.ctc || item.stipend || "Not specified"}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm">
-                                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                                item.isEoiOnly 
-                                                    ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                                                    : item.status === 'active' 
-                                                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' 
-                                                        : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
-                                            }`}>
+                                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${item.isEoiOnly
+                                                ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
+                                                : item.status === 'active'
+                                                    ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                                                    : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                                                }`}>
                                                 {item.isEoiOnly ? 'EOI Only' : item.status === 'active' ? 'In Progress' : 'Completed'}
                                             </span>
                                             <div className="text-xs mt-1 text-gray-500">
@@ -275,7 +274,7 @@ export default function CompanyDetailsPage({ params: paramsPromise }) {
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm">
                                             {!item.isEoiOnly ? (
-                                                <Link href={`/recruitment/${item._id}`}>
+                                                <Link href={`/admin/recruitment/${item._id}`}>
                                                     <button className="px-3 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 rounded-md hover:bg-blue-200 dark:hover:bg-blue-800">
                                                         View Process
                                                     </button>
@@ -289,7 +288,7 @@ export default function CompanyDetailsPage({ params: paramsPromise }) {
                                                 </button>
                                             )}
                                             {item.eoiId && (
-                                                <Link href={`/eoi/${item.eoiId}`}>
+                                                <Link href={`/admin/eoi/${item.eoiId}`}>
                                                     <button className="ml-2 px-3 py-1 bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300 rounded-md hover:bg-purple-200 dark:hover:bg-purple-800">
                                                         View EOI
                                                     </button>

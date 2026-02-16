@@ -54,9 +54,9 @@ const RoundSchema = new mongoose.Schema({
 });
 
 const RecruitmentProcessSchema = new mongoose.Schema({
-    eoi: {
+    drive: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "EOI",
+        ref: "Drive",
         required: true,
     },
     companyName: {

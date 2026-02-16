@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Layout from "@/components/Layout";
 import BatchSelector from "@/components/BatchSelector";
 import EmailPreview from "@/components/EmailPreview";
+import FormBuilder from "@/components/FormBuilder";
 
 export default function CreateEOI() {
     const router = useRouter();
@@ -59,6 +60,26 @@ export default function CreateEOI() {
     const [formLink, setFormLink] = useState("");
     const [step, setStep] = useState(1);
     const [error, setError] = useState("");
+    const [showFormBuilder, setShowFormBuilder] = useState(false);
+    const [existingForms, setExistingForms] = useState([]);
+
+    // Fetch existing forms for reuse
+    useEffect(() => {
+        const fetchForms = async () => {
+            try {
+                const res = await fetch("/api/forms/list");
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.success) {
+                        setExistingForms(data.data);
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to fetch forms", err);
+            }
+        };
+        fetchForms();
+    }, []);
 
     // Handle form field changes
     const handleChange = (e) => {
@@ -144,13 +165,12 @@ export default function CreateEOI() {
             .join(" and ");
 
         // Generate EOI email template
-        const emailSubject = `${formData.companyName} EOI for ${
-            formData.employmentType
-        } by ${new Date(formData.deadline).toLocaleDateString("en-US", {
-            month: "long",
-            day: "numeric",
-            year: "numeric",
-        })} for B.Tech Batch, ${batchYears}`;
+        const emailSubject = `${formData.companyName} EOI for ${formData.employmentType
+            } by ${new Date(formData.deadline).toLocaleDateString("en-US", {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+            })} for B.Tech Batch, ${batchYears}`;
 
         // Create custom CGPA and backlogs requirement text
         const cgpaRequirement = formData.minCgpa
@@ -167,13 +187,11 @@ Dear Student,
 
 Greetings of the day!!
 
-**${
-            formData.companyName
-        }** has shown interest to hire students (${batchYears} B.Tech) from IIIT Sri City.
+**${formData.companyName
+            }** has shown interest to hire students (${batchYears} B.Tech) from IIIT Sri City.
 
-Please use this [**link to fill your academic details**](${
-            formLink || "#"
-        }) by **${formattedDeadline}.**
+Please use this [**link to fill your academic details**](${formLink || "#"
+            }) by **${formattedDeadline}.**
 
 If eligible as per the criteria mentioned by the company.
 
@@ -511,43 +529,38 @@ Senior Training & Placement Officer
                 {/* Step indicator */}
                 <div className="flex items-center">
                     <div
-                        className={`flex items-center justify-center w-10 h-10 rounded-full ${
-                            step >= 1
-                                ? "bg-blue-600 text-white"
-                                : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
-                        }`}
+                        className={`flex items-center justify-center w-10 h-10 rounded-full ${step >= 1
+                            ? "bg-blue-600 text-white"
+                            : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
+                            }`}
                     >
                         1
                     </div>
                     <div
-                        className={`flex-auto border-t-2 transition duration-500 ease-in-out ${
-                            step >= 2
-                                ? "border-blue-600"
-                                : "border-gray-200 dark:border-gray-700"
-                        }`}
+                        className={`flex-auto border-t-2 transition duration-500 ease-in-out ${step >= 2
+                            ? "border-blue-600"
+                            : "border-gray-200 dark:border-gray-700"
+                            }`}
                     ></div>
                     <div
-                        className={`flex items-center justify-center w-10 h-10 rounded-full ${
-                            step >= 2
-                                ? "bg-blue-600 text-white"
-                                : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
-                        }`}
+                        className={`flex items-center justify-center w-10 h-10 rounded-full ${step >= 2
+                            ? "bg-blue-600 text-white"
+                            : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
+                            }`}
                     >
                         2
                     </div>
                     <div
-                        className={`flex-auto border-t-2 transition duration-500 ease-in-out ${
-                            step >= 3
-                                ? "border-blue-600"
-                                : "border-gray-200 dark:border-gray-700"
-                        }`}
+                        className={`flex-auto border-t-2 transition duration-500 ease-in-out ${step >= 3
+                            ? "border-blue-600"
+                            : "border-gray-200 dark:border-gray-700"
+                            }`}
                     ></div>
                     <div
-                        className={`flex items-center justify-center w-10 h-10 rounded-full ${
-                            step >= 3
-                                ? "bg-blue-600 text-white"
-                                : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
-                        }`}
+                        className={`flex items-center justify-center w-10 h-10 rounded-full ${step >= 3
+                            ? "bg-blue-600 text-white"
+                            : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
+                            }`}
                     >
                         3
                     </div>
@@ -807,6 +820,117 @@ Senior Training & Placement Officer
                                     className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black"
                                 />
                             </div>
+
+                            {/* Form Configuration Section */}
+                            <div className="md:col-span-2 mt-4 pt-4 border-t border-gray-200">
+                                <h3 className="text-lg font-medium text-gray-900 mb-4">Application Form Configuration</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Form Type</label>
+                                        <div className="flex items-center space-x-6">
+                                            <label className="inline-flex items-center cursor-pointer">
+                                                <input
+                                                    type="radio"
+                                                    name="formType"
+                                                    value="default"
+                                                    checked={!formData.formType || formData.formType === "default"}
+                                                    onChange={() => setFormData({ ...formData, formType: "default" })}
+                                                    className="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                                                />
+                                                <span className="ml-2 text-gray-700">Default (Basic Details)</span>
+                                            </label>
+                                            <label className="inline-flex items-center cursor-pointer">
+                                                <input
+                                                    type="radio"
+                                                    name="formType"
+                                                    value="custom"
+                                                    checked={formData.formType === "custom"}
+                                                    onChange={() => setFormData({ ...formData, formType: "custom" })}
+                                                    className="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                                                />
+                                                <span className="ml-2 text-gray-700">Custom Form</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    {formData.formType === "custom" && (
+                                        <div className="flex flex-col items-start gap-4 w-full">
+                                            <div className="flex flex-col sm:flex-row gap-3 w-full">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowFormBuilder(true)}
+                                                    className="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                                                >
+                                                    {formData.formSchema ? "Edit Custom Form" : "Create New Form"}
+                                                </button>
+
+                                                <div className="relative flex-grow max-w-xs">
+                                                    <select
+                                                        onChange={(e) => {
+                                                            const selectedFormId = e.target.value;
+                                                            if (!selectedFormId) return;
+
+                                                            const selectedForm = existingForms.find(f => f._id === selectedFormId);
+                                                            if (selectedForm) {
+                                                                const copiedSchema = {
+                                                                    title: `Copy of ${selectedForm.title}`,
+                                                                    description: selectedForm.description,
+                                                                    fields: selectedForm.fields, // Fields structure is simple JSON, shallow copy of array is usually okay but let's be safe later if needed
+                                                                };
+                                                                setFormData(prev => ({ ...prev, formSchema: copiedSchema }));
+                                                                alert("Form copied! You can now edit it.");
+                                                                e.target.value = ""; // Reset dropdown
+                                                            }
+                                                        }}
+                                                        className="block w-full pl-3 pr-10 py-2 text-sm border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md shadow-sm bg-white"
+                                                        defaultValue=""
+                                                    >
+                                                        <option value="" disabled>Copy from existing...</option>
+                                                        {existingForms.map(form => (
+                                                            <option key={form._id} value={form._id}>
+                                                                {form.title}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            {/* Form Preview Summary */}
+                                            {formData.formSchema && (
+                                                <div className="w-full bg-blue-50 border border-blue-200 rounded-md p-3 flex items-center justify-between text-sm">
+                                                    <div>
+                                                        <span className="font-semibold text-blue-800 block">{formData.formSchema.title}</span>
+                                                        <span className="text-gray-600">{formData.formSchema.fields?.length || 0} Questions</span>
+                                                    </div>
+                                                    <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-medium">
+                                                        Attached
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Form Builder Modal */}
+                            {showFormBuilder && (
+                                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+                                    <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+                                        <FormBuilder
+                                            initialTitle={formData.formSchema?.title || `Application Form for ${formData.companyName}`}
+                                            // Pass initial fields if you had them stored
+                                            // initialFields={formData.formSchema?.fields} 
+                                            onClose={() => setShowFormBuilder(false)}
+                                            onSave={(schema) => {
+                                                setFormData(prev => ({ ...prev, formSchema: schema }));
+                                                setShowFormBuilder(false);
+                                                // Using alert for now as toast might not be imported/configured in this scope effectively without checking
+                                                alert("Form schema saved locally. It will be created when you submit the EOI.");
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            )}
                             {/* Batch Selector Dropdown */}
                             <div>
                                 <label className="block text-sm font-medium text-black mb-1">
@@ -865,7 +989,7 @@ Senior Training & Placement Officer
                                             type="checkbox"
                                             checked={
                                                 formData.applicableBranches[
-                                                    "AI/DS"
+                                                "AI/DS"
                                                 ]
                                             }
                                             onChange={handleChange}
@@ -1018,24 +1142,21 @@ Senior Training & Placement Officer
                                     <button
                                         type="button"
                                         onClick={createGoogleForm}
-                                        className={`mt-4 px-4 py-2 ${
-                                            formCreated
-                                                ? "bg-green-500"
-                                                : "bg-blue-600"
-                                        } text-white rounded-md hover:${
-                                            formCreated
+                                        className={`mt-4 px-4 py-2 ${formCreated
+                                            ? "bg-green-500"
+                                            : "bg-blue-600"
+                                            } text-white rounded-md hover:${formCreated
                                                 ? "bg-green-600"
                                                 : "bg-blue-700"
-                                        } focus:outline-none focus:ring-2 focus:ring-${
-                                            formCreated ? "green" : "blue"
-                                        }-500 focus:ring-opacity-50`}
+                                            } focus:outline-none focus:ring-2 focus:ring-${formCreated ? "green" : "blue"
+                                            }-500 focus:ring-opacity-50`}
                                         disabled={isGenerating || formCreated}
                                     >
                                         {formCreated
                                             ? "Form Created"
                                             : isGenerating
-                                              ? "Creating Form..."
-                                              : "Create Google Form"}
+                                                ? "Creating Form..."
+                                                : "Create Google Form"}
                                     </button>
                                 </div>
                             ) : (
@@ -1090,17 +1211,14 @@ Senior Training & Placement Officer
                                         <button
                                             type="button"
                                             onClick={validateManualForm}
-                                            className={`px-4 py-2 ${
-                                                formCreated
-                                                    ? "bg-green-500"
-                                                    : "bg-blue-600"
-                                            } text-white rounded-md hover:${
-                                                formCreated
+                                            className={`px-4 py-2 ${formCreated
+                                                ? "bg-green-500"
+                                                : "bg-blue-600"
+                                                } text-white rounded-md hover:${formCreated
                                                     ? "bg-green-600"
                                                     : "bg-blue-700"
-                                            } focus:outline-none focus:ring-2 focus:ring-${
-                                                formCreated ? "green" : "blue"
-                                            }-500 focus:ring-opacity-50`}
+                                                } focus:outline-none focus:ring-2 focus:ring-${formCreated ? "green" : "blue"
+                                                }-500 focus:ring-opacity-50`}
                                             disabled={formCreated}
                                         >
                                             {formCreated

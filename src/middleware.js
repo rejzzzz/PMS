@@ -1,23 +1,52 @@
 // src/middleware.js
+import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 
-export function middleware(request) {
-    const path = request.nextUrl.pathname;
-    const isPublicPath = path === "/login";
+export default withAuth(
+    function middleware(req) {
+        // Add custom middleware logic here if needed
+        return NextResponse.next();
+    },
+    {
+        callbacks: {
+            authorized: ({ token, req }) => {
+                const { pathname } = req.nextUrl;
 
-    // Check for authentication token in cookies
-    const authToken = request.cookies.get("authToken")?.value;
+                // Allow access to login and auth pages without authentication
+                if (pathname === "/login" || pathname.startsWith("/api/auth")) {
+                    return true;
+                }
 
-    // If we're on the login page and already have a token, redirect to home
-    if (isPublicPath && authToken) {
-        return NextResponse.redirect(new URL("/", request.url));
-    }
+                // Require authentication for all other pages
+                if (!token) {
+                    return false;
+                }
 
-    // Otherwise, proceed as normal
-    return NextResponse.next();
-}
+                // Admin-only routes (if you have any)
+                if (pathname.startsWith("/admin") && token.role !== "admin") {
+                    return false;
+                }
 
-// Specify which routes this middleware applies to
+                // Allow access to all other authenticated routes
+                return true;
+            },
+        },
+        pages: {
+            signIn: "/login",
+        },
+    },
+);
+
 export const config = {
-    matcher: ["/login"],
+    matcher: [
+        /*
+         * Match all request paths except for the ones starting with:
+         * - api/auth (NextAuth API routes)
+         * - _next/static (static files)
+         * - _next/image (image optimization files)
+         * - favicon.ico (favicon file)
+         * - public (public files)
+         */
+        "/((?!api/auth|_next/static|_next/image|favicon.ico|public).*)",
+    ],
 };

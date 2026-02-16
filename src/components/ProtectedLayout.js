@@ -1,22 +1,22 @@
 // src/components/ProtectedLayout.js
 "use client";
 
-import { useAuth } from "@/context/AuthContext";
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Layout from "@/components/Layout";
 
 export default function ProtectedLayout({ children }) {
-    const { user, loading } = useAuth();
+    const { data: session, status } = useSession();
     const router = useRouter();
 
     useEffect(() => {
-        if (!loading && !user) {
+        if (status === "unauthenticated") {
             router.push("/login");
         }
-    }, [user, loading, router]);
+    }, [status, router]);
 
-    if (loading) {
+    if (status === "loading") {
         return (
             <div className="flex items-center justify-center h-screen bg-gray-50">
                 <div className="loader w-16 h-16 border-4 border-gray-200 border-dashed rounded-full"></div>
@@ -49,7 +49,7 @@ export default function ProtectedLayout({ children }) {
         );
     }
 
-    if (!user) {
+    if (!session?.user) {
         return null;
     }
 
