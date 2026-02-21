@@ -1,0 +1,104 @@
+src/app/admin/eoi/[id]/page.tsx(18,27): error TS2339: Property 'id' does not exist on type 'unknown'.
+src/app/api/eoi/[id]/route.ts(107,39): error TS2769: No overload matches this call.
+  Overload 1 of 6, '(params?: Params$Resource$Forms$Batchupdate, options?: MethodOptions): GaxiosPromise<Schema$BatchUpdateFormResponse>', gave the following error.
+    Object literal may only specify known properties, and 'restrictions' does not exist in type 'Schema$FormSettings'.
+  Overload 2 of 6, '(callback: BodyResponseCallback<Schema$BatchUpdateFormResponse>): void', gave the following error.
+    Object literal may only specify known properties, and 'formId' does not exist in type 'BodyResponseCallback<Schema$BatchUpdateFormResponse>'.
+src/app/api/eoi/fix-form-ids/route.ts(10,9): error TS2348: Value of type 'typeof Schema' is not callable. Did you mean to include 'new'?
+src/app/api/eoi/fix-ids/route.ts(71,29): error TS2304: Cannot find name 'fixedCount'.
+src/app/api/eoi/route.ts(77,23): error TS2349: This expression is not callable.
+  Each member of the union type '{ <ResultDoc = any>(filter: ObjectId | FilterQuery<Record<string, any>> | Query<any, any, {}, unknown, "find", Record<string, never>>, update: UpdateQuery<...>, options: QueryOptions<...> & { ...; }): Query<...>; <ResultDoc = any>(filter: ObjectId | ... 1 more ... | Query<...>, update: UpdateQuery<...>, options: Que...' has signatures, but none of those signatures are compatible with each other.
+src/app/api/eoi/route.ts(118,19): error TS2339: Property 'status' does not exist on type '{}'.
+src/app/api/eoi/route.ts(138,37): error TS2349: This expression is not callable.
+  Each member of the union type '{ <ResultDoc = any>(filter: ObjectId | FilterQuery<Record<string, any>> | Query<any, any, {}, unknown, "find", Record<string, never>>, projection: ProjectionType<...>, options: QueryOptions<...> & ... 1 more ... & Abortable): Query<...>; <ResultDoc = any>(filter: ObjectId | ... 1 more ... | Query<...>, projection?: ...' has signatures, but none of those signatures are compatible with each other.
+src/app/api/forms/responses/route.ts(3,15): error TS2304: Cannot find name 'dbConnect'.
+src/app/api/forms/responses/route.ts(8,16): error TS2552: Cannot find name 'NextResponse'. Did you mean 'Response'?
+src/app/api/forms/responses/route.ts(10,16): error TS2552: Cannot find name 'NextResponse'. Did you mean 'Response'?
+src/app/api/reports/companies/[id]/route.ts(130,61): error TS2339: Property 'finalStatus' does not exist on type 'unknown'.
+src/app/api/reports/companies/[id]/route.ts(131,61): error TS2339: Property 'finalStatus' does not exist on type 'unknown'.
+src/app/api/reports/companies/[id]/route.ts(132,64): error TS2339: Property 'finalStatus' does not exist on type 'unknown'.
+src/app/api/reports/companies/[id]/route.ts(166,23): error TS2339: Property 'batch' does not exist on type 'unknown'.
+src/app/api/reports/companies/[id]/route.ts(166,45): error TS2339: Property 'batch' does not exist on type 'unknown'.
+src/app/api/students/route.tsx(29,19): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(version: "v4"): Sheets', gave the following error.
+    Argument of type '{ version: string; auth: JWT | UserRefreshClient | BaseExternalAccountClient | ExternalAccountAuthorizedUserClient | ... 6 more ... | PassThroughClient; }' is not assignable to parameter of type '"v4"'.
+  Overload 2 of 2, '(options: Options): Sheets', gave the following error.
+    Type 'JWT | UserRefreshClient | BaseExternalAccountClient | ExternalAccountAuthorizedUserClient | ... 6 more ... | PassThroughClient' is not assignable to type 'string | BaseExternalAccountClient | GoogleAuth<JSONClient> | OAuth2Client'.
+      Type 'ExternalAccountAuthorizedUserClient' is not assignable to type 'string | BaseExternalAccountClient | GoogleAuth<JSONClient> | OAuth2Client'.
+        Type 'ExternalAccountAuthorizedUserClient' is missing the following properties from type 'OAuth2Client': certificateCache, certificateExpiry, certificateCacheFormat, refreshTokenPromises, and 27 more.
+src/app/api/students/route.tsx(214,20): error TS2339: Property 'rollNumber' does not exist on type '{}'.
+src/app/api/students/route.tsx(219,20): error TS2339: Property 'email' does not exist on type '{}'.
+src/app/api/students/route.tsx(368,31): error TS2339: Property 'rollNumber' does not exist on type '{}'.
+src/app/api/students/route.tsx(369,26): error TS2339: Property 'email' does not exist on type '{}'.
+src/app/archive/page.tsx(46,65): error TS2769: No overload matches this call.
+  Overload 1 of 3, '(locales?: LocalesArgument, options?: DateTimeFormatOptions): string', gave the following error.
+    Argument of type '{ year: string; month: string; day: string; }' is not assignable to parameter of type 'DateTimeFormatOptions'.
+      Types of property 'year' are incompatible.
+        Type 'string' is not assignable to type '"numeric" | "2-digit"'.
+  Overload 2 of 3, '(locales?: string | string[], options?: DateTimeFormatOptions): string', gave the following error.
+    Argument of type '{ year: string; month: string; day: string; }' is not assignable to parameter of type 'DateTimeFormatOptions'.
+      Types of property 'year' are incompatible.
+        Type 'string' is not assignable to type '"numeric" | "2-digit"'.
+src/components/AddStudentModal.tsx(218,32): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/components/AddStudentModal.tsx(219,38): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/components/AddStudentModal.tsx(222,17): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(224,23): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(229,17): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(231,23): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(235,17): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(237,23): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(241,17): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(243,23): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(247,17): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(249,23): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(253,17): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(255,23): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(259,17): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(261,23): error TS2367: This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap.
+src/components/AddStudentModal.tsx(350,49): error TS2339: Property 'name' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(380,49): error TS2339: Property 'rollNumber' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(412,49): error TS2339: Property 'branch' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(443,49): error TS2339: Property 'gender' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(474,49): error TS2339: Property 'passingOutYear' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(505,49): error TS2339: Property 'cgpa' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(533,49): error TS2339: Property 'backlogs' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(565,49): error TS2339: Property 'mobile' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(594,49): error TS2339: Property 'email' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(636,49): error TS2339: Property 'placementOpted' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(665,49): error TS2339: Property 'petT1' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(692,49): error TS2339: Property 'eligibility' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(722,49): error TS2339: Property 'eligibilityStatus' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(752,49): error TS2339: Property 'attendance' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(788,49): error TS2339: Property 'slpOnly' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(818,49): error TS2339: Property 'onOff' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(845,49): error TS2339: Property 'stipend' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(881,49): error TS2339: Property 'slpFte' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(917,49): error TS2339: Property 'fteOnly' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(945,49): error TS2339: Property 'ctc' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(981,49): error TS2339: Property 'placed' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(1017,49): error TS2339: Property 'offer2' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(1053,49): error TS2339: Property 'slpNoc' does not exist on type '{}'.
+src/components/AddStudentModal.tsx(1081,49): error TS2339: Property 'ctc2' does not exist on type '{}'.
+src/components/AddStudentsModal.tsx(42,17): error TS2322: Type 'string' is not assignable to type '{ (regexp: string | RegExp): number; (searcher: { [Symbol.search](string: string): number; }): number; }'.
+src/components/BulkActionBar.tsx(3,33): error TS2304: Cannot find name 'useState'.
+src/components/CompanyReportView.tsx(165,33): error TS2322: Type 'unknown' is not assignable to type 'Key'.
+src/components/CompanyReportView.tsx(173,39): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+src/components/CompanyReportView.tsx(325,41): error TS2322: Type 'string' is not assignable to type 'number'.
+src/context/AuthContext.tsx(8,21): error TS2554: Expected 1 arguments, but got 0.
+src/context/DataContext.tsx(7,21): error TS2554: Expected 1 arguments, but got 0.
+src/context/DataContext.tsx(76,13): error TS2339: Property 'students' does not exist on type '{}'.
+src/context/DataContext.tsx(76,23): error TS2339: Property 'studentsLoading' does not exist on type '{}'.
+src/context/DataContext.tsx(76,40): error TS2339: Property 'studentsError' does not exist on type '{}'.
+src/context/DataContext.tsx(76,55): error TS2339: Property 'studentsRefresh' does not exist on type '{}'.
+src/context/DataContext.tsx(81,13): error TS2339: Property 'companies' does not exist on type '{}'.
+src/context/DataContext.tsx(81,24): error TS2339: Property 'companiesLoading' does not exist on type '{}'.
+src/context/DataContext.tsx(81,42): error TS2339: Property 'companiesError' does not exist on type '{}'.
+src/context/DataContext.tsx(81,58): error TS2339: Property 'companiesRefresh' does not exist on type '{}'.
+src/context/DataContext.tsx(86,13): error TS2339: Property 'eois' does not exist on type '{}'.
+src/context/DataContext.tsx(86,19): error TS2339: Property 'eoisLoading' does not exist on type '{}'.
+src/context/DataContext.tsx(86,32): error TS2339: Property 'eoisError' does not exist on type '{}'.
+src/context/DataContext.tsx(86,43): error TS2339: Property 'eoisRefresh' does not exist on type '{}'.
+src/context/DataContext.tsx(91,13): error TS2339: Property 'processes' does not exist on type '{}'.
+src/context/DataContext.tsx(91,24): error TS2339: Property 'processesLoading' does not exist on type '{}'.
+src/context/DataContext.tsx(91,42): error TS2339: Property 'processesError' does not exist on type '{}'.
+src/context/DataContext.tsx(91,58): error TS2339: Property 'processesRefresh' does not exist on type '{}'.
