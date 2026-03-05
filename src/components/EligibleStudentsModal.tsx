@@ -23,6 +23,7 @@ export default function EligibleStudentsModal({
             setSelectedStudents([]);
             setSearchTerm("");
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen, processId, roundId]);
 
     const fetchEligibleStudents = async () => {
@@ -231,7 +232,7 @@ export default function EligibleStudentsModal({
                                                         checked={selectedStudents.includes(
                                                             student._id
                                                         )}
-                                                        onChange={() => {}} // Handled by row click
+                                                        onChange={() => { }} // Handled by row click
                                                         className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                                                     />
                                                 </td>

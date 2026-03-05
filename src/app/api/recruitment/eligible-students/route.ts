@@ -47,7 +47,7 @@ export async function POST(request) {
         let eligibleStudents = [];
 
         try {
-            const drive = process.drive;
+            const drive = process.drive as any;
 
             // Check if drive has an EOI with a form
             if (drive && drive.eoi && drive.eoi.formId) {

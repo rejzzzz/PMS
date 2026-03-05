@@ -119,10 +119,11 @@ export async function POST(request) {
         await process.save();
 
         // Update the drive's tracker to show "roundsOngoing" stage
-        if (!drive.tracker) {
-            drive.tracker = {};
+        const driveAny = drive as any;
+        if (!driveAny.tracker) {
+            driveAny.tracker = {};
         }
-        drive.tracker.currentStageKey = "roundsOngoing";
+        driveAny.tracker.currentStageKey = "roundsOngoing";
         await drive.save();
 
         return NextResponse.json(

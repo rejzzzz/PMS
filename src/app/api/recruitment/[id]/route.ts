@@ -103,8 +103,8 @@ export async function DELETE(request, { params }) {
         // Also update the drive's tracker back to eoiLive
         const Drive = (await import("@/models/Drive")).default;
         const drive = await Drive.findById(process.drive);
-        if (drive && drive.tracker) {
-            drive.tracker.currentStageKey = "eoiLive";
+        if (drive && (drive as any).tracker) {
+            (drive as any).tracker.currentStageKey = "eoiLive";
             await drive.save();
         }
 

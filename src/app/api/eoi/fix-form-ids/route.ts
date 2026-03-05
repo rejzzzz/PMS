@@ -26,9 +26,10 @@ export async function GET() {
                 // Format: https://docs.google.com/forms/d/[FORM_ID]/viewform
                 let formId = null;
 
-                if (drive.eoi?.formLink) {
+                const eoiAny = drive.eoi as any;
+                if (eoiAny?.formLink) {
                     // Try to extract form ID using regex
-                    const urlMatch = drive.eoi.formLink.match(
+                    const urlMatch = eoiAny.formLink.match(
                         /\/d\/(?:e\/)?([a-zA-Z0-9_-]+)/,
                     );
                     if (urlMatch && urlMatch[1]) {

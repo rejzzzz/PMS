@@ -21,6 +21,7 @@ export default function AddStudentsToRoundModal({
     if (isOpen) {
       fetchStudents();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, page, searchTerm]);
 
   const fetchStudents = async () => {

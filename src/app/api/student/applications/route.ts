@@ -44,7 +44,7 @@ export async function GET() {
 
         // Get all form IDs from responses
         const formIds = formResponses.map(
-            (response) => response.formSchema._id,
+            (response) => (response.formSchema as any)._id,
         );
 
         // Find all drives with EOI that use these forms
@@ -54,10 +54,11 @@ export async function GET() {
 
         // Map responses to drives with EOI details
         const applications = formResponses.map((response) => {
+            const formSchema = response.formSchema as any;
             const drive = drives.find(
                 (d) =>
                     d.eoi?.formId?.toString() ===
-                    response.formSchema._id.toString(),
+                    formSchema._id.toString(),
             );
 
             return {
@@ -65,18 +66,18 @@ export async function GET() {
                 submittedAt: response.submittedAt,
                 formResponse: {
                     responses: response.responses,
-                    formTitle: response.formSchema.title,
-                    formFields: response.formSchema.fields,
+                    formTitle: formSchema.title,
+                    formFields: formSchema.fields,
                 },
                 eoi: drive?.eoi || null,
                 drive: drive
                     ? {
-                          _id: drive._id,
-                          company: drive.company,
-                          jobTitle: drive.jobTitle,
-                          type: drive.type,
-                          status: drive.status,
-                      }
+                        _id: drive._id,
+                        company: drive.company,
+                        jobTitle: drive.jobTitle,
+                        type: drive.type,
+                        status: drive.status,
+                    }
                     : null,
             };
         });

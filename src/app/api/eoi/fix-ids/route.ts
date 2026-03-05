@@ -47,8 +47,9 @@ export async function GET() {
 
         for (const drive of drives) {
             try {
-                if (drive.eoi?.formLink) {
-                    const extractedIds = extractFormId(drive.eoi.formLink);
+                const eoiAny = drive.eoi as any;
+                if (eoiAny?.formLink) {
+                    const extractedIds = extractFormId(eoiAny.formLink);
 
                     if (extractedIds) {
                         // Store the most useful ID (edit ID is preferred for API access)

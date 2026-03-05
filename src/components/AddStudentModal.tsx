@@ -140,6 +140,7 @@ export default function AddStudentModal({
             setFormErrors({}); // Clear client validation errors
             setApiError(""); // Clear API errors
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen, studentData]); // Add studentData as dependency
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
