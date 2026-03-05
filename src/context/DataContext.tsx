@@ -39,9 +39,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
         dedupingInterval: 60000,
     });
 
-    const eoiData = useSWR("/api/eoi", fetcher, {
+    const eoiData = useSWR("/api/drive", fetcher, {
         revalidateOnFocus: false,
-        dedupingInterval: 60000,
+        dedupingInterval: 2000, // Reduced from 60000 to allow faster updates
     });
 
     const recruitmentData = useSWR("/api/recruitment", fetcher, {
@@ -76,9 +76,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     };
 
     return (
-        <DataContext.Provider value={value}>
-            {children}
-        </DataContext.Provider>
+        <DataContext.Provider value={value}>{children}</DataContext.Provider>
     );
 }
 
@@ -92,21 +90,49 @@ export function useData() {
 
 // Convenience hooks for specific data
 export function useStudents() {
-    const { students, studentsLoading, studentsError, studentsRefresh } = useData();
-    return { data: students, loading: studentsLoading, error: studentsError, refresh: studentsRefresh };
+    const { students, studentsLoading, studentsError, studentsRefresh } =
+        useData();
+    return {
+        data: students,
+        loading: studentsLoading,
+        error: studentsError,
+        refresh: studentsRefresh,
+    };
 }
 
 export function useCompanies() {
-    const { companies, companiesLoading, companiesError, companiesRefresh } = useData();
-    return { data: companies, loading: companiesLoading, error: companiesError, refresh: companiesRefresh };
+    const { companies, companiesLoading, companiesError, companiesRefresh } =
+        useData();
+    return {
+        data: companies,
+        loading: companiesLoading,
+        error: companiesError,
+        refresh: companiesRefresh,
+    };
 }
 
-export function useEOIs() {
+export function useDrives() {
     const { eois, eoisLoading, eoisError, eoisRefresh } = useData();
-    return { data: eois, loading: eoisLoading, error: eoisError, refresh: eoisRefresh };
+    return {
+        data: eois,
+        loading: eoisLoading,
+        error: eoisError,
+        refresh: eoisRefresh,
+    };
+}
+
+// Backward compatibility alias
+export function useEOIs() {
+    return useDrives();
 }
 
 export function useProcesses() {
-    const { processes, processesLoading, processesError, processesRefresh } = useData();
-    return { data: processes, loading: processesLoading, error: processesError, refresh: processesRefresh };
+    const { processes, processesLoading, processesError, processesRefresh } =
+        useData();
+    return {
+        data: processes,
+        loading: processesLoading,
+        error: processesError,
+        refresh: processesRefresh,
+    };
 }

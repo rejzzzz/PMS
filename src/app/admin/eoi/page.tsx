@@ -8,26 +8,118 @@ import { toast } from "react-toastify";
 import { useEOIs } from "@/context/DataContext";
 import { LoadingTable } from "@/components/LoadingSkeleton";
 import { useRouter } from "next/navigation";
+import CreateDriveModal from "@/components/CreateDriveModal";
+
+const STAGE_ORDER = [
+    { key: "driveCreated", label: "Drive Created" },
+    { key: "eoiDrafted", label: "EOI Drafted" },
+    { key: "eoiLive", label: "EOI Live" },
+    { key: "roundsOngoing", label: "Rounds Ongoing" },
+    { key: "completed", label: "Completed" },
+];
+
+const STAGE_INDEX = Object.fromEntries(
+    STAGE_ORDER.map((stage, index) => [stage.key, index]),
+);
+
+function resolveCurrentStageKey(drive, tracker) {
+    if (tracker?.currentStageKey) return tracker.currentStageKey;
+    if (drive?.status === "completed") return "completed";
+    if (drive?.eoi) return "eoiLive";
+    return "driveCreated";
+}
+
+function getStageState(stageKey, currentStageKey) {
+    const currentIndex = STAGE_INDEX[currentStageKey] ?? 0;
+    const stageIndex = STAGE_INDEX[stageKey] ?? 0;
+    if (stageIndex < currentIndex) return "done";
+    if (stageIndex === currentIndex) return "active";
+    return "pending";
+}
+
+function getNodeClass(stageState) {
+    if (stageState === "done") return "bg-emerald-500 border-emerald-500";
+    if (stageState === "active") return "bg-blue-500 border-blue-500";
+    return "bg-white border-gray-300";
+}
+
+function getLineClass(leftState) {
+    if (leftState === "done") return "bg-emerald-400";
+    if (leftState === "active") return "bg-blue-300";
+    return "bg-gray-200";
+}
+
+function DriveProgressTree({ tracker, drive }) {
+    const currentStageKey = resolveCurrentStageKey(drive, tracker);
+
+    return (
+        <div className="w-full">
+            <div className="flex items-start w-full">
+                {STAGE_ORDER.map((stage, index) => {
+                    const stageState = getStageState(
+                        stage.key,
+                        currentStageKey,
+                    );
+                    return (
+                        <div
+                            key={stage.key}
+                            className={`flex items-center min-w-0 ${
+                                index < STAGE_ORDER.length - 1
+                                    ? "flex-1"
+                                    : "shrink-0"
+                            }`}
+                        >
+                            <div className="flex flex-col items-center shrink-0">
+                                <span
+                                    className={`h-3.5 w-3.5 rounded-full border-2 ${getNodeClass(
+                                        stageState,
+                                    )}`}
+                                />
+                                <span className="mt-1 text-[11px] text-gray-600 whitespace-nowrap">
+                                    {stage.label}
+                                </span>
+                            </div>
+                            {index < STAGE_ORDER.length - 1 && (
+                                <span
+                                    className={`mx-2 mt-[-16px] h-[2px] flex-1 ${getLineClass(
+                                        stageState,
+                                    )}`}
+                                />
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
 
 export default function EOIPage() {
-    const { data: eois, loading, error } = useEOIs();
+    const { data: eois, loading, error, refresh } = useEOIs();
     const router = useRouter();
     const [convertingId, setConvertingId] = useState(null);
+    const [showCreateModal, setShowCreateModal] = useState(false);
 
-    const convertToRecruitment = async (eoiId) => {
+    const handleCreateSuccess = () => {
+        toast.success("Drive created successfully");
+        refresh(); // Force refresh the drives list
+        setTimeout(() => refresh(), 100); // Ensure refresh happens after modal closes
+    };
+
+    const convertToRecruitment = async (driveId: string) => {
         try {
-            setConvertingId(eoiId);
+            setConvertingId(driveId);
             const response = await fetch("/api/recruitment", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ eoiId }),
+                body: JSON.stringify({ driveId }),
             });
 
             const data = await response.json();
 
             if (data.success) {
                 toast.success("Recruitment process created successfully");
-                router.push(`/recruitment/${data.data._id}`);
+                router.push(`/admin/recruitment/${data.data._id}`);
             } else {
                 toast.error(
                     data.message || "Failed to create recruitment process",
@@ -47,30 +139,37 @@ export default function EOIPage() {
         <Layout>
             <div className="flex justify-between items-center mb-6">
                 <h1 className="text-3xl font-bold text-gray-800">
-                    EOI Management
+                    Drive Management
                 </h1>
-                <Link href="/admin/create-eoi">
-                    <button className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
-                        Create New EOI
-                    </button>
-                </Link>
+                <button
+                    onClick={() => setShowCreateModal(true)}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
+                >
+                    Create New Drive
+                </button>
             </div>
+
+            <CreateDriveModal
+                isOpen={showCreateModal}
+                onClose={() => setShowCreateModal(false)}
+                onSuccess={handleCreateSuccess}
+            />
 
             {loading && <LoadingTable />}
 
             {error && (
                 <div className="p-4 mb-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
-                    <p className="font-semibold">Error loading EOIs</p>
+                    <p className="font-semibold">Error loading drives</p>
                     <p className="text-sm">{error}</p>
                 </div>
             )}
 
             {!loading && eois.length === 0 ? (
                 <div className="p-8 bg-white rounded-lg shadow text-center">
-                    <p className="text-gray-600 mb-4">No EOIs found</p>
+                    <p className="text-gray-600 mb-4">No Drives found</p>
                     <Link href="/admin/create-eoi">
                         <button className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
-                            Create your first EOI
+                            Create your first Drive
                         </button>
                     </Link>
                 </div>
@@ -88,10 +187,7 @@ export default function EOIPage() {
                                             Job Title
                                         </th>
                                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Status
-                                        </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Form Status
+                                            Progress
                                         </th>
                                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                             Actions
@@ -99,36 +195,27 @@ export default function EOIPage() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200">
-                                    {eois.map((eoi) => (
+                                    {eois.map((drive) => (
                                         <tr
-                                            key={eoi._id}
+                                            key={drive._id}
                                             className="hover:bg-gray-50 transition"
                                         >
                                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                                {eoi.companyName}
+                                                {drive.company?.name || "N/A"}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                                {eoi.jobTitle}
+                                                {drive.jobTitle || "N/A"}
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                                {eoi.status || "Draft"}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm">
-                                                <span
-                                                    className={`px-2 py-1 rounded-full text-xs font-medium ${eoi.formClosed
-                                                        ? "bg-red-100 text-red-800"
-                                                        : "bg-green-100 text-green-800"
-                                                        }`}
-                                                >
-                                                    {eoi.formClosed
-                                                        ? "Closed"
-                                                        : "Open"}
-                                                </span>
+                                            <td className="px-6 py-4 text-sm w-full">
+                                                <DriveProgressTree
+                                                    tracker={drive.tracker}
+                                                    drive={drive}
+                                                />
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                 <div className="flex space-x-2">
                                                     <Link
-                                                        href={`/eoi/${eoi._id}`}
+                                                        href={`/admin/drives/${drive._id}`}
                                                     >
                                                         <button className="px-3 py-1 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition">
                                                             View
@@ -137,17 +224,17 @@ export default function EOIPage() {
                                                     <button
                                                         onClick={() =>
                                                             convertToRecruitment(
-                                                                eoi._id,
+                                                                drive._id,
                                                             )
                                                         }
                                                         disabled={
                                                             convertingId ===
-                                                            eoi._id
+                                                            drive._id
                                                         }
                                                         className="px-3 py-1 bg-green-100 text-green-700 rounded-md hover:bg-green-200 disabled:bg-gray-400 disabled:cursor-not-allowed transition"
                                                     >
                                                         {convertingId ===
-                                                            eoi._id
+                                                        drive._id
                                                             ? "Creating..."
                                                             : "Create Process"}
                                                     </button>

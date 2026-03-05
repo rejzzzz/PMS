@@ -3,6 +3,7 @@ import dbConnect from "@/lib/dbConnect";
 import FormSchema from "@/models/FormSchema";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import mongoose from "mongoose";
 
 export async function POST(request) {
     try {
@@ -16,11 +17,18 @@ export async function POST(request) {
         }
 
         const body = await request.json();
-        const { title, description, fields } = body;
+        const { title, description, fields, driveId } = body;
 
         if (!title) {
             return NextResponse.json(
                 { success: false, message: "Title is required" },
+                { status: 400 }
+            );
+        }
+
+        if (driveId && !mongoose.Types.ObjectId.isValid(driveId)) {
+            return NextResponse.json(
+                { success: false, message: "Invalid driveId" },
                 { status: 400 }
             );
         }
@@ -32,6 +40,7 @@ export async function POST(request) {
             title,
             description,
             fields,
+            drive: driveId || null,
             createdBy: session.user.id, // Optional: if you want to track who created it
         });
 

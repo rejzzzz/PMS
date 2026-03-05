@@ -2,9 +2,9 @@
 
 import { signIn, useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 
-export default function LoginPage() {
+function LoginForm() {
     const { data: session, status } = useSession();
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -166,7 +166,7 @@ export default function LoginPage() {
                                         className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 text-sm"
                                     />
                                     <p className="mt-1 text-xs text-gray-500">
-                                        Use emails containing "admin" for admin
+                                        Use emails containing &quot;admin&quot; for admin
                                         role, other emails for student role
                                     </p>
                                 </div>
@@ -188,9 +188,21 @@ export default function LoginPage() {
                 <p className="mt-8 text-center text-xs text-gray-500">
                     Only institutional email addresses are allowed to sign in.
                     <br />
-                    If you don't have access, contact your administrator.
+                    If you don&apos;t have access, contact your administrator.
                 </p>
             </div>
         </div>
+    );
+}
+
+export default function LoginPage() {
+    return (
+        <Suspense fallback={
+            <div className="min-h-screen flex items-center justify-center bg-gray-50">
+                <div className="text-xl text-gray-700">Loading...</div>
+            </div>
+        }>
+            <LoginForm />
+        </Suspense>
     );
 }

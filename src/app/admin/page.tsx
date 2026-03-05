@@ -30,12 +30,23 @@ export default function AdminDashboard() {
     const [students, setStudents] = useState([]);
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [studentReport, setStudentReport] = useState(null);
+    const [showCreateForm, setShowCreateForm] = useState(false);
+    const [creatingDrive, setCreatingDrive] = useState(false);
+    const [createError, setCreateError] = useState("");
+    const [createFormData, setCreateFormData] = useState({
+        companyName: "",
+        jobTitle: "",
+        batch: "",
+    });
 
     // Add a useEffect to redirect if not authenticated or if student
     useEffect(() => {
         if (status === "unauthenticated" && typeof window !== "undefined") {
             window.location.href = "/login";
-        } else if (status === "authenticated" && session?.user?.role === "student") {
+        } else if (
+            status === "authenticated" &&
+            session?.user?.role === "student"
+        ) {
             window.location.href = "/student";
         }
     }, [status, session]);
@@ -43,27 +54,29 @@ export default function AdminDashboard() {
     // Fetch EOI data on component mount
     useEffect(() => {
         // Only fetch if admin
-        if (status === "authenticated" && session?.user?.role !== "admin") return;
+        if (status === "authenticated" && session?.user?.role !== "admin")
+            return;
 
         const fetchData = async () => {
             try {
-                // Fetch EOIs based on current view setting
-                const eoiResponse = await fetch(
-                    `/api/eoi?includeOld=${!showingActive}`,
-                );
+                const driveResponse = await fetch("/api/drive");
 
-                if (!eoiResponse.ok) {
+                if (!driveResponse.ok) {
                     throw new Error(
-                        `HTTP error! status: ${eoiResponse.status}`,
+                        `HTTP error! status: ${driveResponse.status}`,
                     );
                 }
-                const eoiData = await eoiResponse.json();
+                const driveData = await driveResponse.json();
 
-                if (eoiData.success && eoiData.data) {
-                    setProcesses(eoiData.data);
+                if (driveData.success && driveData.data) {
+                    const allDrives = driveData.data;
+                    const visibleDrives = showingActive
+                        ? allDrives.filter((p) => p.status === "active")
+                        : allDrives;
+                    setProcesses(visibleDrives);
                     setStats((prev) => ({
                         ...prev,
-                        activeProcesses: eoiData.data.filter(
+                        activeProcesses: allDrives.filter(
                             (p) => p.status === "active",
                         ).length,
                     }));
@@ -160,10 +173,10 @@ export default function AdminDashboard() {
                 prev.map((p) =>
                     p._id === processId
                         ? {
-                            ...p,
-                            status: "completed",
-                            completedAt: new Date().toISOString(),
-                        }
+                              ...p,
+                              status: "completed",
+                              completedAt: new Date().toISOString(),
+                          }
                         : p,
                 ),
             );
@@ -202,6 +215,68 @@ export default function AdminDashboard() {
         }
     };
 
+    const handleCreateDrive = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (
+            !createFormData.companyName.trim() ||
+            !createFormData.jobTitle.trim() ||
+            !createFormData.batch.trim()
+        ) {
+            return;
+        }
+
+        setCreatingDrive(true);
+        setCreateError("");
+
+        try {
+            const res = await fetch("/api/drive", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    companyName: createFormData.companyName.trim(),
+                    jobTitle: createFormData.jobTitle.trim(),
+                    batches: [createFormData.batch.trim()],
+                    type: "Internship",
+                    minCgpa: 0,
+                    maxBacklogs: 999,
+                }),
+            });
+
+            if (!res.ok) {
+                const data = await res.json();
+                throw new Error(
+                    data.message || data.error || "Failed to create drive",
+                );
+            }
+
+            const driveResponse = await fetch("/api/drive");
+            if (driveResponse.ok) {
+                const driveData = await driveResponse.json();
+                if (driveData.success && driveData.data) {
+                    const allDrives = driveData.data;
+                    const visibleDrives = showingActive
+                        ? allDrives.filter((p) => p.status === "active")
+                        : allDrives;
+                    setProcesses(visibleDrives);
+                    setStats((prev) => ({
+                        ...prev,
+                        activeProcesses: allDrives.filter(
+                            (p) => p.status === "active",
+                        ).length,
+                    }));
+                }
+            }
+
+            setCreateFormData({ companyName: "", jobTitle: "", batch: "" });
+            setShowCreateForm(false);
+            toast.success("Drive created successfully");
+        } catch (err) {
+            setCreateError(err.message || "Failed to create drive");
+        } finally {
+            setCreatingDrive(false);
+        }
+    };
+
     return (
         <Layout>
             <div className="flex flex-col space-y-6">
@@ -209,8 +284,8 @@ export default function AdminDashboard() {
                 <div className="flex justify-between items-center mb-6">
                     <h1 className="text-3xl font-bold text-gray-900">
                         {showingActive
-                            ? "Active Placement Processes"
-                            : "All Placement Processes"}
+                            ? "Active Recruitment Drives"
+                            : "All Recruitment Drives"}
                     </h1>
                     <div className="flex space-x-4">
                         <button
@@ -218,17 +293,93 @@ export default function AdminDashboard() {
                             className="px-4 py-2 bg-gray-100 text-gray-900 rounded-md hover:bg-gray-200 border border-gray-200 transition-colors"
                         >
                             {showingActive
-                                ? "View All EOIs"
-                                : "View Active EOIs"}
+                                ? "View All Drives"
+                                : "View Active Drives"}
                         </button>
-                        <Link
-                            href="/admin/create-eoi"
+                        <button
+                            onClick={() => {
+                                setShowCreateForm((prev) => !prev);
+                                setCreateError("");
+                            }}
                             className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
                         >
-                            Create New EOI
-                        </Link>
+                            {showCreateForm ? "Cancel" : "Create New Drive"}
+                        </button>
                     </div>
                 </div>
+
+                {showCreateForm && (
+                    <div className="bg-white shadow-md rounded-lg border border-gray-200 p-4">
+                        <form
+                            onSubmit={handleCreateDrive}
+                            className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end"
+                        >
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Company Name
+                                </label>
+                                <input
+                                    type="text"
+                                    value={createFormData.companyName}
+                                    onChange={(e) =>
+                                        setCreateFormData((prev) => ({
+                                            ...prev,
+                                            companyName: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full border rounded px-3 py-2"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Job Title
+                                </label>
+                                <input
+                                    type="text"
+                                    value={createFormData.jobTitle}
+                                    onChange={(e) =>
+                                        setCreateFormData((prev) => ({
+                                            ...prev,
+                                            jobTitle: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full border rounded px-3 py-2"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Batch
+                                </label>
+                                <input
+                                    type="text"
+                                    value={createFormData.batch}
+                                    onChange={(e) =>
+                                        setCreateFormData((prev) => ({
+                                            ...prev,
+                                            batch: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full border rounded px-3 py-2"
+                                    required
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={creatingDrive}
+                                className="h-10 bg-blue-600 text-white px-4 rounded-md hover:bg-blue-700 disabled:bg-gray-300"
+                            >
+                                {creatingDrive ? "Creating..." : "Create Drive"}
+                            </button>
+                        </form>
+                        {createError && (
+                            <p className="text-sm text-red-600 mt-2">
+                                {createError}
+                            </p>
+                        )}
+                    </div>
+                )}
 
                 {/* Statistics Overview */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -291,19 +442,22 @@ export default function AdminDashboard() {
                 {!loading && !error && (
                     <div>
                         <h2 className="text-xl font-semibold mb-4 text-gray-900">
-                            Ongoing EOI Processes
+                            Ongoing Drives
                         </h2>
                         {processes.length === 0 ? (
                             <div className="bg-white shadow-md rounded-lg p-8 text-center border border-gray-200">
                                 <p className="text-gray-600">
-                                    No active placement processes found.
+                                    No active recruitment drives found.
                                 </p>
-                                <Link
-                                    href="/admin/create-eoi"
+                                <button
+                                    onClick={() => {
+                                        setShowCreateForm(true);
+                                        setCreateError("");
+                                    }}
                                     className="inline-block mt-4 px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition-colors"
                                 >
-                                    Create EOI
-                                </Link>
+                                    Create Drive
+                                </button>
                             </div>
                         ) : (
                             <div className="bg-white shadow-md rounded-lg overflow-hidden border border-gray-200">
@@ -355,142 +509,122 @@ export default function AdminDashboard() {
                                                     key={process._id}
                                                     className={
                                                         process.status ===
-                                                            "completed"
+                                                        "completed"
                                                             ? "bg-gray-50"
                                                             : ""
                                                     }
                                                 >
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <div className="font-medium text-gray-900">
-                                                            {
-                                                                process.companyName
-                                                            }
+                                                            {(process as any)
+                                                                .company
+                                                                ?.name || "N/A"}
                                                         </div>
                                                         <div className="text-sm text-gray-600">
-                                                            {
-                                                                process.jobDesignation
-                                                            }
+                                                            {(process as any)
+                                                                .jobTitle ||
+                                                                "N/A"}
                                                         </div>
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                                                        {process.employmentType}
+                                                        {(process as any)
+                                                            .employmentType ||
+                                                            "N/A"}
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm">
-                                                        <div
-                                                            className={`${isDeadlinePassed(
-                                                                process.deadline,
-                                                            )
-                                                                ? "text-red-600"
-                                                                : "text-gray-700"
-                                                                }`}
-                                                        >
-                                                            {formatDate(
-                                                                process.deadline,
-                                                            )}
-                                                        </div>
-                                                        {isDeadlinePassed(
-                                                            process.deadline,
-                                                        ) && (
-                                                                <span className="text-xs text-red-600">
-                                                                    Passed
-                                                                </span>
-                                                            )}
+                                                        {(
+                                                            process as any
+                                                        ).eoi?.deadline ? (
+                                                            <>
+                                                                <div
+                                                                    className={`${
+                                                                        isDeadlinePassed(
+                                                                            (
+                                                                                process as any
+                                                                            )
+                                                                                .eoi
+                                                                                ?.deadline,
+                                                                        )
+                                                                            ? "text-red-600"
+                                                                            : "text-gray-700"
+                                                                    }`}
+                                                                >
+                                                                    {formatDate(
+                                                                        (
+                                                                            process as any
+                                                                        ).eoi
+                                                                            ?.deadline,
+                                                                    )}
+                                                                </div>
+                                                                {isDeadlinePassed(
+                                                                    (
+                                                                        process as any
+                                                                    ).eoi
+                                                                        ?.deadline,
+                                                                ) && (
+                                                                    <span className="text-xs text-red-600">
+                                                                        Passed
+                                                                    </span>
+                                                                )}
+                                                            </>
+                                                        ) : (
+                                                            <span className="text-gray-500">
+                                                                N/A
+                                                            </span>
+                                                        )}
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <div className="flex flex-wrap gap-1">
-                                                            {process.applicableBranches
-                                                                ? // If we have branch information
-                                                                process.batches.flatMap(
-                                                                    (
-                                                                        batch,
-                                                                    ) => {
-                                                                        // Get applicable branches
-                                                                        const branches =
-                                                                            Object.keys(
-                                                                                process.applicableBranches,
-                                                                            ).filter(
-                                                                                (
-                                                                                    branch,
-                                                                                ) =>
-                                                                                    process
-                                                                                        .applicableBranches[
-                                                                                    branch
-                                                                                    ],
-                                                                            );
-
-                                                                        // Create a tag for each batch+branch combination
-                                                                        return branches.map(
-                                                                            (
-                                                                                branch,
-                                                                            ) => (
-                                                                                <span
-                                                                                    key={`${batch}-${branch}`}
-                                                                                    className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 mr-1 mb-1"
-                                                                                >
-                                                                                    {
-                                                                                        batch
-                                                                                    }{" "}
-                                                                                    {
-                                                                                        branch
-                                                                                    }
-                                                                                </span>
-                                                                            ),
-                                                                        );
-                                                                    },
-                                                                )
-                                                                : // Fallback to just showing batch years if no branch info
-                                                                process.batches.map(
-                                                                    (
-                                                                        batch,
-                                                                    ) => (
-                                                                        <span
-                                                                            key={
-                                                                                batch
-                                                                            }
-                                                                            className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 mr-1 mb-1"
-                                                                        >
-                                                                            {
-                                                                                batch
-                                                                            }
-                                                                        </span>
-                                                                    ),
-                                                                )}
+                                                            {(
+                                                                (process as any)
+                                                                    .batches ||
+                                                                []
+                                                            ).map((batch) => (
+                                                                <span
+                                                                    key={batch}
+                                                                    className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 mr-1 mb-1"
+                                                                >
+                                                                    {batch}
+                                                                </span>
+                                                            ))}
                                                         </div>
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <span
-                                                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${process.status ===
+                                                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                                                process.status ===
                                                                 "active"
-                                                                ? "bg-green-100 text-green-800"
-                                                                : "bg-gray-100 text-gray-800"
-                                                                }`}
+                                                                    ? "bg-green-100 text-green-800"
+                                                                    : "bg-gray-100 text-gray-800"
+                                                            }`}
                                                         >
                                                             {process.status ===
-                                                                "active"
+                                                            "active"
                                                                 ? "Active"
                                                                 : "Completed"}
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                                                         <Link
-                                                            href={`/eoi/${process._id}/responses`}
+                                                            href={`/admin/drives/${process._id}`}
                                                             className="text-indigo-600 hover:text-indigo-800"
                                                         >
-                                                            View Responses
+                                                            View Drive
                                                         </Link>
                                                         {process.status ===
-                                                            "active" && (
-                                                                <button
-                                                                    onClick={() =>
-                                                                        handleCloseForm(
-                                                                            process._id,
-                                                                        )
-                                                                    }
-                                                                    className="text-red-600 hover:text-red-800"
-                                                                >
-                                                                    Close Form
-                                                                </button>
-                                                            )}
+                                                            "active" &&
+                                                            (process as any).eoi && (
+                                                            <button
+                                                                onClick={() =>
+                                                                    handleCloseForm(
+                                                                        process._id,
+                                                                    )
+                                                                }
+                                                                className="text-red-600 hover:text-red-800"
+                                                            >
+                                                                Close Form
+                                                            </button>
+                                                        )}
                                                     </td>
                                                 </tr>
                                             ))}

@@ -1,14 +1,17 @@
 import mongoose, { Document, Model, Types } from "mongoose";
-import type { IEOI } from "./EOI";
 import type { IStudent } from "./Student";
+
+export interface IRoundWiseStatus {
+    round: string;
+    status: "pending" | "shortlisted" | "rejected";
+}
 
 export interface IStudentRecord {
     student: Types.ObjectId | IStudent;
-    status?: "pending" | "shortlisted" | "rejected" | "no-show" | "selected" | "waitlisted";
-    notified?: boolean;
+    roundWiseStatus?: IRoundWiseStatus[];
+    finalStatus?: "pending" | "selected" | "rejected" | "no-show";
     score?: number;
     feedback?: string;
-    finalStatus?: string;
     batch?: string;
 }
 
@@ -27,35 +30,49 @@ export interface IRound {
 
 export interface IRecruitmentProcess extends Document {
     drive: Types.ObjectId;
-    driveId?: string;
-    eoi?: Types.ObjectId | IEOI;
-    companyName: string;
-    jobTitle?: string;
-    status?: "active" | "completed";
-    batch?: string;
     rounds?: Types.DocumentArray<IRound>;
     createdAt?: Date;
     updatedAt?: Date;
 }
 
-const StudentRecordSchema = new mongoose.Schema<IStudentRecord>({
-    student: { type: mongoose.Schema.Types.ObjectId, ref: "Student", required: true },
+const RoundWiseStatusSchema = new mongoose.Schema<IRoundWiseStatus>({
+    round: { type: String, required: true },
     status: {
         type: String,
-        enum: ["pending", "shortlisted", "rejected", "no-show", "selected", "waitlisted"],
+        enum: ["pending", "shortlisted", "rejected"],
         default: "pending",
     },
-    notified: { type: Boolean, default: false },
+});
+
+const StudentRecordSchema = new mongoose.Schema<IStudentRecord>({
+    student: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Student",
+        required: true,
+    },
+    roundWiseStatus: [RoundWiseStatusSchema],
+    finalStatus: {
+        type: String,
+        enum: ["pending", "selected", "rejected", "no-show"],
+        default: "pending",
+    },
     score: Number,
     feedback: String,
-    finalStatus: String,
     batch: String,
 });
 
 const RoundSchema = new mongoose.Schema<IRound>({
     name: { type: String, required: true },
-    type: { type: String, enum: ["resume", "oa", "technical", "hr", "final", "custom"], default: "custom" },
-    status: { type: String, enum: ["pending", "active", "completed"], default: "pending" },
+    type: {
+        type: String,
+        enum: ["resume", "oa", "technical", "hr", "final", "custom"],
+        default: "custom",
+    },
+    status: {
+        type: String,
+        enum: ["pending", "active", "completed"],
+        default: "pending",
+    },
     scheduledAt: Date,
     location: String,
     description: String,
@@ -64,11 +81,11 @@ const RoundSchema = new mongoose.Schema<IRound>({
 });
 
 const RecruitmentProcessSchema = new mongoose.Schema<IRecruitmentProcess>({
-    drive: { type: mongoose.Schema.Types.ObjectId, ref: "Drive", required: true },
-    eoi: { type: mongoose.Schema.Types.ObjectId, ref: "EOI" },
-    companyName: { type: String, required: true },
-    jobTitle: String,
-    status: { type: String, enum: ["active", "completed"], default: "active" },
+    drive: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Drive",
+        required: true,
+    },
     rounds: [RoundSchema],
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },
@@ -76,6 +93,9 @@ const RecruitmentProcessSchema = new mongoose.Schema<IRecruitmentProcess>({
 
 const RecruitmentProcess: Model<IRecruitmentProcess> =
     (mongoose.models.RecruitmentProcess as Model<IRecruitmentProcess>) ||
-    mongoose.model<IRecruitmentProcess>("RecruitmentProcess", RecruitmentProcessSchema);
+    mongoose.model<IRecruitmentProcess>(
+        "RecruitmentProcess",
+        RecruitmentProcessSchema,
+    );
 
 export default RecruitmentProcess;

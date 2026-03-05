@@ -1,6 +1,8 @@
 import mongoose, { Document, Model, Types } from "mongoose";
 
 export interface IEOI extends Document {
+    // This model is deprecated - EOI is now embedded in Drive
+    // Keeping for backward compatibility only
     companyName: string;
     jobTitle?: string;
     type?: string;
@@ -22,6 +24,7 @@ export interface IEOI extends Document {
     maxBacklogs?: string;
     status?: "active" | "completed";
     recruitmentProcess?: Types.ObjectId;
+    drive?: Types.ObjectId;
     createdAt?: Date;
     updatedAt?: Date;
     completedAt?: Date;
@@ -43,19 +46,30 @@ const EOISchema = new mongoose.Schema<IEOI>({
     deadline: Date,
     formLink: String,
     formId: String,
-    formIdFormat: { type: String, enum: ["direct", "prefixed"], default: "direct" },
+    formIdFormat: {
+        type: String,
+        enum: ["direct", "prefixed"],
+        default: "direct",
+    },
     batches: [String],
     minCgpa: String,
     maxBacklogs: String,
     status: { type: String, enum: ["active", "completed"], default: "active" },
-    recruitmentProcess: { type: mongoose.Schema.Types.ObjectId, ref: "RecruitmentProcess" },
+    recruitmentProcess: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "RecruitmentProcess",
+    },
+    drive: { type: mongoose.Schema.Types.ObjectId, ref: "Drive" },
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },
     completedAt: Date,
 });
 
-const EOI: Model<IEOI> =
-    (mongoose.models.EOI as Model<IEOI>) ||
-    mongoose.model<IEOI>("EOI", EOISchema);
+// Delete the model if it exists to ensure schema updates are applied in development
+if (mongoose.models.EOI) {
+    delete mongoose.models.EOI;
+}
+
+const EOI: Model<IEOI> = mongoose.model<IEOI>("EOI", EOISchema);
 
 export default EOI;

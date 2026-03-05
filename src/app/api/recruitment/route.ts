@@ -2,22 +2,24 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
-import EOI from "@/models/EOI";
-import Company from "@/models/Company";
+import Drive from "@/models/Drive";
 import Student from "@/models/Student";
 
 export async function GET() {
     try {
         await dbConnect();
-        const processes = await RecruitmentProcess.find({}).sort({
-            createdAt: -1,
-        });
+        const processes = await RecruitmentProcess.find({})
+            .populate({ path: "drive", populate: { path: "company" } })
+            .sort({ createdAt: -1 });
 
         const response = NextResponse.json({
             success: true,
             data: processes,
         });
-        response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+        response.headers.set(
+            "Cache-Control",
+            "public, max-age=60, stale-while-revalidate=300",
+        );
         return response;
     } catch (error) {
         console.error("Error fetching recruitment processes:", error);
@@ -27,7 +29,7 @@ export async function GET() {
                 message: "Error fetching recruitment processes",
                 error: error.message,
             },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }
@@ -35,27 +37,27 @@ export async function GET() {
 export async function POST(request) {
     try {
         await dbConnect();
-        const { eoiId } = await request.json();
+        const { driveId } = await request.json();
 
-        if (!eoiId) {
+        if (!driveId) {
             return NextResponse.json(
-                { success: false, message: "EOI ID is required" },
-                { status: 400 }
+                { success: false, message: "Drive ID is required" },
+                { status: 400 },
             );
         }
 
-        // Check if EOI exists
-        const eoi = await EOI.findById(eoiId);
-        if (!eoi) {
+        // Check if Drive exists
+        const drive = await Drive.findById(driveId);
+        if (!drive) {
             return NextResponse.json(
-                { success: false, message: "EOI not found" },
-                { status: 404 }
+                { success: false, message: "Drive not found" },
+                { status: 404 },
             );
         }
 
-        // Check if a recruitment process already exists for this EOI
+        // Check if a recruitment process already exists for this drive
         const existingProcess = await RecruitmentProcess.findOne({
-            eoi: eoiId,
+            drive: driveId,
         });
         if (existingProcess) {
             return NextResponse.json({
@@ -65,48 +67,41 @@ export async function POST(request) {
             });
         }
 
-        // Extract company data from EOI and add to companies collection
-        try {
-            const companyData = {
-                name: eoi.companyName,
-                website: eoi.website || "",
-                linkedinUrl: eoi.linkedinUrl || "",
-                address: eoi.companyAddress || "",
-                description: eoi.aboutCompany || "",
-            };
-
-            // Create or update company
-            await Company.findOneAndUpdate(
-                { name: companyData.name },
-                { $set: companyData },
-                { upsert: true, new: true }
-            );
-        } catch (companyError) {
-            console.error("Error updating company:", companyError);
-            // Continue with process creation even if company update fails
-        }
-
-        // Try to fetch eligible students
+        // Get students who applied via EOI form
         let eligibleStudents = [];
         try {
-            // Fetch placement-opted students
-            eligibleStudents = await Student.find({
-                placementOpted: true,
-                // Add other criteria if needed
-            });
+            // Check if drive has an EOI with a form
+            if (drive.eoi && drive.eoi.formId) {
+                // Import FormResponse model
+                const FormResponse = (await import("@/models/FormResponse"))
+                    .default;
 
-            console.log(`Found ${eligibleStudents.length} eligible students`);
+                // Find all students who submitted the EOI form
+                const formResponses = await FormResponse.find({
+                    formSchema: drive.eoi.formId,
+                }).populate("student");
+
+                // Extract student IDs from form responses
+                eligibleStudents = formResponses
+                    .filter((response) => response.student) // Filter out any null students
+                    .map((response) => response.student);
+
+                console.log(
+                    `Found ${eligibleStudents.length} students who applied via EOI form`,
+                );
+            } else {
+                console.log(
+                    "No EOI form found for this drive, starting with empty student list",
+                );
+            }
         } catch (studentError) {
-            console.error("Error fetching eligible students:", studentError);
+            console.error("Error fetching students who applied:", studentError);
             // Continue even without students
         }
 
         // Create a new recruitment process
         const process = new RecruitmentProcess({
-            eoi: eoiId,
-            companyName: eoi.companyName,
-            jobTitle: eoi.jobTitle,
-            status: "active",
+            drive: driveId,
             rounds: [
                 {
                     name: "Resume Shortlisting",
@@ -123,13 +118,20 @@ export async function POST(request) {
 
         await process.save();
 
+        // Update the drive's tracker to show "roundsOngoing" stage
+        if (!drive.tracker) {
+            drive.tracker = {};
+        }
+        drive.tracker.currentStageKey = "roundsOngoing";
+        await drive.save();
+
         return NextResponse.json(
             {
                 success: true,
                 message: "Recruitment process created successfully",
                 data: process,
             },
-            { status: 201 }
+            { status: 201 },
         );
     } catch (error) {
         console.error("Error creating recruitment process:", error);
@@ -139,7 +141,7 @@ export async function POST(request) {
                 message: "Error creating recruitment process",
                 error: error.message,
             },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }

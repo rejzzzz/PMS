@@ -7,7 +7,11 @@ import Layout from "@/components/Layout";
 import Link from "next/link";
 import { formatDate } from "@/lib/utils";
 
-export default function CompanyDetailsPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+export default function CompanyDetailsPage({
+    params: paramsPromise,
+}: {
+    params: Promise<{ id: string }>;
+}) {
     const params = use(paramsPromise);
     const { id } = params;
     const [company, setCompany] = useState(null);
@@ -34,7 +38,9 @@ export default function CompanyDetailsPage({ params: paramsPromise }: { params: 
             setCompany(companyData.data);
 
             // Fetch recruitment history
-            const historyRes = await fetch(`/api/companies/${id}/recruitment-history`);
+            const historyRes = await fetch(
+                `/api/companies/${id}/recruitment-history`,
+            );
             const historyData = await historyRes.json();
 
             if (historyData.success) {
@@ -50,12 +56,12 @@ export default function CompanyDetailsPage({ params: paramsPromise }: { params: 
         }
     };
 
-    const handleCreateProcess = async (eoiId) => {
+    const handleCreateProcess = async (driveId) => {
         try {
             const res = await fetch("/api/recruitment", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ eoiId }),
+                body: JSON.stringify({ driveId }),
             });
 
             const data = await res.json();
@@ -65,7 +71,9 @@ export default function CompanyDetailsPage({ params: paramsPromise }: { params: 
                 // Refresh the page to show the new process
                 window.location.reload();
             } else {
-                toast.error(data.message || "Failed to create recruitment process");
+                toast.error(
+                    data.message || "Failed to create recruitment process",
+                );
             }
         } catch (error) {
             console.error("Error creating recruitment process:", error);
@@ -112,7 +120,9 @@ export default function CompanyDetailsPage({ params: paramsPromise }: { params: 
         return (
             <Layout>
                 <div className="p-6 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-lg">
-                    <h2 className="text-xl font-bold mb-3">Company Not Found</h2>
+                    <h2 className="text-xl font-bold mb-3">
+                        Company Not Found
+                    </h2>
                     <p>The company you are looking for does not exist.</p>
                     <div className="mt-4">
                         <Link href="/admin/companies">
@@ -152,7 +162,11 @@ export default function CompanyDetailsPage({ params: paramsPromise }: { params: 
                             </dt>
                             <dd className="mt-1 text-gray-900 dark:text-gray-200">
                                 <a
-                                    href={company.website.startsWith("http") ? company.website : `https://${company.website}`}
+                                    href={
+                                        company.website.startsWith("http")
+                                            ? company.website
+                                            : `https://${company.website}`
+                                    }
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-blue-600 hover:underline"
@@ -170,7 +184,11 @@ export default function CompanyDetailsPage({ params: paramsPromise }: { params: 
                             </dt>
                             <dd className="mt-1 text-gray-900 dark:text-gray-200">
                                 <a
-                                    href={company.linkedinUrl.startsWith("http") ? company.linkedinUrl : `https://${company.linkedinUrl}`}
+                                    href={
+                                        company.linkedinUrl.startsWith("http")
+                                            ? company.linkedinUrl
+                                            : `https://${company.linkedinUrl}`
+                                    }
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-blue-600 hover:underline"
@@ -257,16 +275,26 @@ export default function CompanyDetailsPage({ params: paramsPromise }: { params: 
                                             {item.jobTitle}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">
-                                            {item.ctc || item.stipend || "Not specified"}
+                                            {item.ctc ||
+                                                item.stipend ||
+                                                "Not specified"}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm">
-                                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${item.isEoiOnly
-                                                ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                                                : item.status === 'active'
-                                                    ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                                                    : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
-                                                }`}>
-                                                {item.isEoiOnly ? 'EOI Only' : item.status === 'active' ? 'In Progress' : 'Completed'}
+                                            <span
+                                                className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                                    item.isEoiOnly
+                                                        ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+                                                        : item.status ===
+                                                            "active"
+                                                          ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                                                          : "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                                                }`}
+                                            >
+                                                {item.isEoiOnly
+                                                    ? "EOI Only"
+                                                    : item.status === "active"
+                                                      ? "In Progress"
+                                                      : "Completed"}
                                             </span>
                                             <div className="text-xs mt-1 text-gray-500">
                                                 Hired: Not yet made
@@ -274,23 +302,32 @@ export default function CompanyDetailsPage({ params: paramsPromise }: { params: 
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm">
                                             {!item.isEoiOnly ? (
-                                                <Link href={`/admin/recruitment/${item._id}`}>
+                                                <Link
+                                                    href={`/admin/recruitment/${item._id}`}
+                                                >
                                                     <button className="px-3 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 rounded-md hover:bg-blue-200 dark:hover:bg-blue-800">
                                                         View Process
                                                     </button>
                                                 </Link>
                                             ) : (
                                                 <button
-                                                    onClick={() => handleCreateProcess(item.eoiId)}
+                                                    onClick={() =>
+                                                        handleCreateProcess(
+                                                            item.driveId ||
+                                                                item.eoiId,
+                                                        )
+                                                    }
                                                     className="px-3 py-1 bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 rounded-md hover:bg-green-200 dark:hover:bg-green-800"
                                                 >
                                                     Create Process
                                                 </button>
                                             )}
-                                            {item.eoiId && (
-                                                <Link href={`/admin/eoi/${item.eoiId}`}>
+                                            {(item.driveId || item.eoiId) && (
+                                                <Link
+                                                    href={`/admin/drives/${item.driveId || item.eoiId}`}
+                                                >
                                                     <button className="ml-2 px-3 py-1 bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300 rounded-md hover:bg-purple-200 dark:hover:bg-purple-800">
-                                                        View EOI
+                                                        View Drive
                                                     </button>
                                                 </Link>
                                             )}

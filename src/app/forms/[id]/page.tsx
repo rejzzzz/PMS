@@ -130,7 +130,7 @@ export default function FormViewPage() {
                         </svg>
                     </div>
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">Thank You!</h2>
-                    <p className="text-gray-600 mb-6">Your response for "{form.title}" has been recorded.</p>
+                    <p className="text-gray-600 mb-6">Your response for &quot;{form.title}&quot; has been recorded.</p>
                     <button
                         onClick={() => window.location.reload()}
                         className="text-blue-600 hover:text-blue-800 font-medium"
@@ -149,6 +149,11 @@ export default function FormViewPage() {
                 <div className="bg-white rounded-t-xl shadow-sm border-t-8 border-blue-600 p-8 mb-6">
                     <h1 className="text-3xl font-bold text-gray-900 mb-2">{form.title}</h1>
                     <p className="text-gray-600 whitespace-pre-wrap">{form.description}</p>
+                    {form.isActive === false && (
+                        <div className="mt-4 rounded-md border border-red-200 bg-red-50 text-red-700 px-3 py-2 text-sm">
+                            This form is currently closed for responses.
+                        </div>
+                    )}
                     <div className="mt-4 text-xs text-red-500">* Indicates required question</div>
                 </div>
 
@@ -265,11 +270,15 @@ export default function FormViewPage() {
                     <div className="flex justify-between items-center py-4">
                         <button
                             type="submit"
-                            disabled={submitting}
+                            disabled={submitting || form.isActive === false}
                             className={`px-8 py-3 bg-blue-600 text-white font-medium rounded-lg shadow-md hover:bg-blue-700 transition transform hover:-translate-y-0.5 focus:ring-4 focus:ring-blue-200 ${submitting ? "opacity-75 cursor-not-allowed" : ""
                                 }`}
                         >
-                            {submitting ? "Submitting..." : "Submit Response"}
+                            {form.isActive === false
+                                ? "Form Closed"
+                                : submitting
+                                  ? "Submitting..."
+                                  : "Submit Response"}
                         </button>
                         <button
                             type="button"
