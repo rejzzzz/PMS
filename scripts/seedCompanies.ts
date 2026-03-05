@@ -1,8 +1,8 @@
 // Seed realistic company data for testing filters
 // Usage: npx tsx scripts/seedCompanies.ts
 
-const fs = require("fs/promises");
-const path = require("path");
+import { promises as fs } from "fs";
+import path from "path";
 
 async function loadEnv() {
     if (process.env.MONGODB_URI) return;

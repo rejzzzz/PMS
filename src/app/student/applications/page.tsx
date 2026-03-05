@@ -84,7 +84,7 @@ export default function StudentApplicationsPage() {
                     const errorData = await response.json().catch(() => ({}));
                     throw new Error(
                         errorData.message ||
-                            `HTTP error! status: ${response.status}`,
+                        `HTTP error! status: ${response.status}`,
                     );
                 }
 
@@ -174,6 +174,7 @@ export default function StudentApplicationsPage() {
                                         <div className="flex-1">
                                             <div className="flex items-center gap-3 mb-2">
                                                 {app.eoi?.company?.logo && (
+                                                    // eslint-disable-next-line @next/next/no-img-element
                                                     <img
                                                         src={
                                                             app.eoi.company.logo
@@ -308,6 +309,7 @@ export default function StudentApplicationsPage() {
                                 </h3>
                                 <div className="flex items-center gap-3 mb-3">
                                     {selectedApplication.eoi?.company?.logo && (
+                                        // eslint-disable-next-line @next/next/no-img-element
                                         <img
                                             src={
                                                 selectedApplication.eoi.company
@@ -329,18 +331,18 @@ export default function StudentApplicationsPage() {
                                         </p>
                                         {selectedApplication.eoi?.company
                                             ?.website && (
-                                            <a
-                                                href={
-                                                    selectedApplication.eoi
-                                                        .company.website
-                                                }
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="text-blue-600 hover:underline text-sm"
-                                            >
-                                                Visit Website
-                                            </a>
-                                        )}
+                                                <a
+                                                    href={
+                                                        selectedApplication.eoi
+                                                            .company.website
+                                                    }
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-blue-600 hover:underline text-sm"
+                                                >
+                                                    Visit Website
+                                                </a>
+                                            )}
                                     </div>
                                 </div>
                                 <p className="text-lg font-medium">

@@ -17,6 +17,7 @@ export default function FormViewPage() {
         if (id) {
             fetchForm();
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id]);
 
     const fetchForm = async () => {
@@ -277,8 +278,8 @@ export default function FormViewPage() {
                             {form.isActive === false
                                 ? "Form Closed"
                                 : submitting
-                                  ? "Submitting..."
-                                  : "Submit Response"}
+                                    ? "Submitting..."
+                                    : "Submit Response"}
                         </button>
                         <button
                             type="button"

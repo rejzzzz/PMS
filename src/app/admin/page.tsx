@@ -104,6 +104,7 @@ export default function AdminDashboard() {
         };
 
         fetchData();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [showingActive]); // Add showingActive as a dependency
 
     // Fetch all students on component mount
@@ -173,10 +174,10 @@ export default function AdminDashboard() {
                 prev.map((p) =>
                     p._id === processId
                         ? {
-                              ...p,
-                              status: "completed",
-                              completedAt: new Date().toISOString(),
-                          }
+                            ...p,
+                            status: "completed",
+                            completedAt: new Date().toISOString(),
+                        }
                         : p,
                 ),
             );
@@ -509,7 +510,7 @@ export default function AdminDashboard() {
                                                     key={process._id}
                                                     className={
                                                         process.status ===
-                                                        "completed"
+                                                            "completed"
                                                             ? "bg-gray-50"
                                                             : ""
                                                     }
@@ -537,17 +538,16 @@ export default function AdminDashboard() {
                                                         ).eoi?.deadline ? (
                                                             <>
                                                                 <div
-                                                                    className={`${
-                                                                        isDeadlinePassed(
-                                                                            (
-                                                                                process as any
-                                                                            )
-                                                                                .eoi
-                                                                                ?.deadline,
+                                                                    className={`${isDeadlinePassed(
+                                                                        (
+                                                                            process as any
                                                                         )
+                                                                            .eoi
+                                                                            ?.deadline,
+                                                                    )
                                                                             ? "text-red-600"
                                                                             : "text-gray-700"
-                                                                    }`}
+                                                                        }`}
                                                                 >
                                                                     {formatDate(
                                                                         (
@@ -562,10 +562,10 @@ export default function AdminDashboard() {
                                                                     ).eoi
                                                                         ?.deadline,
                                                                 ) && (
-                                                                    <span className="text-xs text-red-600">
-                                                                        Passed
-                                                                    </span>
-                                                                )}
+                                                                        <span className="text-xs text-red-600">
+                                                                            Passed
+                                                                        </span>
+                                                                    )}
                                                             </>
                                                         ) : (
                                                             <span className="text-gray-500">
@@ -591,15 +591,14 @@ export default function AdminDashboard() {
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <span
-                                                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                                                process.status ===
-                                                                "active"
+                                                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${process.status ===
+                                                                    "active"
                                                                     ? "bg-green-100 text-green-800"
                                                                     : "bg-gray-100 text-gray-800"
-                                                            }`}
+                                                                }`}
                                                         >
                                                             {process.status ===
-                                                            "active"
+                                                                "active"
                                                                 ? "Active"
                                                                 : "Completed"}
                                                         </span>
@@ -614,17 +613,17 @@ export default function AdminDashboard() {
                                                         {process.status ===
                                                             "active" &&
                                                             (process as any).eoi && (
-                                                            <button
-                                                                onClick={() =>
-                                                                    handleCloseForm(
-                                                                        process._id,
-                                                                    )
-                                                                }
-                                                                className="text-red-600 hover:text-red-800"
-                                                            >
-                                                                Close Form
-                                                            </button>
-                                                        )}
+                                                                <button
+                                                                    onClick={() =>
+                                                                        handleCloseForm(
+                                                                            process._id,
+                                                                        )
+                                                                    }
+                                                                    className="text-red-600 hover:text-red-800"
+                                                                >
+                                                                    Close Form
+                                                                </button>
+                                                            )}
                                                     </td>
                                                 </tr>
                                             ))}

@@ -99,6 +99,7 @@ Placement Cell`,
     useEffect(() => {
         // Set default template based on round type and selected template
         setEmailTemplate(templateOptions[selectedTemplate]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedTemplate, round, roundName, companyName, jobTitle]);
 
     const handleTemplateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {

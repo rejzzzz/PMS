@@ -20,6 +20,7 @@ export default function CompanyDetailsPage({
 
     useEffect(() => {
         fetchCompanyDetails();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id]);
 
     const fetchCompanyDetails = async () => {
@@ -281,20 +282,19 @@ export default function CompanyDetailsPage({
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm">
                                             <span
-                                                className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                                    item.isEoiOnly
+                                                className={`px-2 py-1 rounded-full text-xs font-medium ${item.isEoiOnly
                                                         ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
                                                         : item.status ===
                                                             "active"
-                                                          ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                                                          : "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                                                }`}
+                                                            ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                                                            : "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                                                    }`}
                                             >
                                                 {item.isEoiOnly
                                                     ? "EOI Only"
                                                     : item.status === "active"
-                                                      ? "In Progress"
-                                                      : "Completed"}
+                                                        ? "In Progress"
+                                                        : "Completed"}
                                             </span>
                                             <div className="text-xs mt-1 text-gray-500">
                                                 Hired: Not yet made
@@ -314,7 +314,7 @@ export default function CompanyDetailsPage({
                                                     onClick={() =>
                                                         handleCreateProcess(
                                                             item.driveId ||
-                                                                item.eoiId,
+                                                            item.eoiId,
                                                         )
                                                     }
                                                     className="px-3 py-1 bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 rounded-md hover:bg-green-200 dark:hover:bg-green-800"

@@ -1,8 +1,8 @@
 // Seed realistic student data for testing filters
 // Usage: npx tsx scripts/seedStudents.ts
 
-const fs = require("fs/promises");
-const path = require("path");
+import { promises as fs } from "fs";
+import path from "path";
 
 async function loadEnv() {
     if (process.env.MONGODB_URI) return;
@@ -166,8 +166,8 @@ function generateStudent(index: number, year: number, companies: any[]) {
         cgpa < 6.5
             ? randomInt(0, 3)
             : cgpa < 7.5
-              ? randomInt(0, 2)
-              : randomInt(0, 1);
+                ? randomInt(0, 2)
+                : randomInt(0, 1);
     const mobile = `${randomInt(6, 9)}${String(randomInt(0, 999999999)).padStart(9, "0")}`;
     const email = `${rollNumber.toLowerCase()}@iiits.in`;
 
@@ -184,8 +184,8 @@ function generateStudent(index: number, year: number, companies: any[]) {
         ? cgpa >= 8.0
             ? 0.9
             : cgpa >= 7.0
-              ? 0.7
-              : 0.5
+                ? 0.7
+                : 0.5
         : 0.3;
     const placed =
         placementOpted &&

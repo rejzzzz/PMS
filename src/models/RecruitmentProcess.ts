@@ -8,6 +8,8 @@ export interface IRoundWiseStatus {
 
 export interface IStudentRecord {
     student: Types.ObjectId | IStudent;
+    status?: "pending" | "shortlisted" | "rejected" | "selected" | "no-show";
+    notified?: boolean;
     roundWiseStatus?: IRoundWiseStatus[];
     finalStatus?: "pending" | "selected" | "rejected" | "no-show";
     score?: number;
@@ -49,6 +51,15 @@ const StudentRecordSchema = new mongoose.Schema<IStudentRecord>({
         type: mongoose.Schema.Types.ObjectId,
         ref: "Student",
         required: true,
+    },
+    status: {
+        type: String,
+        enum: ["pending", "shortlisted", "rejected", "selected", "no-show"],
+        default: "pending",
+    },
+    notified: {
+        type: Boolean,
+        default: false,
     },
     roundWiseStatus: [RoundWiseStatusSchema],
     finalStatus: {

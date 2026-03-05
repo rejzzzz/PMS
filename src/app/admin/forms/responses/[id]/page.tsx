@@ -60,6 +60,7 @@ export default function FormDetailsPage() {
 
     useEffect(() => {
         if (id) fetchData();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id]);
 
     const lastResponseAt = useMemo(() => {
@@ -83,9 +84,9 @@ export default function FormDetailsPage() {
             setForm((prev) =>
                 prev
                     ? {
-                          ...prev,
-                          isActive: result.data?.isActive,
-                      }
+                        ...prev,
+                        isActive: result.data?.isActive,
+                    }
                     : prev,
             );
             toast.success(
@@ -172,21 +173,19 @@ export default function FormDetailsPage() {
                     <div className="flex border-b border-gray-200">
                         <button
                             onClick={() => setActiveTab("responses")}
-                            className={`px-5 py-3 text-sm font-medium ${
-                                activeTab === "responses"
+                            className={`px-5 py-3 text-sm font-medium ${activeTab === "responses"
                                     ? "text-blue-700 border-b-2 border-blue-600"
                                     : "text-gray-500 hover:text-gray-700"
-                            }`}
+                                }`}
                         >
                             Responses
                         </button>
                         <button
                             onClick={() => setActiveTab("settings")}
-                            className={`px-5 py-3 text-sm font-medium ${
-                                activeTab === "settings"
+                            className={`px-5 py-3 text-sm font-medium ${activeTab === "settings"
                                     ? "text-blue-700 border-b-2 border-blue-600"
                                     : "text-gray-500 hover:text-gray-700"
-                            }`}
+                                }`}
                         >
                             Settings
                         </button>
@@ -246,7 +245,7 @@ export default function FormDetailsPage() {
                                                 <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">
                                                     {formatDate(
                                                         response.createdAt ||
-                                                            response.submittedAt,
+                                                        response.submittedAt,
                                                     )}
                                                 </td>
                                                 {(form.fields || []).map(
@@ -332,17 +331,16 @@ export default function FormDetailsPage() {
                                 <button
                                     onClick={handleToggleResponses}
                                     disabled={updatingStatus}
-                                    className={`px-3 py-2 rounded-md text-sm font-semibold ${
-                                        form.isActive
+                                    className={`px-3 py-2 rounded-md text-sm font-semibold ${form.isActive
                                             ? "bg-green-100 text-green-700 hover:bg-green-200"
                                             : "bg-red-100 text-red-700 hover:bg-red-200"
-                                    } disabled:opacity-60`}
+                                        } disabled:opacity-60`}
                                 >
                                     {updatingStatus
                                         ? "Updating..."
                                         : form.isActive
-                                          ? "Open"
-                                          : "Closed"}
+                                            ? "Open"
+                                            : "Closed"}
                                 </button>
                             </div>
 

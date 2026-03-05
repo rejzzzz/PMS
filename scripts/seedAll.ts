@@ -1,8 +1,8 @@
 // Seed all data: companies first, then students
 // Usage: npx tsx scripts/seedAll.ts
 
-const { execSync } = require("child_process");
-const path = require("path");
+import { execSync } from "child_process";
+import path from "path";
 
 async function runScript(scriptName: string) {
     console.log(`\n${"=".repeat(60)}`);

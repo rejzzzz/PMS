@@ -2,8 +2,8 @@
 // Usage:
 //   MONGODB_URI="mongodb://localhost:27017/yourdb" node scripts/seedDemoData.js
 
-const fs = require("fs/promises");
-const path = require("path");
+import { promises as fs } from "fs";
+import path from "path";
 
 async function loadEnv() {
 	if (process.env.MONGODB_URI) return;
