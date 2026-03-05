@@ -3,28 +3,31 @@ import bcrypt from "bcryptjs";
 
 export interface IAdmin extends Document {
     username: string;
-    password: string;
+    email: string;
+    password?: string;
     role?: "admin";
     comparePassword(candidate: string): Promise<boolean>;
 }
 
 const AdminSchema = new mongoose.Schema<IAdmin>(
     {
-        username: { type: String, required: true, unique: true, lowercase: true },
-        password: { type: String, required: true },
+        username: { type: String, required: false, unique: true, lowercase: true, sparse: true },
+        email: { type: String, required: true, unique: true, lowercase: true },
+        password: { type: String, required: false },
         role: { type: String, default: "admin", enum: ["admin"] },
     },
     { timestamps: true }
 );
 
 AdminSchema.pre("save", async function (next) {
-    if (!this.isModified("password")) return next();
+    if (!this.password || !this.isModified("password")) return next();
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);
     next();
 });
 
 AdminSchema.methods.comparePassword = async function (candidate: string) {
+    if (!this.password) return false;
     return bcrypt.compare(candidate, this.password);
 };
 

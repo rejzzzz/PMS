@@ -14,17 +14,22 @@ export const authOptions: NextAuthOptions = {
             // Validate email domain
             const email = (user.email || profile?.email || "").toLowerCase();
 
-            // Allow only @iiits.in emails or the developer account
-            if (
-                email === "devrejwanul@gmail.com" ||
-                email === "rejwanul.h23@iiits.in" ||
-                email.endsWith("@iiits.in")
-            ) {
-                return true;
-            } else {
-                // Return false to display a default error message
+            try {
+                const dbConnect = (await import("@/lib/dbConnect")).default;
+                const Admin = (await import("@/models/Admin")).default;
+
+                await dbConnect();
+                const isAdmin = await Admin.findOne({ email });
+
+                // Allow if user is an admin or has @iiits.in email
+                if (isAdmin || email.endsWith("@iiits.in")) {
+                    return true;
+                } else {
+                    return false;
+                }
+            } catch (error) {
+                console.error("Error during sign in:", error);
                 return false;
-                // Or you can throw an error if you want a specific message, but returning false is safer
             }
         },
 
@@ -36,16 +41,24 @@ export const authOptions: NextAuthOptions = {
                     ""
                 ).toLowerCase();
 
-                // Determine user role
-                if (email === "devrejwanul@gmail.com") {
-                    token.role = "admin";
-                } else if (
-                    email === "rejwanul.h23@iiits.in" ||
-                    email.endsWith("@iiits.in")
-                ) {
-                    token.role = "student";
-                } else {
-                    token.role = "unauthorized"; // Should not happen due to signIn check but safe
+                try {
+                    const dbConnect = (await import("@/lib/dbConnect")).default;
+                    const Admin = (await import("@/models/Admin")).default;
+
+                    await dbConnect();
+                    const isAdmin = await Admin.findOne({ email });
+
+                    // Determine user role
+                    if (isAdmin) {
+                        token.role = "admin";
+                    } else if (email.endsWith("@iiits.in")) {
+                        token.role = "student";
+                    } else {
+                        token.role = "unauthorized";
+                    }
+                } catch (error) {
+                    console.error("Error setting user role:", error);
+                    token.role = email.endsWith("@iiits.in") ? "student" : "unauthorized";
                 }
 
                 token.email = email;

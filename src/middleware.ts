@@ -1,41 +1,32 @@
-// src/middleware.js
-import { withAuth } from "next-auth/middleware";
+// src/middleware.ts
+import { getToken } from "next-auth/jwt";
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
-export default withAuth(
-    function middleware(req) {
-        // Add custom middleware logic here if needed
+export async function middleware(req: NextRequest) {
+    const { pathname } = req.nextUrl;
+
+    // Allow access to login and auth pages without authentication
+    if (pathname === "/login" || pathname.startsWith("/api/auth")) {
         return NextResponse.next();
-    },
-    {
-        callbacks: {
-            authorized: ({ token, req }) => {
-                const { pathname } = req.nextUrl;
+    }
 
-                // Allow access to login and auth pages without authentication
-                if (pathname === "/login" || pathname.startsWith("/api/auth")) {
-                    return true;
-                }
+    const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
 
-                // Require authentication for all other pages
-                if (!token) {
-                    return false;
-                }
+    // Not logged in → redirect to /login
+    if (!token) {
+        const loginUrl = new URL("/login", req.url);
+        return NextResponse.redirect(loginUrl);
+    }
 
-                // Admin-only routes (if you have any)
-                if (pathname.startsWith("/admin") && token.role !== "admin") {
-                    return false;
-                }
+    // Authenticated but not admin → redirect to / (not /login)
+    if (pathname.startsWith("/admin") && token.role !== "admin") {
+        const homeUrl = new URL("/", req.url);
+        return NextResponse.redirect(homeUrl);
+    }
 
-                // Allow access to all other authenticated routes
-                return true;
-            },
-        },
-        pages: {
-            signIn: "/login",
-        },
-    },
-);
+    return NextResponse.next();
+}
 
 export const config = {
     matcher: [

@@ -545,8 +545,8 @@ export default function AdminDashboard() {
                                                                             .eoi
                                                                             ?.deadline,
                                                                     )
-                                                                            ? "text-red-600"
-                                                                            : "text-gray-700"
+                                                                        ? "text-red-600"
+                                                                        : "text-gray-700"
                                                                         }`}
                                                                 >
                                                                     {formatDate(
@@ -592,9 +592,9 @@ export default function AdminDashboard() {
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <span
                                                             className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${process.status ===
-                                                                    "active"
-                                                                    ? "bg-green-100 text-green-800"
-                                                                    : "bg-gray-100 text-gray-800"
+                                                                "active"
+                                                                ? "bg-green-100 text-green-800"
+                                                                : "bg-gray-100 text-gray-800"
                                                                 }`}
                                                         >
                                                             {process.status ===
@@ -680,6 +680,20 @@ export default function AdminDashboard() {
                         <p className="text-sm text-gray-700">
                             View detailed placement progress for individual
                             students.
+                        </p>
+                    </Link>
+                    <Link
+                        href="/admin/admins"
+                        className="group block p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-gray-100 hover:border-gray-200"
+                    >
+                        <h2 className="mb-2 text-xl font-semibold text-gray-900">
+                            Manage Admins{" "}
+                            <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
+                                -&gt;
+                            </span>
+                        </h2>
+                        <p className="text-sm text-gray-700">
+                            Add or remove other administrators from controlling the platform.
                         </p>
                     </Link>
                 </div>
