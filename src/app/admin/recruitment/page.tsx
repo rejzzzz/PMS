@@ -9,8 +9,11 @@ import Layout from "@/components/Layout";
 import Link from "next/link";
 
 export default function RecruitmentProcessesPage() {
-    const { data: processes, loading, error } = useProcesses();
+    const { data: processes, loading, error, refresh } = useProcesses();
     const [syncLoading, setSyncLoading] = useState(false);
+    const [creatingProcessId, setCreatingProcessId] = useState<string | null>(
+        null,
+    );
 
     const handleSyncCompanies = async () => {
         try {
@@ -39,6 +42,35 @@ export default function RecruitmentProcessesPage() {
         }
     };
 
+    const handleCreateProcess = async (driveId: string) => {
+        try {
+            setCreatingProcessId(driveId);
+            const response = await fetch("/api/recruitment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ driveId }),
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                toast.success("Recruitment process created successfully");
+                refresh(); // Refresh the processes list
+            } else {
+                toast.error(
+                    data.message || "Failed to create recruitment process",
+                );
+            }
+        } catch (error) {
+            console.error("Error creating recruitment process:", error);
+            toast.error(
+                "An error occurred while creating the recruitment process",
+            );
+        } finally {
+            setCreatingProcessId(null);
+        }
+    };
+
     return (
         <Layout>
             <div className="flex justify-between items-center mb-6">
@@ -53,9 +85,9 @@ export default function RecruitmentProcessesPage() {
                     >
                         {syncLoading ? "Syncing..." : "Sync Companies"}
                     </button>
-                    <Link href="/admin/eoi">
+                    <Link href="/admin/drives">
                         <button className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
-                            Manage EOIs
+                            Manage Drives
                         </button>
                     </Link>
                 </div>
@@ -75,8 +107,11 @@ export default function RecruitmentProcessesPage() {
                     <p className="text-gray-600 mb-4">
                         No recruitment processes found.
                     </p>
-                    <Link href="/admin/eoi" className="text-blue-500 hover:underline">
-                        Go to EOI management to create a process
+                    <Link
+                        href="/admin/drives"
+                        className="text-blue-500 hover:underline"
+                    >
+                        Go to Drive management to create a process
                     </Link>
                 </div>
             ) : (
@@ -110,18 +145,24 @@ export default function RecruitmentProcessesPage() {
                                             className="hover:bg-gray-50 transition"
                                         >
                                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                                {process.companyName}
+                                                {(process as any).drive?.company
+                                                    ?.name || "N/A"}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                                {process.jobTitle}
+                                                {(process as any).drive
+                                                    ?.jobTitle ||
+                                                    (process as any).drive
+                                                        ?.type ||
+                                                    "N/A"}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                 <span
-                                                    className={`px-2 py-1 rounded-full text-xs font-medium ${process.status ===
+                                                    className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                                        process.status ===
                                                         "active"
-                                                        ? "bg-green-100 text-green-800"
-                                                        : "bg-blue-100 text-blue-800"
-                                                        }`}
+                                                            ? "bg-green-100 text-green-800"
+                                                            : "bg-blue-100 text-blue-800"
+                                                    }`}
                                                 >
                                                     {process.status === "active"
                                                         ? "Active"
@@ -135,7 +176,7 @@ export default function RecruitmentProcessesPage() {
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                 <Link
-                                                    href={`/recruitment/${process._id}`}
+                                                    href={`/admin/recruitment/${process._id}`}
                                                 >
                                                     <button className="px-3 py-1 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition">
                                                         Manage

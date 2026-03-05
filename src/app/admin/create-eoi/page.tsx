@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Layout from "@/components/Layout";
 import BatchSelector from "@/components/BatchSelector";
 import EmailPreview from "@/components/EmailPreview";
-import FormBuilder from "@/components/FormBuilder";
 
 export default function CreateEOI() {
     const router = useRouter();
@@ -26,7 +25,7 @@ export default function CreateEOI() {
             "AI/DS": false,
         },
         batches: {} as Record<string, boolean>,
-        formType: "google",
+        formType: "custom",
         formSchema: null as any,
         formId: "",
         minCgpa: "7.0", // Default minimum CGPA
@@ -38,6 +37,7 @@ export default function CreateEOI() {
         jobDescription: "",
         aboutCompany: "",
         selectionProcess: "",
+        headlineMessage: "",
         deadline: "",
         contactName: "",
         contactDesignation: "",
@@ -64,19 +64,25 @@ export default function CreateEOI() {
     const [formLink, setFormLink] = useState("");
     const [step, setStep] = useState(1);
     const [error, setError] = useState("");
-    const [showFormBuilder, setShowFormBuilder] = useState(false);
     const [existingForms, setExistingForms] = useState([]);
     const [formSchemaId, setFormSchemaId] = useState(""); // ID of saved in-app form schema
+    const [availableDrives, setAvailableDrives] = useState([]);
+    const [selectedDriveId, setSelectedDriveId] = useState("");
+    const [isLoadingDrives, setIsLoadingDrives] = useState(true);
 
     // Fetch existing forms for reuse
     useEffect(() => {
         const fetchForms = async () => {
             try {
-                const res = await fetch("/api/forms/list");
+                const res = await fetch("/api/forms/list?templateOnly=true");
                 if (res.ok) {
                     const data = await res.json();
                     if (data.success) {
-                        setExistingForms(data.data);
+                        setExistingForms(
+                            Array.isArray(data.data)
+                                ? data.data.filter((form) => !form.drive)
+                                : [],
+                        );
                     }
                 }
             } catch (err) {
@@ -84,6 +90,29 @@ export default function CreateEOI() {
             }
         };
         fetchForms();
+    }, []);
+
+    // Fetch active drives that do not yet have EOI
+    useEffect(() => {
+        const fetchAvailableDrives = async () => {
+            try {
+                const res = await fetch("/api/drive");
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.success && Array.isArray(data.data)) {
+                        const drivesWithoutEOI = data.data.filter(
+                            (drive) => drive.status === "active" && !drive.eoi,
+                        );
+                        setAvailableDrives(drivesWithoutEOI);
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to fetch drives", err);
+            } finally {
+                setIsLoadingDrives(false);
+            }
+        };
+        fetchAvailableDrives();
     }, []);
 
     // Handle form field changes
@@ -123,6 +152,59 @@ export default function CreateEOI() {
         setSelectedBatchYears(selectedOptions || []);
     };
 
+    const mapBatchToOption = (batch) => {
+        const batchValue = String(batch);
+        return {
+            value: batchValue,
+            label: `B.Tech ${batchValue}`,
+        };
+    };
+
+    const isValidObjectId = (value) => /^[a-fA-F0-9]{24}$/.test(value || "");
+
+    const handleDriveSelection = (driveId) => {
+        setSelectedDriveId(driveId);
+        setError("");
+
+        const selectedDrive = availableDrives.find(
+            (drive) => drive._id === driveId,
+        );
+
+        if (!selectedDrive) {
+            return;
+        }
+
+        setFormData((prev) => ({
+            ...prev,
+            companyName: selectedDrive.company?.name || "",
+            website: selectedDrive.company?.website || "",
+            linkedinUrl: selectedDrive.company?.linkedinUrl || "",
+            address: selectedDrive.company?.address || "",
+            jobDesignation: selectedDrive.jobTitle || "",
+            employmentType:
+                selectedDrive.employmentType || selectedDrive.type || "",
+            stipend: selectedDrive.stipend || "",
+            ctc: selectedDrive.ctc || "",
+            minCgpa:
+                selectedDrive.minCgpa !== undefined &&
+                selectedDrive.minCgpa !== null
+                    ? String(selectedDrive.minCgpa)
+                    : "",
+            maxBacklogs:
+                selectedDrive.maxBacklogs !== undefined &&
+                selectedDrive.maxBacklogs !== null
+                    ? String(selectedDrive.maxBacklogs)
+                    : "",
+            aboutCompany: selectedDrive.company?.description || "",
+        }));
+
+        setSelectedBatchYears(
+            Array.isArray(selectedDrive.batches)
+                ? selectedDrive.batches.map((batch) => mapBatchToOption(batch))
+                : [],
+        );
+    };
+
     // Format date for display
     const formatDate = (dateString) => {
         const options: Intl.DateTimeFormatOptions = {
@@ -142,6 +224,7 @@ export default function CreateEOI() {
 
         // Validate required fields
         if (
+            !selectedDriveId ||
             !formData.companyName ||
             !formData.jobDesignation ||
             !formData.employmentType ||
@@ -149,7 +232,7 @@ export default function CreateEOI() {
             selectedBatchYears.length === 0
         ) {
             setError(
-                "Please fill in all required fields and select at least one batch",
+                "Please select a drive, fill in all required fields, and select at least one batch",
             );
             setIsGenerating(false);
             return;
@@ -176,6 +259,10 @@ export default function CreateEOI() {
                             );
                         schemaId = saveData.data._id;
                         setFormSchemaId(schemaId);
+                        setFormData((prev) => ({
+                            ...prev,
+                            formId: schemaId,
+                        }));
                     } catch (err) {
                         console.error("Error saving in-app form schema:", err);
                         setError(
@@ -190,6 +277,10 @@ export default function CreateEOI() {
                     setIsGenerating(false);
                     return;
                 }
+                setFormData((prev) => ({
+                    ...prev,
+                    formId: schemaId,
+                }));
                 currentFormLink = `${window.location.origin}/forms/${schemaId}`;
                 setFormLink(currentFormLink);
             } else {
@@ -223,7 +314,7 @@ export default function CreateEOI() {
                     console.error("Error auto-creating Google Form:", err);
                     setError(
                         "Failed to auto-create registration form: " +
-                        err.message,
+                            err.message,
                     );
                     setIsGenerating(false);
                     return;
@@ -248,12 +339,13 @@ export default function CreateEOI() {
             .join(" and ");
 
         // Generate EOI email template
-        const emailSubject = `${formData.companyName} EOI for ${formData.employmentType
-            } by ${new Date(formData.deadline).toLocaleDateString("en-US", {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-            })} for B.Tech Batch, ${batchYears}`;
+        const emailSubject = `${formData.companyName} EOI for ${
+            formData.employmentType
+        } by ${new Date(formData.deadline).toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+        })} for B.Tech Batch, ${batchYears}`;
 
         // Create custom CGPA and backlogs requirement text
         const cgpaRequirement = formData.minCgpa
@@ -270,11 +362,13 @@ Dear Student,
 
 Greetings of the day!!
 
-**${formData.companyName
-            }** has shown interest to hire students (${batchYears} B.Tech) from IIIT Sri City.
+**${
+            formData.companyName
+        }** has shown interest to hire students (${batchYears} B.Tech) from IIIT Sri City.
 
-Please use this [**link to fill your academic details**](${currentFormLink
-            }) by **${formattedDeadline}.**
+Please use this [**link to fill your academic details**](${
+            currentFormLink
+        }) by **${formattedDeadline}.**
 
 If eligible as per the criteria mentioned by the company.
 
@@ -483,10 +577,76 @@ Senior Training & Placement Officer
     // Handle sending EOI emails
     const sendEOI = async () => {
         try {
+            if (!selectedDriveId) {
+                setError("Please select an ongoing drive first");
+                return;
+            }
+
             // Validate selection
             if (selectedBatchYears.length === 0) {
                 setError("Please select at least one batch to send EOI");
                 return;
+            }
+
+            // Resolve a valid FormSchema ObjectId for EOI linkage
+            let formId = formData.formId;
+
+            if (formData.formType === "custom") {
+                formId = formSchemaId || formData.formId;
+            } else if (!formId && formLink) {
+                // Extract from Google Form URL (legacy path)
+                const prefixMatch = formLink.match(
+                    /\/forms\/d\/e\/([a-zA-Z0-9_-]+)\//,
+                );
+                if (prefixMatch && prefixMatch[1]) {
+                    formId = prefixMatch[1];
+                } else {
+                    const directMatch = formLink.match(
+                        /\/forms\/d\/([a-zA-Z0-9_-]+)/,
+                    );
+                    if (directMatch && directMatch[1]) {
+                        formId = directMatch[1];
+                    }
+                }
+            }
+
+            if (!isValidObjectId(formId)) {
+                setError(
+                    "Please create or select a Custom Form before sending EOI.",
+                );
+                return;
+            }
+
+            // Add EOI to the selected Drive first
+            const eoiData = {
+                driveId: selectedDriveId,
+                jobTitle: formData.jobDesignation,
+                type: formData.employmentType,
+                employmentType: formData.employmentType,
+                stipend: formData.stipend,
+                ctc: formData.ctc,
+                jobDescription: formData.jobDescription,
+                minimumCgpa: formData.minCgpa,
+                maxBacklogs: formData.maxBacklogs,
+                batches: selectedBatchYears.map((batch) => batch.value),
+                deadline: formData.deadline,
+                formId: formId,
+                headlineMessage: formData.headlineMessage,
+            };
+
+            const eoiResponse = await fetch("/api/eoi", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(eoiData),
+            });
+
+            if (!eoiResponse.ok) {
+                const eoiError = await eoiResponse.json();
+                throw new Error(
+                    eoiError.message || "Failed to add EOI to Drive",
+                );
             }
 
             // Prepare batch data
@@ -519,69 +679,22 @@ Senior Training & Placement Officer
                 throw new Error(result.message || "Failed to send EOI emails");
             }
 
-            // Extract formId if not already set
-            let formId = formData.formId;
-
-            if (!formId && formLink) {
-                // Extract from URL using same logic as validateManualForm
-                const prefixMatch = formLink.match(
-                    /\/forms\/d\/e\/([a-zA-Z0-9_-]+)\//,
-                );
-                if (prefixMatch && prefixMatch[1]) {
-                    formId = prefixMatch[1];
-                } else {
-                    const directMatch = formLink.match(
-                        /\/forms\/d\/([a-zA-Z0-9_-]+)/,
-                    );
-                    if (directMatch && directMatch[1]) {
-                        formId = directMatch[1];
-                    }
-                }
-            }
-
-            // Determine the form format
-            const isDirectFormat =
-                formLink &&
-                formLink.includes("/forms/d/") &&
-                !formLink.includes("/forms/d/e/");
-            const formIdFormat = isDirectFormat ? "direct" : "prefixed";
-
-            // Create process entry in the database
-            const processData = {
-                companyName: formData.companyName,
-                jobTitle: formData.jobDesignation,
-                type: formData.employmentType,
-                deadline: formData.deadline,
-                formLink: formLink,
-                formId: formId,
-                formIdFormat: formIdFormat,
-                batches: selectedBatchYears.map((batch) => batch.value),
-                minCgpa: formData.minCgpa,
-                maxBacklogs: formData.maxBacklogs,
-                status: "active",
-            };
-
-            // Save the EOI process
-            const processResponse = await fetch("/api/eoi", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(processData),
-            });
-
-            if (!processResponse.ok) {
-                const processError = await processResponse.json();
-                throw new Error(
-                    processError.message || "Failed to save EOI process",
+            // Update saved form with driveId if it exists
+            if (formSchemaId && selectedDriveId) {
+                await fetch(`/api/forms/${formSchemaId}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ drive: selectedDriveId }),
+                }).catch((err) =>
+                    console.log("Note: Could not update form drive link", err),
                 );
             }
 
             // Show success message
-            alert("EOI sent successfully! A new process has been created.");
+            alert("EOI created and linked to the selected drive successfully!");
 
             // Redirect to dashboard
-            router.push("/");
+            router.push("/admin/drives");
         } catch (err) {
             console.error("Error sending EOI:", err);
             setError(err.message);
@@ -590,6 +703,10 @@ Senior Training & Placement Officer
 
     // Handle back button
     const goBack = () => {
+        if (step === 3) {
+            setStep(1);
+            return;
+        }
         if (step > 1) {
             setStep(step - 1);
         }
@@ -613,38 +730,43 @@ Senior Training & Placement Officer
                 {/* Step indicator */}
                 <div className="flex items-center">
                     <div
-                        className={`flex items-center justify-center w-10 h-10 rounded-full ${step >= 1
-                            ? "bg-blue-600 text-white"
-                            : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
-                            }`}
+                        className={`flex items-center justify-center w-10 h-10 rounded-full ${
+                            step >= 1
+                                ? "bg-blue-600 text-white"
+                                : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
+                        }`}
                     >
                         1
                     </div>
                     <div
-                        className={`flex-auto border-t-2 transition duration-500 ease-in-out ${step >= 2
-                            ? "border-blue-600"
-                            : "border-gray-200 dark:border-gray-700"
-                            }`}
+                        className={`flex-auto border-t-2 transition duration-500 ease-in-out ${
+                            step >= 2
+                                ? "border-blue-600"
+                                : "border-gray-200 dark:border-gray-700"
+                        }`}
                     ></div>
                     <div
-                        className={`flex items-center justify-center w-10 h-10 rounded-full ${step >= 2
-                            ? "bg-blue-600 text-white"
-                            : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
-                            }`}
+                        className={`flex items-center justify-center w-10 h-10 rounded-full ${
+                            step >= 2
+                                ? "bg-blue-600 text-white"
+                                : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
+                        }`}
                     >
                         2
                     </div>
                     <div
-                        className={`flex-auto border-t-2 transition duration-500 ease-in-out ${step >= 3
-                            ? "border-blue-600"
-                            : "border-gray-200 dark:border-gray-700"
-                            }`}
+                        className={`flex-auto border-t-2 transition duration-500 ease-in-out ${
+                            step >= 3
+                                ? "border-blue-600"
+                                : "border-gray-200 dark:border-gray-700"
+                        }`}
                     ></div>
                     <div
-                        className={`flex items-center justify-center w-10 h-10 rounded-full ${step >= 3
-                            ? "bg-blue-600 text-white"
-                            : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
-                            }`}
+                        className={`flex items-center justify-center w-10 h-10 rounded-full ${
+                            step >= 3
+                                ? "bg-blue-600 text-white"
+                                : "bg-gray-200 text-black dark:bg-(--color-background-light) dark:text-black"
+                        }`}
                     >
                         3
                     </div>
@@ -655,6 +777,45 @@ Senior Training & Placement Officer
                         <h2 className="text-xl font-semibold mb-6 text-black">
                             Company & Job Details
                         </h2>
+                        <div className="mb-6">
+                            <label
+                                className="block text-sm font-medium text-black mb-1"
+                                htmlFor="driveId"
+                            >
+                                Select Ongoing Drive *
+                            </label>
+                            <select
+                                id="driveId"
+                                value={selectedDriveId}
+                                onChange={(e) =>
+                                    handleDriveSelection(e.target.value)
+                                }
+                                required
+                                disabled={
+                                    isLoadingDrives ||
+                                    availableDrives.length === 0
+                                }
+                                className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-(--color-background-light) dark:text-black disabled:bg-gray-100 disabled:cursor-not-allowed"
+                            >
+                                <option value="">
+                                    {isLoadingDrives
+                                        ? "Loading drives..."
+                                        : availableDrives.length === 0
+                                          ? "No active drives available without EOI"
+                                          : "Select a drive"}
+                                </option>
+                                {availableDrives.map((drive) => (
+                                    <option key={drive._id} value={drive._id}>
+                                        {drive.company?.name || "Unknown Company"}{" "}
+                                        - {drive.jobTitle || "Untitled Role"}
+                                    </option>
+                                ))}
+                            </select>
+                            <p className="mt-2 text-sm text-gray-600">
+                                EOI will be attached to this existing active
+                                drive.
+                            </p>
+                        </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                                 <label
@@ -915,124 +1076,82 @@ Senior Training & Placement Officer
                                         <label className="block text-sm font-medium text-gray-700 mb-2">
                                             Form Type
                                         </label>
-                                        <div className="flex items-center space-x-6">
-                                            <label className="inline-flex items-center cursor-pointer">
-                                                <input
-                                                    type="radio"
-                                                    name="formType"
-                                                    value="default"
-                                                    checked={
-                                                        !formData.formType ||
-                                                        formData.formType ===
-                                                        "default"
-                                                    }
-                                                    onChange={() =>
-                                                        setFormData({
-                                                            ...formData,
-                                                            formType: "default",
-                                                        })
-                                                    }
-                                                    className="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                                                />
-                                                <span className="ml-2 text-gray-700">
-                                                    Default (Basic Details)
-                                                </span>
-                                            </label>
-                                            <label className="inline-flex items-center cursor-pointer">
-                                                <input
-                                                    type="radio"
-                                                    name="formType"
-                                                    value="custom"
-                                                    checked={
-                                                        formData.formType ===
-                                                        "custom"
-                                                    }
-                                                    onChange={() =>
-                                                        setFormData({
-                                                            ...formData,
-                                                            formType: "custom",
-                                                        })
-                                                    }
-                                                    className="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                                                />
-                                                <span className="ml-2 text-gray-700">
-                                                    Custom Form
-                                                </span>
-                                            </label>
+                                        <div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900">
+                                            Template-based custom form
                                         </div>
                                     </div>
 
                                     {formData.formType === "custom" && (
                                         <div className="flex flex-col items-start gap-4 w-full">
-                                            <div className="flex flex-col sm:flex-row gap-3 w-full">
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setShowFormBuilder(true)
-                                                    }
-                                                    className="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                                            <div className="relative flex-grow max-w-xs">
+                                                <select
+                                                    onChange={(e) => {
+                                                        const selectedFormId =
+                                                            e.target.value;
+                                                        if (!selectedFormId)
+                                                            return;
+
+                                                        const selectedForm =
+                                                            existingForms.find(
+                                                                (f) =>
+                                                                    f._id ===
+                                                                    selectedFormId,
+                                                            );
+                                                        if (selectedForm) {
+                                                            // Keep selected form as a template blueprint.
+                                                            // A new form instance (new _id) will be created
+                                                            // when generating/sending EOI.
+                                                            setFormData(
+                                                                (prev) => ({
+                                                                    ...prev,
+                                                                    formSchema: {
+                                                                        title:
+                                                                            selectedForm.title,
+                                                                        description:
+                                                                            selectedForm.description,
+                                                                        fields:
+                                                                            selectedForm.fields,
+                                                                    },
+                                                                    formId: "",
+                                                                }),
+                                                            );
+                                                            setFormSchemaId("");
+                                                            setFormLink(""); // Clear old link so it gets regenerated
+                                                            e.target.value =
+                                                                ""; // Reset dropdown
+                                                        }
+                                                    }}
+                                                    className="block w-full pl-3 pr-10 py-2 text-sm border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md shadow-sm bg-white"
+                                                    defaultValue=""
                                                 >
-                                                    {formData.formSchema
-                                                        ? "Edit Custom Form"
-                                                        : "Create New Form"}
-                                                </button>
-
-                                                <div className="relative flex-grow max-w-xs">
-                                                    <select
-                                                        onChange={(e) => {
-                                                            const selectedFormId =
-                                                                e.target.value;
-                                                            if (!selectedFormId)
-                                                                return;
-
-                                                            const selectedForm =
-                                                                existingForms.find(
-                                                                    (f) =>
-                                                                        f._id ===
-                                                                        selectedFormId,
-                                                                );
-                                                            if (selectedForm) {
-                                                                setFormData(
-                                                                    (prev) => ({
-                                                                        ...prev,
-                                                                        formSchema:
-                                                                            selectedForm,
-                                                                    }),
-                                                                );
-                                                                setFormSchemaId(
-                                                                    selectedForm._id,
-                                                                );
-                                                                setFormLink(""); // Clear old link so it gets regenerated
-                                                                e.target.value =
-                                                                    ""; // Reset dropdown
-                                                            }
-                                                        }}
-                                                        className="block w-full pl-3 pr-10 py-2 text-sm border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md shadow-sm bg-white"
-                                                        defaultValue=""
-                                                    >
-                                                        <option
-                                                            value=""
-                                                            disabled
-                                                        >
-                                                            Use existing form...
-                                                        </option>
-                                                        {existingForms.map(
-                                                            (form) => (
-                                                                <option
-                                                                    key={
-                                                                        form._id
-                                                                    }
-                                                                    value={
-                                                                        form._id
-                                                                    }
-                                                                >
-                                                                    {form.title}
-                                                                </option>
-                                                            ),
-                                                        )}
-                                                    </select>
-                                                </div>
+                                                    <option value="" disabled>
+                                                        Use template...
+                                                    </option>
+                                                    {existingForms.map(
+                                                        (form) => (
+                                                            <option
+                                                                key={form._id}
+                                                                value={form._id}
+                                                            >
+                                                                {form.title}
+                                                            </option>
+                                                        ),
+                                                    )}
+                                                </select>
                                             </div>
+                                            {existingForms.length === 0 && (
+                                                <p className="text-sm text-amber-700">
+                                                    No templates found. Create a
+                                                    template first in Forms
+                                                    Manager, then return here.
+                                                </p>
+                                            )}
+                                            <p className="text-xs text-gray-600">
+                                                Selecting a template creates a
+                                                new form instance for this
+                                                drive, so responses stay
+                                                separated.
+                                            </p>
 
                                             {/* Form Preview Summary */}
                                             {formData.formSchema && (
@@ -1054,7 +1173,7 @@ Senior Training & Placement Officer
                                                         </span>
                                                     </div>
                                                     <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-medium">
-                                                        Attached
+                                                        Template Selected
                                                     </span>
                                                 </div>
                                             )}
@@ -1062,67 +1181,6 @@ Senior Training & Placement Officer
                                     )}
                                 </div>
                             </div>
-
-                            {/* Form Builder Modal */}
-                            {showFormBuilder && (
-                                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-                                    <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-                                        <FormBuilder
-                                            initialTitle={
-                                                formData.formSchema?.title ||
-                                                `Application Form for ${formData.companyName}`
-                                            }
-                                            // Pass initial fields if you had them stored
-                                            // initialFields={formData.formSchema?.fields}
-                                            onClose={() =>
-                                                setShowFormBuilder(false)
-                                            }
-                                            onSave={async (schema) => {
-                                                try {
-                                                    const saveRes = await fetch(
-                                                        "/api/forms/save",
-                                                        {
-                                                            method: "POST",
-                                                            headers: {
-                                                                "Content-Type":
-                                                                    "application/json",
-                                                            },
-                                                            body: JSON.stringify(
-                                                                schema,
-                                                            ),
-                                                        },
-                                                    );
-                                                    const saveData =
-                                                        await saveRes.json();
-                                                    if (!saveRes.ok)
-                                                        throw new Error(
-                                                            saveData.message ||
-                                                            "Failed to save form",
-                                                        );
-                                                    setFormData((prev) => ({
-                                                        ...prev,
-                                                        formSchema:
-                                                            saveData.data,
-                                                    }));
-                                                    setFormSchemaId(
-                                                        saveData.data._id,
-                                                    );
-                                                    setFormLink(""); // Clear old link so it gets regenerated with this form
-                                                    setShowFormBuilder(false);
-                                                    alert(
-                                                        "Form saved! It will be linked in the EOI email.",
-                                                    );
-                                                } catch (err) {
-                                                    alert(
-                                                        "Failed to save form: " +
-                                                        err.message,
-                                                    );
-                                                }
-                                            }}
-                                        />
-                                    </div>
-                                </div>
-                            )}
                             {/* Batch Selector Dropdown */}
                             <div>
                                 <label className="block text-sm font-medium text-black mb-1">
@@ -1181,7 +1239,7 @@ Senior Training & Placement Officer
                                             type="checkbox"
                                             checked={
                                                 formData.applicableBranches[
-                                                "AI/DS"
+                                                    "AI/DS"
                                                 ]
                                             }
                                             onChange={handleChange}
@@ -1334,21 +1392,24 @@ Senior Training & Placement Officer
                                     <button
                                         type="button"
                                         onClick={createGoogleForm}
-                                        className={`mt-4 px-4 py-2 ${formCreated
-                                            ? "bg-green-500"
-                                            : "bg-blue-600"
-                                            } text-white rounded-md hover:${formCreated
+                                        className={`mt-4 px-4 py-2 ${
+                                            formCreated
+                                                ? "bg-green-500"
+                                                : "bg-blue-600"
+                                        } text-white rounded-md hover:${
+                                            formCreated
                                                 ? "bg-green-600"
                                                 : "bg-blue-700"
-                                            } focus:outline-none focus:ring-2 focus:ring-${formCreated ? "green" : "blue"
-                                            }-500 focus:ring-opacity-50`}
+                                        } focus:outline-none focus:ring-2 focus:ring-${
+                                            formCreated ? "green" : "blue"
+                                        }-500 focus:ring-opacity-50`}
                                         disabled={isGenerating || formCreated}
                                     >
                                         {formCreated
                                             ? "Form Created"
                                             : isGenerating
-                                                ? "Creating Form..."
-                                                : "Create Google Form"}
+                                              ? "Creating Form..."
+                                              : "Create Google Form"}
                                     </button>
                                 </div>
                             ) : (
@@ -1403,14 +1464,17 @@ Senior Training & Placement Officer
                                         <button
                                             type="button"
                                             onClick={validateManualForm}
-                                            className={`px-4 py-2 ${formCreated
-                                                ? "bg-green-500"
-                                                : "bg-blue-600"
-                                                } text-white rounded-md hover:${formCreated
+                                            className={`px-4 py-2 ${
+                                                formCreated
+                                                    ? "bg-green-500"
+                                                    : "bg-blue-600"
+                                            } text-white rounded-md hover:${
+                                                formCreated
                                                     ? "bg-green-600"
                                                     : "bg-blue-700"
-                                                } focus:outline-none focus:ring-2 focus:ring-${formCreated ? "green" : "blue"
-                                                }-500 focus:ring-opacity-50`}
+                                            } focus:outline-none focus:ring-2 focus:ring-${
+                                                formCreated ? "green" : "blue"
+                                            }-500 focus:ring-opacity-50`}
                                             disabled={formCreated}
                                         >
                                             {formCreated

@@ -33,34 +33,27 @@ export async function GET(request, { params }) {
         }
 
         // Find all drives/processes for this company
-        const processes = await RecruitmentProcess.find({
-            companyName: company.name
-        }).populate({
+        const processes = await RecruitmentProcess.find({}).populate('drive').populate({
             path: 'rounds.students.student',
             model: 'Student'
-        }).populate('eoi').sort({ createdAt: -1 });
+        }).sort({ createdAt: -1 });
+
+        // Filter to only processes from drives belonging to this company
+        const companyProcesses = processes.filter(p => p.drive && (p.drive as any).company?.toString() === companyId);
 
         // Group data by drive (driveId) and batch
         const driveDataMap = new Map<string, DriveEntry>();
 
-        processes.forEach(process => {
-            const driveKey = process.driveId || process._id.toString();
+        companyProcesses.forEach(process => {
+            const driveId = (process.drive as any)?._id?.toString() || process._id.toString();
+            const drive = process.drive as any;
 
-            // Determine batch: from process.batch -> EOI batches -> year from createdAt
-            let batch = process.batch;
-            const eoi = process.eoi && typeof process.eoi === 'object' && 'batches' in process.eoi
-                ? process.eoi
-                : null;
-            if (!batch && eoi?.batches && eoi.batches.length > 0) {
-                batch = eoi.batches[0];
-            }
-            if (!batch) {
-                batch = new Date(process.createdAt).getFullYear().toString();
-            }
+            // Get batch from Drive
+            let batch = drive?.batches?.[0] || new Date(process.createdAt).getFullYear().toString();
 
-            if (!driveDataMap.has(driveKey)) {
-                driveDataMap.set(driveKey, {
-                    driveId: driveKey,
+            if (!driveDataMap.has(driveId)) {
+                driveDataMap.set(driveId, {
+                    driveId: driveId,
                     batch: batch,
                     createdAt: process.createdAt,
                     applicants: new Map(),
@@ -68,7 +61,7 @@ export async function GET(request, { params }) {
                 });
             }
 
-            const driveData = driveDataMap.get(driveKey);
+            const driveData = driveDataMap.get(driveId);
 
             // Process each round
             process.rounds.forEach(round => {

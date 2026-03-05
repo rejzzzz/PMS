@@ -34,7 +34,11 @@ function getGoogleFormResponsesUrl(formId, format) {
     return `https://docs.google.com/forms/d/e/${formId}/viewform`;
 }
 
-export default function FormResponsesPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+export default function FormResponsesPage({
+    params: paramsPromise,
+}: {
+    params: Promise<{ id: string }>;
+}) {
     const params = use(paramsPromise);
     const router = useRouter();
     const { id } = params as { id: string };
@@ -76,7 +80,7 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
                     const errorData = await eoiResponse.json();
                     throw new Error(
                         errorData.message ||
-                        `Failed to fetch EOI details: ${eoiResponse.statusText}`
+                            `Failed to fetch EOI details: ${eoiResponse.statusText}`,
                     );
                 }
 
@@ -89,14 +93,14 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
 
                 setEoiData(eoiResult.data);
 
-                // Get the form ID directly from the response
-                const formId = eoiResult.data.formId;
-                console.log("Form ID from EOI data:", formId);
+                // Get the form ID from drive.eoi
+                const formId = eoiResult.data.eoi?.formId;
+                console.log("Form ID from Drive EOI data:", formId);
 
                 if (!formId) {
-                    console.error("No form ID found in EOI data");
+                    console.error("No form ID found in Drive EOI data");
                     setError(
-                        "This EOI still has no form ID. Please try running the Fix Form IDs tool again."
+                        "This Drive has no EOI or form ID. Please create an EOI first or run the Fix Form IDs tool.",
                     );
                     return;
                 }
@@ -104,7 +108,7 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
                 // Fetch responses using the form ID
                 console.log("Fetching responses for form ID:", formId);
                 const responsesResponse = await fetch(
-                    `/api/forms/responses/${formId}`
+                    `/api/forms/responses/${formId}`,
                 );
 
                 if (!responsesResponse.ok) {
@@ -144,13 +148,13 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
                                     <li>Click &quot;Done&quot;</li>
                                     <li>Return to this page and refresh</li>
                                 </ol>
-                            </div>
+                            </div>,
                         );
                         return;
                     }
 
                     throw new Error(
-                        `Failed to fetch form responses: ${responsesResponse.statusText}`
+                        `Failed to fetch form responses: ${responsesResponse.statusText}`,
                     );
                 }
 
@@ -268,8 +272,7 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
             });
 
             // Save file
-            const fileName = `${eoiData?.companyName || "EOI"}_Responses_${new Date().toISOString().split("T")[0]
-                }.xlsx`;
+            const fileName = `${(eoiData as any)?.company?.name || "Drive"}_Responses_${new Date().toISOString().split("T")[0]}.xlsx`;
             saveAs(data, fileName);
         } catch (err) {
             console.error("Error generating Excel:", err);
@@ -284,7 +287,7 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const currentItems = processedResponses.slice(
         indexOfFirstItem,
-        indexOfLastItem
+        indexOfLastItem,
     );
 
     // Change page
@@ -306,11 +309,11 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
                             Back
                         </button>
 
-                        {eoiData && eoiData.formId && (
+                        {eoiData && eoiData.eoi?.formId && (
                             <a
                                 href={getGoogleFormResponsesUrl(
-                                    eoiData.formId,
-                                    eoiData.formIdFormat || "direct"
+                                    eoiData.eoi.formId,
+                                    "direct",
                                 )}
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -363,7 +366,8 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
                 {!loading && eoiData && (
                     <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6 mb-6">
                         <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-gray-200">
-                            {eoiData.companyName} - {eoiData.jobTitle || ""}
+                            {(eoiData as any)?.drive?.company?.name} -{" "}
+                            {(eoiData as any)?.drive?.type || ""}
                         </h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-600 dark:text-gray-300">
                             <div>
@@ -472,10 +476,10 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
                                                     className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400"
                                                 >
                                                     {column === "Resume Link" &&
-                                                        response[column] &&
-                                                        response[column].includes(
-                                                            "http"
-                                                        ) ? (
+                                                    response[column] &&
+                                                    response[column].includes(
+                                                        "http",
+                                                    ) ? (
                                                         <a
                                                             href={
                                                                 response[column]
@@ -487,10 +491,10 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
                                                             View Resume
                                                         </a>
                                                     ) : column === "Email" &&
-                                                        response[column] &&
-                                                        response[column].includes(
-                                                            "@"
-                                                        ) ? (
+                                                      response[column] &&
+                                                      response[column].includes(
+                                                          "@",
+                                                      ) ? (
                                                         <a
                                                             href={`mailto:${response[column]}`}
                                                             className="text-blue-500 hover:underline"
@@ -520,7 +524,7 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
                                     <span className="font-medium">
                                         {Math.min(
                                             indexOfLastItem,
-                                            processedResponses.length
+                                            processedResponses.length,
                                         )}
                                     </span>{" "}
                                     of{" "}
@@ -535,7 +539,7 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
                                     <button
                                         onClick={() =>
                                             setCurrentPage((prev) =>
-                                                Math.max(prev - 1, 1)
+                                                Math.max(prev - 1, 1),
                                             )
                                         }
                                         disabled={currentPage === 1}
@@ -549,17 +553,18 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
                                         ...Array(
                                             Math.ceil(
                                                 processedResponses.length /
-                                                itemsPerPage
-                                            )
+                                                    itemsPerPage,
+                                            ),
                                         ).keys(),
                                     ].map((number) => (
                                         <button
                                             key={number + 1}
                                             onClick={() => paginate(number + 1)}
-                                            className={`px-3 py-1 border ${currentPage === number + 1
+                                            className={`px-3 py-1 border ${
+                                                currentPage === number + 1
                                                     ? "bg-blue-50 dark:bg-blue-900 border-blue-500 dark:border-blue-500 text-blue-600 dark:text-blue-300"
                                                     : "border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-                                                } rounded-md text-sm font-medium`}
+                                            } rounded-md text-sm font-medium`}
                                         >
                                             {number + 1}
                                         </button>
@@ -573,16 +578,16 @@ export default function FormResponsesPage({ params: paramsPromise }: { params: P
                                                     prev + 1,
                                                     Math.ceil(
                                                         processedResponses.length /
-                                                        itemsPerPage
-                                                    )
-                                                )
+                                                            itemsPerPage,
+                                                    ),
+                                                ),
                                             )
                                         }
                                         disabled={
                                             currentPage ===
                                             Math.ceil(
                                                 processedResponses.length /
-                                                itemsPerPage
+                                                    itemsPerPage,
                                             )
                                         }
                                         className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"

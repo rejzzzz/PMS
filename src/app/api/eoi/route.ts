@@ -1,104 +1,113 @@
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
+import Drive from "@/models/Drive";
+import Company from "@/models/Company";
 import mongoose from "mongoose";
-
-// Create Schema if it doesn't exist
-// In your EOI Schema
-const EOISchema = new mongoose.Schema({
-    companyName: { type: String, required: true },
-    jobTitle: String,
-    type: String,
-    deadline: Date,
-    formLink: String,
-    formId: String,
-    batches: [String],
-    status: { type: String, enum: ["active", "completed"], default: "active" },
-    minCgpa: String,
-    maxBacklogs: String,
-    createdAt: { type: Date, default: Date.now },
-    completedAt: { type: Date }, // Add this field
-});
-
-// Get or create the model
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const EOI: any = mongoose.models.EOI || mongoose.model("EOI", EOISchema);
-
-// Define Company Schema
-const CompanySchema = new mongoose.Schema({
-    name: { type: String, required: true },
-    website: String,
-    linkedinUrl: String,
-    address: String,
-    description: String,
-    contacts: [
-        {
-            name: String,
-            designation: String,
-            email: String,
-            phone: String,
-            isPrimary: Boolean,
-        },
-    ],
-});
-
-// Get or create the Company model
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const Company: any = mongoose.models.Company || mongoose.model("Company", CompanySchema);
 
 export async function POST(request: NextRequest) {
     try {
         await dbConnect();
         const data = await request.json();
 
-        // Create the EOI
-        const eoi = new EOI(data);
-        await eoi.save();
-
-        // Extract company info and create/update company record
-        const companyData = {
-            name: data.companyName,
-            website: data.website || "",
-            linkedinUrl: data.linkedinUrl || "",
-            address: data.companyAddress || "",
-            description: data.aboutCompany || "",
-            contacts: [],
-        };
-
-        // Add contact if available
-        if (data.contactName || data.contactEmail) {
-            companyData.contacts.push({
-                name: data.contactName || "HR Contact",
-                designation: data.contactDesignation || "Recruiter",
-                email: data.contactEmail || "",
-                phone: data.contactPhone || "",
-                isPrimary: true,
-            });
+        // Validate driveId is provided
+        if (!data.driveId) {
+            return NextResponse.json(
+                { success: false, message: "Drive ID is required" },
+                { status: 400 },
+            );
         }
 
-        // Create or update company
-        await Company.findOneAndUpdate(
-            { name: companyData.name },
-            { $set: companyData },
-            { upsert: true, new: true }
-        );
+        if (!mongoose.Types.ObjectId.isValid(data.driveId)) {
+            return NextResponse.json(
+                { success: false, message: "Invalid Drive ID" },
+                { status: 400 },
+            );
+        }
+
+        if (!data.formId) {
+            return NextResponse.json(
+                { success: false, message: "formId is required" },
+                { status: 400 },
+            );
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(data.formId)) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message:
+                        "Invalid formId. Please use a valid in-app form ID.",
+                },
+                { status: 400 },
+            );
+        }
+
+        // Find the Drive
+        const drive = await Drive.findById(data.driveId).populate("company");
+        if (!drive) {
+            return NextResponse.json(
+                { success: false, message: "Drive not found" },
+                { status: 404 },
+            );
+        }
+
+        // Get company data for snapshot
+        const companyRecord = await Company.findById(drive.company);
+        if (!companyRecord) {
+            return NextResponse.json(
+                { success: false, message: "Company not found" },
+                { status: 404 },
+            );
+        }
+
+        // Create company snapshot for embedded EOI
+        const companySnapshot = {
+            name: companyRecord.name,
+            website: companyRecord.website,
+            linkedinUrl: companyRecord.linkedinUrl,
+            address: companyRecord.address,
+            description: companyRecord.description,
+            industry: companyRecord.industry,
+            logo: companyRecord.logo,
+        };
+
+        // Add EOI to the Drive
+        drive.eoi = {
+            company: companySnapshot,
+            jobTitle: data.jobTitle || drive.jobTitle,
+            type: data.type || drive.type,
+            employmentType: data.employmentType || drive.employmentType,
+            stipend: data.stipend || drive.stipend,
+            ctc: data.ctc || drive.ctc,
+            jobDescription: data.jobDescription,
+            minimumCgpa: data.minimumCgpa || drive.minCgpa,
+            maxBacklogs: data.maxBacklogs || drive.maxBacklogs,
+            batches: data.batches || drive.batches,
+            deadline: data.deadline,
+            formId: data.formId,
+            headlineMessage: data.headlineMessage,
+            visibilityWindow: data.visibilityWindow,
+        };
+
+        await drive.save();
 
         return NextResponse.json(
             {
                 success: true,
-                message: "EOI created successfully",
-                data: eoi,
+                message: "EOI added to Drive successfully",
+                data: drive,
             },
-            { status: 201 }
+            { status: 201 },
         );
     } catch (error) {
-        console.error("Error creating EOI process:", error);
+        console.error("Error adding EOI to Drive:", error);
         return NextResponse.json(
             {
                 success: false,
-                message: "Failed to create EOI process",
+                message: "Failed to add EOI to Drive",
                 error: error instanceof Error ? error.message : "Unknown error",
             },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }
@@ -107,54 +116,29 @@ export async function GET(request: NextRequest) {
     try {
         await dbConnect();
 
-        // Get URL params
-        const url = new URL(request.url);
-        const status = url.searchParams.get("status");
-        const includeOld = url.searchParams.get("includeOld") === "true";
-
-        // Create base query
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        let query: any = {};
-
-        // Filter by status if provided
-        if (status) {
-            query.status = status;
-        }
-
-        // Exclude completed EOIs older than 2 days unless explicitly requested
-        if (!includeOld) {
-            const twoDaysAgo = new Date();
-            twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
-
-            query = {
-                $or: [
-                    { status: "active" }, // Include all active EOIs
-                    {
-                        status: "completed",
-                        completedAt: { $gt: twoDaysAgo }, // Only include recent completed EOIs
-                    },
-                ],
-            };
-        }
-
-        // Fetch EOI processes
-        const processes = await EOI.find(query).sort({ createdAt: -1 });
+        // Fetch all Drives that have EOI with populated company data
+        const drives = await Drive.find({ eoi: { $exists: true, $ne: null } })
+            .populate("company")
+            .sort({ createdAt: -1 });
 
         const response = NextResponse.json({
             success: true,
-            data: processes,
+            data: drives,
         });
-        response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+        response.headers.set(
+            "Cache-Control",
+            "public, max-age=60, stale-while-revalidate=300",
+        );
         return response;
     } catch (error) {
-        console.error("Error fetching EOI processes:", error);
+        console.error("Error fetching Drives with EOI:", error);
         return NextResponse.json(
             {
                 success: false,
-                message: "Failed to fetch EOI processes",
+                message: "Failed to fetch Drives with EOI",
                 error: error instanceof Error ? error.message : "Unknown error",
             },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }

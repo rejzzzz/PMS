@@ -16,20 +16,25 @@ import Link from "next/link";
 
 const fetcher = (url) => fetch(url).then((res) => res.json());
 
-export default function RecruitmentProcessPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+export default function RecruitmentProcessPage({
+    params: paramsPromise,
+}: {
+    params: Promise<{ id: string }>;
+}) {
     const params = use(paramsPromise);
     const id = params.id; // Process ID from URL
     const router = useRouter();
 
     // Fetch recruitment process with SWR
-    const { data: processData, error: processError, isLoading: processLoading, mutate: mutateProcess } = useSWR(
-        `/api/recruitment/${id}`,
-        fetcher,
-        {
-            revalidateOnFocus: false,
-            dedupingInterval: 30000, // Cache for 30s
-        }
-    );
+    const {
+        data: processData,
+        error: processError,
+        isLoading: processLoading,
+        mutate: mutateProcess,
+    } = useSWR(`/api/recruitment/${id}`, fetcher, {
+        revalidateOnFocus: false,
+        dedupingInterval: 30000, // Cache for 30s
+    });
 
     const process = processData?.data;
 
@@ -37,7 +42,8 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
     const [isAddRoundModalOpen, setIsAddRoundModalOpen] = useState(false);
     const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
     const [activeRound, setActiveRound] = useState(null);
-    const [isEligibleStudentsModalOpen, setIsEligibleStudentsModalOpen] = useState(false);
+    const [isEligibleStudentsModalOpen, setIsEligibleStudentsModalOpen] =
+        useState(false);
     const [isAddStudentsModalOpen, setIsAddStudentsModalOpen] = useState(false);
 
     // Fetch eligible students only when we have the EOI ID
@@ -48,7 +54,7 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
         {
             revalidateOnFocus: false,
             dedupingInterval: 60000,
-        }
+        },
     );
     const eligibleStudents = applicantsData?.data || [];
 
@@ -125,6 +131,32 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
         }
     };
 
+    const handleDeleteProcess = async () => {
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this recruitment process? This action cannot be undone.",
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const response = await fetch(`/api/recruitment/${id}`, {
+                method: "DELETE",
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                toast.success("Recruitment process deleted successfully");
+                router.push("/admin/recruitment");
+            } else {
+                toast.error(data.message || "Failed to delete process");
+            }
+        } catch (err) {
+            console.error("Error deleting process:", err);
+            toast.error("An error occurred while deleting the process");
+        }
+    };
+
     const getCurrentRound = () => {
         if (!process || !process.rounds || process.rounds.length === 0)
             return null;
@@ -137,10 +169,10 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
     if (processLoading) {
         return (
             <Layout>
-                <div className="animate-pulse p-8 bg-gray-100 dark:bg-gray-700 rounded-lg">
-                    <div className="h-8 bg-gray-200 dark:bg-gray-600 rounded w-1/3 mb-6"></div>
-                    <div className="h-24 bg-gray-200 dark:bg-gray-600 rounded mb-6"></div>
-                    <div className="h-64 bg-gray-200 dark:bg-gray-600 rounded"></div>
+                <div className="animate-pulse p-8 bg-gray-100 rounded-lg">
+                    <div className="h-8 bg-gray-200 rounded w-1/3 mb-6"></div>
+                    <div className="h-24 bg-gray-200 rounded mb-6"></div>
+                    <div className="h-64 bg-gray-200 rounded"></div>
                 </div>
             </Layout>
         );
@@ -149,7 +181,7 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
     if (processError) {
         return (
             <Layout>
-                <div className="p-8 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-lg">
+                <div className="p-8 bg-red-100 text-red-800 rounded-lg">
                     <h2 className="text-xl font-bold mb-3">
                         Error Loading Process
                     </h2>
@@ -175,7 +207,7 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
     if (!process) {
         return (
             <Layout>
-                <div className="p-8 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 rounded-lg">
+                <div className="p-8 bg-yellow-100 text-yellow-800 rounded-lg">
                     <h2 className="text-xl font-bold mb-3">
                         Process Not Found
                     </h2>
@@ -196,23 +228,27 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
     }
 
     const round = getCurrentRound();
-    const currentRoundIndex = process?.rounds?.findIndex(r => r._id === round?._id);
-    const futureRounds = currentRoundIndex !== -1
-        ? process?.rounds?.slice(currentRoundIndex + 1)
-        : [];
+    const currentRoundIndex = process?.rounds?.findIndex(
+        (r) => r._id === round?._id,
+    );
+    const futureRounds =
+        currentRoundIndex !== -1
+            ? process?.rounds?.slice(currentRoundIndex + 1)
+            : [];
 
     return (
         <Layout>
             <div className="mb-6">
                 <div className="flex justify-between items-center mb-4">
-                    <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-200">
-                        {process.companyName} - {process.jobTitle}
+                    <h1 className="text-3xl font-bold text-gray-800">
+                        {process.drive?.company?.name} - {process.drive?.type}
                     </h1>
                     <span
-                        className={`px-3 py-1 rounded-full text-sm font-medium ${process.status === "active"
-                            ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                            : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-                            }`}
+                        className={`px-3 py-1 rounded-full text-sm font-medium ${
+                            process.status === "active"
+                                ? "bg-green-100 text-green-800"
+                                : "bg-gray-100 text-gray-800"
+                        }`}
                     >
                         • {process.status}
                     </span>
@@ -230,17 +266,23 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
                             Back to List
                         </button>
                     </Link>
+                    <button
+                        onClick={handleDeleteProcess}
+                        className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 ml-2"
+                    >
+                        Delete Process
+                    </button>
                 </div>
 
-                <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-4">
+                <h2 className="text-2xl font-bold text-gray-800 mb-4">
                     Recruitment Rounds
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
                     {/* Rounds navigation */}
                     <div className="md:col-span-3">
-                        <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-4">
-                            <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3">
+                        <div className="bg-white shadow-md rounded-lg p-4">
+                            <h3 className="text-lg font-semibold text-gray-800 mb-3">
                                 Rounds
                             </h3>
                             <nav className="space-y-1">
@@ -250,20 +292,22 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
                                         onClick={() =>
                                             handleRoundSelection(round._id)
                                         }
-                                        className={`w-full text-left px-3 py-2 rounded-md flex items-center justify-between ${selectedRound === round._id
-                                            ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                                            : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                                            }`}
+                                        className={`w-full text-left px-3 py-2 rounded-md flex items-center justify-between ${
+                                            selectedRound === round._id
+                                                ? "bg-blue-100 text-blue-800"
+                                                : "text-gray-700 hover:bg-gray-100"
+                                        }`}
                                     >
                                         <span>{round.name}</span>
                                         <span
-                                            className={`text-xs px-2 py-1 rounded-full ${round.status === "active"
-                                                ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                                                : round.status ===
-                                                    "completed"
-                                                    ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                                                    : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-                                                }`}
+                                            className={`text-xs px-2 py-1 rounded-full ${
+                                                round.status === "active"
+                                                    ? "bg-green-100 text-green-800"
+                                                    : round.status ===
+                                                        "completed"
+                                                      ? "bg-blue-100 text-blue-800"
+                                                      : "bg-gray-100 text-gray-800"
+                                            }`}
                                         >
                                             {round.status}
                                         </span>
@@ -277,19 +321,20 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
                     <div className="md:col-span-9">
                         {round ? (
                             <div className="space-y-6">
-                                <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
+                                <div className="bg-white shadow-md rounded-lg p-6">
                                     <div className="flex justify-between items-center mb-4">
-                                        <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-200">
+                                        <h3 className="text-xl font-semibold text-gray-800">
                                             {round.name}
                                         </h3>
                                         <span
-                                            className={`px-3 py-1 rounded-full text-sm font-medium ${round.status === "active"
-                                                ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                                                : round.status ===
-                                                    "completed"
-                                                    ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                                                    : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-                                                }`}
+                                            className={`px-3 py-1 rounded-full text-sm font-medium ${
+                                                round.status === "active"
+                                                    ? "bg-green-100 text-green-800"
+                                                    : round.status ===
+                                                        "completed"
+                                                      ? "bg-blue-100 text-blue-800"
+                                                      : "bg-gray-100 text-gray-800"
+                                            }`}
                                         >
                                             {round.status}
                                         </span>
@@ -297,17 +342,17 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                                         <div>
-                                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                                            <p className="text-sm text-gray-500">
                                                 Total Students:{" "}
                                                 {round.students.length}
                                             </p>
-                                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                                            <p className="text-sm text-gray-500">
                                                 Shortlisted:{" "}
                                                 {
                                                     round.students.filter(
                                                         (s) =>
                                                             s.status ===
-                                                            "shortlisted"
+                                                            "shortlisted",
                                                     ).length
                                                 }
                                             </p>
@@ -318,27 +363,27 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
                                                 onClick={() =>
                                                     setIsEmailModalOpen(true)
                                                 }
-                                                className="px-3 py-1 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200 rounded-md text-sm"
+                                                className="px-3 py-1 bg-purple-100 text-purple-800 rounded-md text-sm hover:bg-purple-200"
                                             >
                                                 Send Notifications
                                             </button>
                                             <button
                                                 onClick={() =>
                                                     setIsEligibleStudentsModalOpen(
-                                                        true
+                                                        true,
                                                     )
                                                 }
-                                                className="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 rounded-md text-sm"
+                                                className="px-3 py-1 bg-green-100 text-green-800 rounded-md text-sm hover:bg-green-200"
                                             >
                                                 Add Eligible Students
                                             </button>
                                             <button
                                                 onClick={() =>
                                                     setIsAddStudentsModalOpen(
-                                                        true
+                                                        true,
                                                     )
                                                 }
-                                                className="px-3 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded-md text-sm"
+                                                className="px-3 py-1 bg-blue-100 text-blue-800 rounded-md text-sm hover:bg-blue-200"
                                             >
                                                 Add Students Manually
                                             </button>
@@ -354,12 +399,15 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
                                     roundStatus={round.status}
                                     isReadOnly={round.status === "completed"}
                                     onRefresh={mutateProcess}
-                                    futureRounds={futureRounds.map(r => ({ id: r._id, name: r.name }))}
+                                    futureRounds={futureRounds.map((r) => ({
+                                        id: r._id,
+                                        name: r.name,
+                                    }))}
                                 />
                             </div>
                         ) : (
-                            <div className="bg-yellow-50 dark:bg-yellow-900 dark:bg-opacity-20 p-6 rounded-md">
-                                <p className="text-yellow-800 dark:text-yellow-200">
+                            <div className="bg-yellow-50 p-6 rounded-md">
+                                <p className="text-yellow-800">
                                     No round selected. Please select a round
                                     from the list to view details.
                                 </p>
@@ -385,8 +433,8 @@ export default function RecruitmentProcessPage({ params: paramsPromise }: { para
                     processId={id}
                     roundId={round._id}
                     roundName={round.name}
-                    companyName={process.companyName}
-                    jobTitle={process.jobTitle}
+                    companyName={process.drive?.company?.name}
+                    jobTitle={process.drive?.type}
                     round={round}
                 />
             )}

@@ -101,10 +101,10 @@ export default function FixFormsPage() {
                                                 (eoi) => (
                                                     <tr key={eoi.id}>
                                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                            {eoi.companyName}
+                                                            {eoi.drive?.company?.name || "N/A"}
                                                         </td>
                                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                            {eoi.jobTitle}
+                                                            {eoi.drive?.jobTitle || "N/A"}
                                                         </td>
                                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">
                                                             {eoi.extracted}

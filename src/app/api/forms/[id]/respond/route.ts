@@ -10,14 +10,14 @@ import EOI from "@/models/EOI"; // Ensure EOI is imported if needed for queries
 
 export async function POST(request, { params }) {
     try {
-        const { id } = params; // This is the formId
+        const { id } = await params; // This is the formId
         const body = await request.json();
         const { answers } = body;
 
         if (!answers || Object.keys(answers).length === 0) {
             return NextResponse.json(
                 { success: false, message: "No answers provided" },
-                { status: 400 }
+                { status: 400 },
             );
         }
 
@@ -28,7 +28,17 @@ export async function POST(request, { params }) {
         if (!form) {
             return NextResponse.json(
                 { success: false, message: "Form not found" },
-                { status: 404 }
+                { status: 404 },
+            );
+        }
+
+        if (form.isActive === false) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "This form is currently closed for responses.",
+                },
+                { status: 403 },
             );
         }
 
@@ -36,15 +46,17 @@ export async function POST(request, { params }) {
         if (!session) {
             return NextResponse.json(
                 { success: false, message: "Unauthorized. Please login." },
-                { status: 401 }
+                { status: 401 },
             );
         }
 
         // Transform answers map to responses array
-        const formattedResponses = Object.entries(answers).map(([key, value]) => ({
-            fieldId: parseInt(key),
-            response: value
-        }));
+        const formattedResponses = Object.entries(answers).map(
+            ([key, value]) => ({
+                fieldId: parseInt(key),
+                response: value,
+            }),
+        );
 
         try {
             await FormResponse.create({
@@ -54,51 +66,45 @@ export async function POST(request, { params }) {
             });
 
             // --- LINKING LOGIC START ---
-            // 1. Find the EOI that uses this form
-            // The 'id' here is the FormSchema _id.
-            // In EOI model, 'formId' is currently storing the Google Form ID string or possibly the internal ID depending on how it was saved.
-            // However, our internal FormBuilder forms are referenced by their FormSchema _id.
-            // Let's assume EOI might store this in a way we can query, or we have to find the process that uses this form.
+            let process = null;
 
-            // Actually, we need to know which RecruitmentProcess is linked to this Form.
-            // EOI has 'formLink' and 'formId'. If we used the internal builder, 'formId' might be the FormSchema _id.
-            // Let's check if there is an EOI where formId === id (or potentially other matches if logic varies).
+            if (form.drive) {
+                // Form is linked to a drive directly (new flow)
+                process = await RecruitmentProcess.findOne({
+                    drive: form.drive,
+                });
+            } else {
+                // Fallback for older forms that don't have a drive set
+                const eoi = await EOI.findOne({ formId: id });
+                if (eoi) {
+                    process = await RecruitmentProcess.findOne({
+                        eoi: eoi._id,
+                    });
+                }
+            }
 
-            // Correction: The CreateEOI page saves `formId` as `data.formId`. 
-            // When creating internal forms, `formId` returned is the `_id` of FormSchema.
+            if (process) {
+                // 3. Add student to the first round (usually "Applied" or "Resume Shortlisting")
+                // We assume the first round is the entry point.
 
-            const eoi = await EOI.findOne({ formId: id });
+                if (process.rounds && process.rounds.length > 0) {
+                    const firstRound = process.rounds[0];
 
-            if (eoi) {
-                // 2. Find the RecruitmentProcess linked to this EOI
-                // Note: EOI model has 'recruitmentProcess' field, but it might not be populated or might be the other way around in some logic. 
-                // RecruitmentProcess has 'eoi' field.
+                    // Check if student is already in this round
+                    const alreadyApplied = firstRound.students.some(
+                        (s) => s.student.toString() === session.user.id,
+                    );
 
-                let process = await RecruitmentProcess.findOne({ eoi: eoi._id });
+                    if (!alreadyApplied) {
+                        firstRound.students.push({
+                            student: new Types.ObjectId(session.user.id),
+                            status: "pending", // Initial status
+                            score: 0,
+                            feedback: "Applied via Form",
+                            notified: false,
+                        });
 
-                if (process) {
-                    // 3. Add student to the first round (usually "Applied" or "Resume Shortlisting")
-                    // We assume the first round is the entry point.
-
-                    if (process.rounds && process.rounds.length > 0) {
-                        const firstRound = process.rounds[0];
-
-                        // Check if student is already in this round
-                        const alreadyApplied = firstRound.students.some(
-                            (s) => s.student.toString() === session.user.id
-                        );
-
-                        if (!alreadyApplied) {
-                            firstRound.students.push({
-                                student: new Types.ObjectId(session.user.id),
-                                status: "pending", // Initial status
-                                score: 0,
-                                feedback: "Applied via Form",
-                                notified: false
-                            });
-
-                            await process.save();
-                        }
+                        await process.save();
                     }
                 }
             }
@@ -112,8 +118,11 @@ export async function POST(request, { params }) {
             // Handle duplicate submission error
             if (dbError.code === 11000) {
                 return NextResponse.json(
-                    { success: false, message: "You have already submitted this form." },
-                    { status: 400 }
+                    {
+                        success: false,
+                        message: "You have already submitted this form.",
+                    },
+                    { status: 400 },
                 );
             }
             throw dbError;
@@ -122,7 +131,7 @@ export async function POST(request, { params }) {
         console.error("Error submitting response:", error);
         return NextResponse.json(
             { success: false, message: error.message },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }

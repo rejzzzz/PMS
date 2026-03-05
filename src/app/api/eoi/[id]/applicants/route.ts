@@ -1,48 +1,69 @@
-// src/app/api/eoi/[id]/applicants/route.js
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
-import EOI from "@/models/EOI";
-import Student from "@/models/Student"; // Add this missing import
+import Drive from "@/models/Drive";
+import Student from "@/models/Student";
 
-export async function GET(request, { params }) {
-    // CORRECTLY destructure params
+export async function GET(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    const { id } = await params;
+
     try {
         await dbConnect();
 
-        const id = params.id;
-
-        // Find the EOI
-        const eoi = await EOI.findById(id);
-        if (!eoi) {
+        // Find the Drive
+        const drive = await Drive.findById(id).populate("company");
+        if (!drive) {
             return NextResponse.json(
-                { success: false, message: "EOI not found" },
-                { status: 404 }
+                { success: false, message: "Drive not found" },
+                { status: 404 },
             );
         }
 
-        // Since we're not using Google Forms, fetch potential applicants directly from MongoDB
-        // You can filter students based on criteria from the EOI (branch, CGPA, etc.)
-        const applicants = await Student.find({
-            // Example criteria - adjust based on your actual data model
+        // Get eligibility criteria from drive.eoi
+        const minimumCgpa = drive.eoi?.minimumCgpa || drive.minCgpa || 6.5;
+        const maxBacklogs = drive.eoi?.maxBacklogs || drive.maxBacklogs;
+        const eligibleBatches = drive.eoi?.batches || drive.batches || [];
+
+        // Build query for eligible students
+        const query: any = {
             placementOpted: true,
-            cgpa: { $gte: eoi.minimumCgpa || 6.5 },
-        }).select("name email rollNumber cgpa branch gender");
+            cgpa: { $gte: minimumCgpa },
+        };
+
+        // Filter by batches if specified
+        if (eligibleBatches.length > 0) {
+            query.batch = { $in: eligibleBatches };
+        }
+
+        // Filter by backlogs if specified
+        if (maxBacklogs !== undefined) {
+            query.backlogs = { $lte: maxBacklogs };
+        }
+
+        const applicants = await Student.find(query).select(
+            "name email rollNumber cgpa branch batch gender backlogs",
+        );
 
         const response = NextResponse.json({
             success: true,
             data: applicants,
         });
-        response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+        response.headers.set(
+            "Cache-Control",
+            "public, max-age=60, stale-while-revalidate=300",
+        );
         return response;
     } catch (error) {
-        console.error("Error fetching EOI applicants:", error);
+        console.error("Error fetching Drive applicants:", error);
         return NextResponse.json(
             {
                 success: false,
                 message: "Error fetching applicants",
-                error: error.message,
+                error: error instanceof Error ? error.message : "Unknown error",
             },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }

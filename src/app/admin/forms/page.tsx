@@ -3,12 +3,13 @@
 import { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import Link from "next/link";
-import { FaPlus, FaEdit, FaTrash, FaEye } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import { toast } from "react-toastify";
 
 export default function FormsListPage() {
     const [forms, setForms] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [togglingId, setTogglingId] = useState("");
 
     useEffect(() => {
         fetchForms();
@@ -32,25 +33,27 @@ export default function FormsListPage() {
         }
     };
 
-    const handleDelete = async (id) => {
-        if (!confirm("Are you sure you want to delete this form?")) return;
-
+    const handleToggleOpen = async (form) => {
         try {
-            // Note: You might need to implement the DELETE API endpoint
-            const response = await fetch(`/api/forms/${id}`, {
-                method: "DELETE",
+            setTogglingId(form._id);
+            const response = await fetch(`/api/forms/${form._id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ isActive: !form.isActive }),
             });
             const result = await response.json();
-
-            if (result.success) {
-                toast.success("Form deleted successfully");
-                fetchForms(); // Refresh list
-            } else {
-                toast.error(result.message || "Failed to delete form");
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Failed to update form");
             }
+            toast.success(
+                `Form ${result.data?.isActive ? "opened" : "closed"} successfully`,
+            );
+            fetchForms();
         } catch (error) {
-            console.error("Error deleting form:", error);
-            toast.error("An error occurred while deleting the form");
+            console.error("Error toggling form:", error);
+            toast.error(error.message || "Failed to update form");
+        } finally {
+            setTogglingId("");
         }
     };
 
@@ -95,54 +98,86 @@ export default function FormsListPage() {
                         </Link>
                     </div>
                 ) : (
-                    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                        {forms.map((form) => (
-                            <div key={form._id} className="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow overflow-hidden flex flex-col h-full">
-                                <div className="p-6 flex-grow">
-                                    <h3 className="text-xl font-bold text-gray-800 mb-2 line-clamp-1" title={form.title}>
-                                        {form.title}
-                                    </h3>
-                                    <p className="text-gray-500 text-sm mb-4 line-clamp-3 h-12">
-                                        {form.description || "No description provided."}
-                                    </p>
-                                    <div className="flex items-center gap-4 text-xs text-gray-400 mt-4">
-                                        <span className="bg-gray-100 px-2 py-1 rounded">
-                                            {form.fields?.length || 0} Questions
-                                        </span>
-                                        <span>
-                                            Created: {new Date(form.createdAt).toLocaleDateString()}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div className="bg-gray-50 px-6 py-4 border-t border-gray-100 flex justify-between items-center">
-                                    <Link
-                                        // Placeholder for preview functionality
-                                        href={`/forms/${form._id}`}
-                                        className="text-gray-600 hover:text-blue-600 flex items-center gap-1 text-sm font-medium transition-colors"
-                                        target="_blank"
-                                    >
-                                        <FaEye /> Preview
-                                    </Link>
-                                    <div className="flex gap-3">
-                                        <button
-                                            // Placeholder for edit functionality
-                                            className="text-gray-400 hover:text-green-600 transition-colors"
-                                            title="Edit Form"
-                                            onClick={() => toast.info("Edit functionality coming soon")}
-                                        >
-                                            <FaEdit size={18} />
-                                        </button>
-                                        <button
-                                            onClick={() => handleDelete(form._id)}
-                                            className="text-gray-400 hover:text-red-600 transition-colors"
-                                            title="Delete Form"
-                                        >
-                                            <FaTrash size={18} />
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
+                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <div className="overflow-x-auto">
+                            <table className="min-w-full divide-y divide-gray-200">
+                                <thead className="bg-gray-50">
+                                    <tr>
+                                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
+                                            Form Name
+                                        </th>
+                                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
+                                            Company
+                                        </th>
+                                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
+                                            Batch
+                                        </th>
+                                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
+                                            Deadline
+                                        </th>
+                                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
+                                            Response Status
+                                        </th>
+                                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
+                                            Actions
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100">
+                                    {forms.map((form) => (
+                                        <tr key={form._id} className="hover:bg-gray-50">
+                                            <td className="px-4 py-3 text-sm font-medium text-gray-900">
+                                                {form.title}
+                                            </td>
+                                            <td className="px-4 py-3 text-sm text-gray-700">
+                                                {form.drive?.company?.name || "Template"}
+                                            </td>
+                                            <td className="px-4 py-3 text-sm text-gray-700">
+                                                {form.drive?.batches?.length
+                                                    ? form.drive.batches.join(", ")
+                                                    : "N/A"}
+                                            </td>
+                                            <td className="px-4 py-3 text-sm text-gray-700">
+                                                {form.drive?.eoi?.deadline
+                                                    ? new Date(
+                                                          form.drive.eoi.deadline,
+                                                      ).toLocaleString()
+                                                    : "N/A"}
+                                            </td>
+                                            <td className="px-4 py-3 text-sm">
+                                                <button
+                                                    onClick={() =>
+                                                        handleToggleOpen(form)
+                                                    }
+                                                    disabled={
+                                                        togglingId === form._id
+                                                    }
+                                                    className={`px-3 py-1.5 rounded-md text-xs font-semibold ${
+                                                        form.isActive
+                                                            ? "bg-green-100 text-green-700 hover:bg-green-200"
+                                                            : "bg-red-100 text-red-700 hover:bg-red-200"
+                                                    } disabled:opacity-60`}
+                                                >
+                                                    {togglingId === form._id
+                                                        ? "Updating..."
+                                                        : form.isActive
+                                                          ? "Open"
+                                                          : "Closed"}
+                                                </button>
+                                            </td>
+                                            <td className="px-4 py-3 text-sm">
+                                                <Link
+                                                    href={`/admin/forms/responses/${form._id}`}
+                                                    className="inline-flex items-center px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-100 text-blue-700 hover:bg-blue-200 transition-colors"
+                                                >
+                                                    View Details
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 )}
             </div>

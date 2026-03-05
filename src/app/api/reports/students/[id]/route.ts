@@ -3,7 +3,6 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import Student from "@/models/Student";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
-import EOI, { IEOI } from "@/models/EOI";
 
 export async function GET(request, { params }) {
     try {
@@ -22,27 +21,27 @@ export async function GET(request, { params }) {
         // Find all rounds the student has been part of
         const recruitmentProcesses = await RecruitmentProcess.find({
             "rounds.students.student": studentId,
-        }).populate("eoi");
+        }).populate({ path: "drive", populate: { path: "company" } });
 
         // Format the report data
         const applications: any[] = [];
 
         for (const process of recruitmentProcesses) {
+            const drive = (process.drive as any) || {};
             const application: any = {
                 processId: process._id,
-                companyName: process.companyName,
-                jobTitle: process.jobTitle,
-                status: process.status,
+                companyName: drive?.company?.name,
+                jobTitle: drive?.type,
+                status: drive?.status,
                 createdAt: process.createdAt,
                 rounds: [],
             };
 
-            // Add EOI details if available
-            if (process.eoi) {
-                const eoiDoc = process.eoi as IEOI;
-                application.employmentType = eoiDoc.employmentType;
-                application.stipend = eoiDoc.stipend;
-                application.ctc = eoiDoc.ctc;
+            // Add drive details if available
+            if (drive) {
+                application.employmentType = drive.employmentType;
+                application.stipend = drive.stipend;
+                application.ctc = drive.ctc;
             }
 
             // Get student's progress through each round

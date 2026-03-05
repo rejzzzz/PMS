@@ -49,7 +49,7 @@ export async function GET(request) {
         const applications = await RecruitmentProcess.find({
             "rounds.students.student": student._id
         })
-            .populate("eoi", "companyName jobTitle type status")
+            .populate({ path: "drive", populate: { path: "company" } })
             .sort({ updatedAt: -1 });
 
         // Process applications to extract relevant status
@@ -75,11 +75,13 @@ export async function GET(request) {
                 }
             }
 
+            const drive = (app.drive as any) || {};
+
             return {
                 _id: app._id,
                 eoi: {
-                    companyName: app.companyName,
-                    jobTitle: app.jobTitle
+                    companyName: drive?.company?.name,
+                    jobTitle: drive?.type
                 },
                 currentRound: currentRoundName,
                 status: currentStatus,

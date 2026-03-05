@@ -326,10 +326,10 @@ export default function StudentReportView({ student, reportData }) {
                                                     className="hover:bg-orange-50 transition-colors"
                                                 >
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                                        {app.companyName}
+                                                        {app.drive?.company?.name || app.companyName}
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                                                        {app.jobTitle}
+                                                        {app.drive?.type || app.jobTitle}
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
                                                         {app.employmentType ||
@@ -380,7 +380,7 @@ export default function StudentReportView({ student, reportData }) {
                                     className="mb-6 pb-6 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0"
                                 >
                                     <h4 className="text-md font-medium text-gray-900 mb-2">
-                                        {app.companyName} - {app.jobTitle}
+                                        {app.drive?.company?.name || app.companyName} - {app.drive?.type || app.jobTitle}
                                     </h4>
 
                                     <div className="relative">

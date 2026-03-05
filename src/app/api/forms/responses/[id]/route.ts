@@ -8,13 +8,13 @@ import { authOptions } from "@/lib/auth";
 
 export async function GET(request, { params }) {
     try {
-        const { id } = params; // This is the formId (FormSchema _id)
+        const { id } = await params; // This is the formId (FormSchema _id)
 
         const session = await getServerSession(authOptions);
         if (!session || session.user.role !== "admin") {
             return NextResponse.json(
                 { success: false, message: "Unauthorized" },
-                { status: 401 }
+                { status: 401 },
             );
         }
 
@@ -25,7 +25,7 @@ export async function GET(request, { params }) {
         if (!form) {
             return NextResponse.json(
                 { success: false, message: "Form not found" },
-                { status: 404 }
+                { status: 404 },
             );
         }
 
@@ -38,16 +38,15 @@ export async function GET(request, { params }) {
             success: true,
             form: {
                 title: form.title,
-                fields: form.fields
+                fields: form.fields,
             },
-            responses: responses
+            responses: responses,
         });
-
     } catch (error) {
         console.error("Error fetching form responses:", error);
         return NextResponse.json(
             { success: false, message: error.message },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }

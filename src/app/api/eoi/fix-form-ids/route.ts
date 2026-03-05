@@ -1,80 +1,60 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
-import mongoose from "mongoose";
-
-// Get the EOI model
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const EOI: any =
-    mongoose.models.EOI ||
-    mongoose.model(
-        "EOI",
-        new mongoose.Schema({
-            companyName: String,
-            jobTitle: String,
-            type: String,
-            deadline: Date,
-            formLink: String,
-            formId: String,
-            batches: [String],
-            status: String,
-            createdAt: Date,
-            completedAt: Date,
-        })
-    );
+import Drive from "@/models/Drive";
 
 export async function GET() {
     await dbConnect();
 
     try {
-        // Find all EOIs with formLink but no formId
-        const eois = await EOI.find({
-            formLink: { $exists: true, $ne: "" },
+        // Find all Drives with EOI that have formLink but no formId
+        const drives = await Drive.find({
+            "eoi.formLink": { $exists: true, $ne: "" },
             $or: [
-                { formId: { $exists: false } },
-                { formId: null },
-                { formId: "" },
+                { "eoi.formId": { $exists: false } },
+                { "eoi.formId": null },
+                { "eoi.formId": "" },
             ],
-        });
+        }).populate("company");
 
         let fixedCount = 0;
 
-        // Extract formId from formLink for each EOI
-        for (const eoi of eois) {
+        // Extract formId from formLink for each Drive's EOI
+        for (const drive of drives) {
             try {
                 // Extract form ID from Google form URL
                 // Format: https://docs.google.com/forms/d/e/[FORM_ID]/viewform or
                 // Format: https://docs.google.com/forms/d/[FORM_ID]/viewform
                 let formId = null;
 
-                if (eoi.formLink) {
+                if (drive.eoi?.formLink) {
                     // Try to extract form ID using regex
-                    const urlMatch = eoi.formLink.match(
-                        /\/d\/(?:e\/)?([a-zA-Z0-9_-]+)/
+                    const urlMatch = drive.eoi.formLink.match(
+                        /\/d\/(?:e\/)?([a-zA-Z0-9_-]+)/,
                     );
                     if (urlMatch && urlMatch[1]) {
                         formId = urlMatch[1];
 
-                        // Update the EOI with the extracted formId
-                        await EOI.updateOne(
-                            { _id: eoi._id },
-                            { $set: { formId: formId } }
+                        // Update the Drive's EOI with the extracted formId
+                        await Drive.updateOne(
+                            { _id: drive._id },
+                            { $set: { "eoi.formId": formId } },
                         );
 
                         fixedCount++;
                     }
                 }
             } catch (err) {
-                console.error(`Error processing EOI ${eoi._id}:`, err);
+                console.error(`Error processing Drive ${drive._id}:`, err);
             }
         }
 
         return NextResponse.json({
             success: true,
-            message: `Fixed ${fixedCount} out of ${eois.length} EOIs with missing form IDs`,
-            details: eois.map((e) => ({
-                id: e._id,
-                companyName: e.companyName,
-                formLink: e.formLink,
+            message: `Fixed ${fixedCount} out of ${drives.length} Drives with missing form IDs`,
+            details: drives.map((d: any) => ({
+                id: d._id,
+                company: d.company?.name,
+                formLink: d.eoi?.formLink,
             })),
         });
     } catch (error) {
@@ -85,7 +65,7 @@ export async function GET() {
                 message: "Error fixing form IDs",
                 error: error instanceof Error ? error.message : "Unknown error",
             },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }

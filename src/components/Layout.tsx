@@ -62,13 +62,14 @@ export default function Layout({ children }) {
                                         ? "/admin"
                                         : "/student"
                                 }
-                                className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${(pathname === "/admin" &&
-                                    session?.user?.role === "admin") ||
+                                className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${
+                                    (pathname === "/admin" &&
+                                        session?.user?.role === "admin") ||
                                     (pathname === "/student" &&
                                         session?.user?.role === "student")
-                                    ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
-                                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                                    }`}
+                                        ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                                }`}
                             >
                                 <span>Dashboard</span>
                             </Link>
@@ -76,80 +77,115 @@ export default function Layout({ children }) {
                                 <>
                                     <Link
                                         href="/admin/students"
-                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/admin/students")
-                                            ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
-                                            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                                            }`}
+                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${
+                                            pathname.startsWith(
+                                                "/admin/students",
+                                            )
+                                                ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                                        }`}
                                     >
                                         <span>Students</span>
                                     </Link>
                                     <Link
-                                        href="/admin/eoi"
-                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/admin/eoi")
-                                            ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
-                                            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                                            }`}
+                                        href="/admin/drives"
+                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${
+                                            pathname.startsWith(
+                                                "/admin/drives",
+                                            ) ||
+                                            pathname.startsWith("/admin/eoi")
+                                                ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                                        }`}
                                     >
-                                        <span>EOI Management</span>
+                                        <span>Drive Management</span>
                                     </Link>
                                     <Link
                                         href="/admin/companies"
-                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/admin/companies")
-                                            ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
-                                            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                                            }`}
+                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${
+                                            pathname.startsWith(
+                                                "/admin/companies",
+                                            )
+                                                ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                                        }`}
                                     >
                                         <span>Companies</span>
                                     </Link>
                                     <Link
                                         href="/admin/recruitment"
-                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/admin/recruitment")
-                                            ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
-                                            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                                            }`}
+                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${
+                                            pathname.startsWith(
+                                                "/admin/recruitment",
+                                            )
+                                                ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                                        }`}
                                     >
                                         <span>Recruitment</span>
                                     </Link>
                                     <Link
                                         href="/admin/create-eoi"
-                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/admin/create-eoi")
-                                            ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
-                                            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                                            }`}
+                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${
+                                            pathname.startsWith(
+                                                "/admin/create-eoi",
+                                            )
+                                                ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                                        }`}
                                     >
                                         <span>Create EOI</span>
                                     </Link>
                                     <Link
                                         href="/admin/forms"
-                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/admin/forms")
-                                            ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
-                                            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                                            }`}
+                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${
+                                            pathname.startsWith("/admin/forms")
+                                                ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                                        }`}
                                     >
                                         <span>Forms</span>
                                     </Link>
                                     <Link
                                         href="/admin/reports"
-                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/admin/reports")
-                                            ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
-                                            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                                            }`}
+                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${
+                                            pathname.startsWith(
+                                                "/admin/reports",
+                                            )
+                                                ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                                        }`}
                                     >
                                         <span>Reports</span>
                                     </Link>
                                 </>
                             )}
                             {session?.user?.role === "student" && (
-                                <Link
-                                    href="/eoi"
-                                    className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/eoi") &&
-                                        !pathname.startsWith("/create-eoi")
-                                        ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
-                                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                                <>
+                                    <Link
+                                        href="/student/applications"
+                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${
+                                            pathname.startsWith(
+                                                "/student/applications",
+                                            )
+                                                ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                                         }`}
-                                >
-                                    <span>EOI Management</span>
-                                </Link>
+                                    >
+                                        <span>My Applications</span>
+                                    </Link>
+                                    <Link
+                                        href="/eoi"
+                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${
+                                            pathname.startsWith("/eoi") &&
+                                            !pathname.startsWith("/create-eoi")
+                                                ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
+                                                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                                        }`}
+                                    >
+                                        <span>Recruitment Drives</span>
+                                    </Link>
+                                </>
                             )}
                         </div>
                     </nav>

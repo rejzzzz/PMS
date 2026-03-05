@@ -96,7 +96,7 @@ export default function ArchivePage() {
                 {/* Header */}
                 <div className="flex justify-between items-center">
                     <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
-                        All EOI Processes Archive
+                        All Recruitment Drives Archive
                     </h1>
                     <Link href="/" legacyBehavior>
                         <a className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
@@ -176,14 +176,14 @@ export default function ArchivePage() {
                                         >
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <div className="font-medium text-gray-900 dark:text-white">
-                                                    {process.companyName}
+                                                    {process.drive?.company?.name || process.companyName}
                                                 </div>
                                                 <div className="text-sm text-gray-500 dark:text-gray-400">
-                                                    {process.jobTitle}
+                                                    {process.drive?.jobTitle || process.jobTitle}
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                                {process.type}
+                                                {process.drive?.type || process.type}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                 <div className="text-gray-500 dark:text-gray-400">
@@ -205,9 +205,9 @@ export default function ArchivePage() {
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <span
                                                     className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${process.status ===
-                                                            "active"
-                                                            ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-                                                            : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+                                                        "active"
+                                                        ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+                                                        : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
                                                         }`}
                                                 >
                                                     {process.status === "active"
@@ -260,7 +260,7 @@ export default function ArchivePage() {
                 ) : !loading ? (
                     <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-8 text-center">
                         <p className="text-gray-500 dark:text-gray-400">
-                            No EOI processes found.
+                            No recruitment drives found.
                         </p>
                     </div>
                 ) : null}

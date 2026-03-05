@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
+import Drive from "@/models/Drive";
 import Company from "@/models/Company";
 import Student from "@/models/Student";
 
@@ -36,11 +37,13 @@ export async function POST(request) {
             console.error("Error fetching eligible students:", studentError);
         }
 
-        // Create a new recruitment process (drive)
+        // Create a Drive
+        const drive = new Drive({ company: companyId, status: "active" });
+        await drive.save();
+
+        // Create a new recruitment process
         const process = new RecruitmentProcess({
-            companyName: company.name,
-            jobTitle: jobTitle || "Open Position",
-            status: "active",
+            drive: drive._id,
             rounds: [
                 {
                     name: "Resume Shortlisting",

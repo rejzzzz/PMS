@@ -30,7 +30,11 @@ export const authOptions: NextAuthOptions = {
 
         async jwt({ token, account, profile, user }: any) {
             if (account && user) {
-                const email = (user.email || profile?.email || "").toLowerCase();
+                const email = (
+                    user.email ||
+                    profile?.email ||
+                    ""
+                ).toLowerCase();
 
                 // Determine user role
                 if (email === "devrejwanul@gmail.com") {
@@ -54,8 +58,34 @@ export const authOptions: NextAuthOptions = {
 
         async session({ session, token }: any) {
             if (session.user) {
-                session.user.role = token.role || "student"; // Default to student
-                session.user.id = token.sub; // Ensure user ID is available
+                session.user.role = token.role || "student";
+
+                // For students, look up their MongoDB _id by email
+                if (token.role === "student" && token.email) {
+                    try {
+                        const dbConnect = (await import("@/lib/dbConnect"))
+                            .default;
+                        const Student = (await import("@/models/Student"))
+                            .default;
+
+                        await dbConnect();
+                        const student = await Student.findOne({
+                            email: token.email,
+                        }).select("_id");
+
+                        if (student) {
+                            session.user.id = student._id.toString();
+                        } else {
+                            // Student not found in database
+                            session.user.id = token.sub; // Fallback to OAuth ID
+                        }
+                    } catch (error) {
+                        console.error("Error fetching student ID:", error);
+                        session.user.id = token.sub; // Fallback to OAuth ID
+                    }
+                } else {
+                    session.user.id = token.sub; // For admin or other roles
+                }
             }
             return session;
         },
