@@ -1,19 +1,19 @@
 // src/components/LoadingSkeleton.js
 export function LoadingTable() {
     return (
-        <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden">
+        <div className="bg-white shadow-md rounded-lg overflow-hidden">
             <div className="animate-pulse">
                 {/* Header */}
-                <div className="bg-gray-50 dark:bg-gray-700 px-6 py-4 flex space-x-4">
+                <div className="bg-gray-50 px-6 py-4 flex space-x-4">
                     {[1, 2, 3, 4, 5].map((i) => (
-                        <div key={i} className="h-4 bg-gray-300 dark:bg-gray-600 rounded w-24"></div>
+                        <div key={i} className="h-4 bg-gray-300 rounded w-24"></div>
                     ))}
                 </div>
                 {/* Rows */}
                 {[1, 2, 3, 4, 5].map((row) => (
-                    <div key={row} className="border-t border-gray-200 dark:border-gray-700 px-6 py-4 flex space-x-4">
+                    <div key={row} className="border-t border-gray-200 px-6 py-4 flex space-x-4">
                         {[1, 2, 3, 4, 5].map((col) => (
-                            <div key={col} className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-24"></div>
+                            <div key={col} className="h-4 bg-gray-200 rounded w-24"></div>
                         ))}
                     </div>
                 ))}
@@ -24,11 +24,11 @@ export function LoadingTable() {
 
 export function LoadingCard() {
     return (
-        <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6 animate-pulse space-y-4">
-            <div className="h-6 bg-gray-300 dark:bg-gray-600 rounded w-3/4"></div>
+        <div className="bg-white shadow-md rounded-lg p-6 animate-pulse space-y-4">
+            <div className="h-6 bg-gray-300 rounded w-3/4"></div>
             <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-4 bg-gray-200 dark:bg-gray-700 rounded"></div>
+                    <div key={i} className="h-4 bg-gray-200 rounded"></div>
                 ))}
             </div>
         </div>

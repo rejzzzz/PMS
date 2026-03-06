@@ -3,9 +3,13 @@ import dbConnect from "@/lib/dbConnect";
 import Drive from "@/models/Drive";
 import Company from "@/models/Company";
 import mongoose from "mongoose";
+import { requireAdmin, requireAuth, safeErrorMessage } from "@/lib/apiAuth";
 
 export async function POST(request: NextRequest) {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         await dbConnect();
         const data = await request.json();
 
@@ -99,13 +103,12 @@ export async function POST(request: NextRequest) {
             },
             { status: 201 },
         );
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error adding EOI to Drive:", error);
         return NextResponse.json(
             {
                 success: false,
-                message: "Failed to add EOI to Drive",
-                error: error instanceof Error ? error.message : "Unknown error",
+                message: safeErrorMessage(error),
             },
             { status: 500 },
         );
@@ -114,6 +117,9 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
     try {
+        const auth = await requireAuth();
+        if (auth.error) return auth.error;
+
         await dbConnect();
 
         // Fetch all Drives that have EOI with populated company data
@@ -130,13 +136,12 @@ export async function GET(request: NextRequest) {
             "public, max-age=60, stale-while-revalidate=300",
         );
         return response;
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error fetching Drives with EOI:", error);
         return NextResponse.json(
             {
                 success: false,
-                message: "Failed to fetch Drives with EOI",
-                error: error instanceof Error ? error.message : "Unknown error",
+                message: safeErrorMessage(error),
             },
             { status: 500 },
         );

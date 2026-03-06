@@ -4,9 +4,13 @@ import Drive from "@/models/Drive";
 import Company from "@/models/Company";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
 import FormResponse from "@/models/FormResponse";
+import { requireAdmin, requireAuth, safeErrorMessage } from "@/lib/apiAuth";
 
 export async function POST(request: NextRequest) {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         await dbConnect();
         const data = await request.json();
 
@@ -63,13 +67,12 @@ export async function POST(request: NextRequest) {
             },
             { status: 201 },
         );
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error creating Drive:", error);
         return NextResponse.json(
             {
                 success: false,
-                message: "Failed to create Drive",
-                error: error instanceof Error ? error.message : "Unknown error",
+                message: safeErrorMessage(error),
             },
             { status: 500 },
         );
@@ -78,6 +81,9 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
     try {
+        const auth = await requireAuth();
+        if (auth.error) return auth.error;
+
         await dbConnect();
 
         // Fetch all Drives with populated company data
@@ -94,15 +100,15 @@ export async function GET(request: NextRequest) {
                 .lean(),
             formIds.length > 0
                 ? FormResponse.aggregate([
-                      { $match: { formSchema: { $in: formIds } } },
-                      {
-                          $group: {
-                              _id: "$formSchema",
-                              count: { $sum: 1 },
-                              lastSubmittedAt: { $max: "$submittedAt" },
-                          },
-                      },
-                  ])
+                    { $match: { formSchema: { $in: formIds } } },
+                    {
+                        $group: {
+                            _id: "$formSchema",
+                            count: { $sum: 1 },
+                            lastSubmittedAt: { $max: "$submittedAt" },
+                        },
+                    },
+                ])
                 : [],
         ]);
 
@@ -176,16 +182,15 @@ export async function GET(request: NextRequest) {
         });
         response.headers.set(
             "Cache-Control",
-            "public, max-age=60, stale-while-revalidate=300",
+            "no-store, max-age=0",
         );
         return response;
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error fetching Drives:", error);
         return NextResponse.json(
             {
                 success: false,
-                message: "Failed to fetch Drives",
-                error: error instanceof Error ? error.message : "Unknown error",
+                message: safeErrorMessage(error),
             },
             { status: 500 },
         );

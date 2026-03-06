@@ -179,17 +179,17 @@ export default function StudentsPage() {
     // Fetch unique batches for filter dropdown
     const fetchBatches = async () => {
         try {
-            const response = await fetch("/api/students?limit=1000");
+            const response = await fetch("/api/students?batches=true");
             const data = await response.json();
-            if (data.success) {
-                const batches = [
-                    ...new Set(
-                        data.data
-                            .map((s: any) => s.passingOutYear)
-                            .filter((year: any) => year != null),
-                    ),
-                ] as number[];
-                setUniqueBatches(["All", ...batches.sort((a, b) => b - a)]);
+            if (data.success && data.data.length > 0) {
+                const batches = data.data; // already sorted desc
+                setUniqueBatches(["All", ...batches]);
+
+                // Default to latest batch
+                const latestBatch = String(batches[0]);
+                const newFilters = { ...initialFilters, batch: latestBatch };
+                setTempFilters(newFilters);
+                setAppliedFilters(newFilters);
             }
         } catch (err) {
             console.error("Error fetching batches:", err);
@@ -535,8 +535,8 @@ export default function StudentsPage() {
                                             {student.ctc
                                                 ? `${student.ctc} LPA`
                                                 : student.stipend
-                                                  ? `₹${student.stipend}/mo`
-                                                  : "-"}
+                                                    ? `₹${student.stipend}/mo`
+                                                    : "-"}
                                         </td>
                                         <td className="px-3 py-3 whitespace-nowrap text-right text-sm font-medium">
                                             <a

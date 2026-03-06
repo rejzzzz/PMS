@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
 import dbConnect from "@/lib/dbConnect";
 import FormResponse from "@/models/FormResponse";
@@ -6,11 +6,17 @@ import FormSchema from "@/models/FormSchema";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
-import EOI from "@/models/EOI"; // Ensure EOI is imported if needed for queries
+import EOI from "@/models/EOI";
+import { isValidObjectId, invalidIdResponse, safeErrorMessage } from "@/lib/apiAuth";
 
-export async function POST(request, { params }) {
+export async function POST(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
     try {
-        const { id } = await params; // This is the formId
+        const { id } = await params;
+        if (!isValidObjectId(id)) return invalidIdResponse("Form ID");
+
         const body = await request.json();
         const { answers } = body;
 
@@ -127,10 +133,10 @@ export async function POST(request, { params }) {
             }
             throw dbError;
         }
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error submitting response:", error);
         return NextResponse.json(
-            { success: false, message: error.message },
+            { success: false, message: safeErrorMessage(error) },
             { status: 500 },
         );
     }

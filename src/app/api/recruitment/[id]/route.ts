@@ -1,15 +1,21 @@
-// src/app/api/recruitment/[id]/route.js
-import { NextResponse } from "next/server";
+// src/app/api/recruitment/[id]/route.ts
+import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
+import { requireAuth, requireAdmin, isValidObjectId, invalidIdResponse, safeErrorMessage } from "@/lib/apiAuth";
 
-export async function GET(request, { params }) {
-    // CORRECTLY destructure params
+export async function GET(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
     try {
-        await dbConnect();
+        const auth = await requireAuth();
+        if (auth.error) return auth.error;
 
-        // Await params before accessing properties
         const { id } = await params;
+        if (!isValidObjectId(id)) return invalidIdResponse("Process ID");
+
+        await dbConnect();
 
         const process = await RecruitmentProcess.findById(id)
             .populate({ path: "drive", populate: { path: "company" } })
@@ -26,38 +32,44 @@ export async function GET(request, { params }) {
             );
         }
 
-        const response = NextResponse.json({
+        return NextResponse.json({
             success: true,
             data: process,
         });
-        response.headers.set(
-            "Cache-Control",
-            "public, max-age=30, stale-while-revalidate=300",
-        );
-        return response;
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error fetching recruitment process:", error);
         return NextResponse.json(
-            {
-                success: false,
-                message: "Error fetching recruitment process",
-                error: error.message,
-            },
+            { success: false, message: safeErrorMessage(error) },
             { status: 500 },
         );
     }
 }
 
 // Update a recruitment process
-export async function PUT(request, { params }) {
+export async function PUT(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         const { id } = await params;
+        if (!isValidObjectId(id)) return invalidIdResponse("Process ID");
+
         await dbConnect();
         const data = await request.json();
 
+        // Whitelist allowed update fields
+        const allowedFields = ["status", "currentRound", "notes"];
+        const sanitizedData: Record<string, any> = { updatedAt: Date.now() };
+        for (const key of allowedFields) {
+            if (data[key] !== undefined) sanitizedData[key] = data[key];
+        }
+
         const process = await RecruitmentProcess.findByIdAndUpdate(
             id,
-            { ...data, updatedAt: Date.now() },
+            sanitizedData,
             { new: true, runValidators: true },
         );
 
@@ -73,22 +85,27 @@ export async function PUT(request, { params }) {
             message: "Process updated successfully",
             data: process,
         });
-    } catch (error) {
+    } catch (error: unknown) {
+        console.error("Error updating process:", error);
         return NextResponse.json(
-            {
-                success: false,
-                message: "Error updating process",
-                error: error.message,
-            },
+            { success: false, message: safeErrorMessage(error) },
             { status: 500 },
         );
     }
 }
 
 // Delete a recruitment process
-export async function DELETE(request, { params }) {
+export async function DELETE(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         const { id } = await params;
+        if (!isValidObjectId(id)) return invalidIdResponse("Process ID");
+
         await dbConnect();
 
         const process = await RecruitmentProcess.findByIdAndDelete(id);
@@ -112,13 +129,10 @@ export async function DELETE(request, { params }) {
             success: true,
             message: "Recruitment process deleted successfully",
         });
-    } catch (error) {
+    } catch (error: unknown) {
+        console.error("Error deleting process:", error);
         return NextResponse.json(
-            {
-                success: false,
-                message: "Error deleting process",
-                error: error.message,
-            },
+            { success: false, message: safeErrorMessage(error) },
             { status: 500 },
         );
     }

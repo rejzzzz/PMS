@@ -4,9 +4,13 @@ import RecruitmentProcess from "@/models/RecruitmentProcess";
 import nodemailer from "nodemailer";
 import { emailConfig, validateEmailConfig } from "@/lib/emailConfig";
 import { IStudent } from "@/models/Student";
+import { requireAdmin, safeErrorMessage } from "@/lib/apiAuth";
 
 export async function POST(request: NextRequest) {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         await dbConnect();
 
         // Check email configuration
@@ -163,13 +167,12 @@ export async function POST(request: NextRequest) {
             success: true,
             message: `Sent ${sentCount} notification emails successfully`,
         });
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error sending notifications:", error);
         return NextResponse.json(
             {
                 success: false,
-                message: "Error sending notifications",
-                error: error instanceof Error ? error.message : "Unknown error",
+                message: safeErrorMessage(error),
             },
             { status: 500 }
         );

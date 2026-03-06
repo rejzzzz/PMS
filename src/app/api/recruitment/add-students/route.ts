@@ -1,15 +1,25 @@
-// src/app/api/recruitment/[id]/rounds/[roundId]/add-students/route.js
-import { NextResponse } from "next/server";
+// src/app/api/recruitment/add-students/route.ts
+import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
+import { requireAdmin, isValidObjectId, invalidIdResponse, safeErrorMessage } from "@/lib/apiAuth";
 
-export async function POST(request, context) {
+export async function POST(request: NextRequest) {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         await dbConnect();
 
-        const id = context.params.id;
-        const roundId = context.params.roundId;
-        const { studentIds } = await request.json();
+        const body = await request.json();
+        const { processId, roundId, studentIds } = body;
+
+        if (!processId || !isValidObjectId(processId)) {
+            return invalidIdResponse("Process ID");
+        }
+        if (!roundId || !isValidObjectId(roundId)) {
+            return invalidIdResponse("Round ID");
+        }
 
         if (
             !studentIds ||
@@ -22,8 +32,18 @@ export async function POST(request, context) {
             );
         }
 
+        // Validate all student IDs
+        for (const sid of studentIds) {
+            if (!isValidObjectId(sid)) {
+                return NextResponse.json(
+                    { success: false, message: `Invalid student ID: ${sid}` },
+                    { status: 400 }
+                );
+            }
+        }
+
         // Find the recruitment process
-        const process = await RecruitmentProcess.findById(id);
+        const process = await RecruitmentProcess.findById(processId);
         if (!process) {
             return NextResponse.json(
                 { success: false, message: "Recruitment process not found" },
@@ -46,7 +66,7 @@ export async function POST(request, context) {
         for (const studentId of studentIds) {
             // Check if student is already in this round
             const alreadyInRound = round.students.some(
-                (s) => s.student && s.student.toString() === studentId
+                (s: any) => s.student && s.student.toString() === studentId
             );
 
             if (!alreadyInRound) {
@@ -68,14 +88,10 @@ export async function POST(request, context) {
             message: `Added ${addedCount} students to the round`,
             data: { addedCount },
         });
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error adding students to round:", error);
         return NextResponse.json(
-            {
-                success: false,
-                message: "Error adding students to round",
-                error: error.message,
-            },
+            { success: false, message: safeErrorMessage(error) },
             { status: 500 }
         );
     }

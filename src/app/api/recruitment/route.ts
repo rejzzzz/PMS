@@ -1,12 +1,16 @@
-// src/app/api/recruitment/route.js
-import { NextResponse } from "next/server";
+// src/app/api/recruitment/route.ts
+import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
 import Drive from "@/models/Drive";
 import Student from "@/models/Student";
+import { requireAuth, requireAdmin, safeErrorMessage } from "@/lib/apiAuth";
 
 export async function GET() {
     try {
+        const auth = await requireAuth();
+        if (auth.error) return auth.error;
+
         await dbConnect();
         const processes = await RecruitmentProcess.find({})
             .populate({ path: "drive", populate: { path: "company" } })
@@ -18,24 +22,26 @@ export async function GET() {
         });
         response.headers.set(
             "Cache-Control",
-            "public, max-age=60, stale-while-revalidate=300",
+            "no-store, max-age=0",
         );
         return response;
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error fetching recruitment processes:", error);
         return NextResponse.json(
             {
                 success: false,
-                message: "Error fetching recruitment processes",
-                error: error.message,
+                message: safeErrorMessage(error),
             },
             { status: 500 },
         );
     }
 }
 
-export async function POST(request) {
+export async function POST(request: NextRequest) {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         await dbConnect();
         const { driveId } = await request.json();
 
@@ -134,13 +140,12 @@ export async function POST(request) {
             },
             { status: 201 },
         );
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error creating recruitment process:", error);
         return NextResponse.json(
             {
                 success: false,
-                message: "Error creating recruitment process",
-                error: error.message,
+                message: safeErrorMessage(error),
             },
             { status: 500 },
         );

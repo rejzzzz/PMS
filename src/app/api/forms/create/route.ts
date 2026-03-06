@@ -1,8 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { google } from "googleapis";
+import { requireAdmin, safeErrorMessage } from "@/lib/apiAuth";
 
-export async function POST(request) {
+export async function POST(request: NextRequest) {
     try {
+        const adminAuth = await requireAdmin();
+        if (adminAuth.error) return adminAuth.error;
+
         const body = await request.json();
 
         // Validate request body
@@ -261,24 +265,22 @@ Please fill all required fields accurately. Your details will be shared with ${c
                 formURL,
                 message: "Form created successfully",
             });
-        } catch (apiError) {
+        } catch (apiError: unknown) {
             console.error("Google Forms API error:", apiError);
             return NextResponse.json(
                 {
                     success: false,
                     message: "Error creating form using Google Forms API",
-                    error: apiError.message,
                 },
                 { status: 500 }
             );
         }
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error creating form:", error);
         return NextResponse.json(
             {
                 success: false,
-                message: "Internal server error",
-                error: error.message,
+                message: safeErrorMessage(error),
             },
             { status: 500 }
         );

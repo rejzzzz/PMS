@@ -1,18 +1,32 @@
-// src/app/api/recruitment/[id]/rounds/[roundId]/students/route.js
-import { NextResponse } from "next/server";
+// src/app/api/recruitment/[id]/rounds/[roundId]/students/route.ts
+import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
+import { requireAdmin, isValidObjectId, invalidIdResponse, safeErrorMessage } from "@/lib/apiAuth";
 
-export async function PUT(request, { params }) {  // Correct parameter access
+export async function PUT(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string; roundId: string }> }
+) {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         await dbConnect();
-        
-        // Get parameters directly from params
-        const id = params.id;
-        const roundId = params.roundId;
-        
+
+        const { id, roundId } = await params;
+        if (!isValidObjectId(id)) return invalidIdResponse("Process ID");
+        if (!isValidObjectId(roundId)) return invalidIdResponse("Round ID");
+
         const { students } = await request.json();
-        
+
+        if (!students || !Array.isArray(students)) {
+            return NextResponse.json(
+                { success: false, message: "Students array is required" },
+                { status: 400 }
+            );
+        }
+
         // Find the recruitment process
         const process = await RecruitmentProcess.findById(id);
         if (!process) {
@@ -21,7 +35,7 @@ export async function PUT(request, { params }) {  // Correct parameter access
                 { status: 404 }
             );
         }
-        
+
         // Find the round
         const round = process.rounds.id(roundId);
         if (!round) {
@@ -30,42 +44,36 @@ export async function PUT(request, { params }) {  // Correct parameter access
                 { status: 404 }
             );
         }
-        
-        // Update students
-        students.forEach(updatedStudent => {
+
+        // Update students (only allowed fields)
+        students.forEach((updatedStudent: any) => {
             const studentIndex = round.students.findIndex(
-                s => s._id.toString() === updatedStudent._id
+                (s: any) => s._id.toString() === updatedStudent._id
             );
-            
+
             if (studentIndex !== -1) {
-                // Update status if provided
                 if (updatedStudent.status !== undefined) {
                     round.students[studentIndex].status = updatedStudent.status;
                 }
-                
-                // Update score if provided
                 if (updatedStudent.score !== undefined) {
                     round.students[studentIndex].score = updatedStudent.score;
                 }
-                
-                // Update feedback if provided
                 if (updatedStudent.feedback !== undefined) {
                     round.students[studentIndex].feedback = updatedStudent.feedback;
                 }
             }
         });
-        
-        // Save changes
+
         await process.save();
-        
+
         return NextResponse.json({
             success: true,
             message: "Students updated successfully"
         });
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error updating students:", error);
         return NextResponse.json(
-            { success: false, message: "Error updating students", error: error.message },
+            { success: false, message: safeErrorMessage(error) },
             { status: 500 }
         );
     }

@@ -2,12 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import Student from "@/models/Student";
 import Company from "@/models/Company";
+import { requireAdmin, requireAuth, safeErrorMessage } from "@/lib/apiAuth";
 
 export async function GET(request: NextRequest) {
     try {
+        const auth = await requireAuth();
+        if (auth.error) return auth.error;
+
         await dbConnect();
 
         const searchParams = request.nextUrl.searchParams;
+
+        // Lightweight endpoint to get distinct batch years
+        if (searchParams.get("batches") === "true") {
+            const batches = await Student.distinct("passingOutYear");
+            const sortedBatches = batches
+                .filter((b: any) => b != null)
+                .sort((a: number, b: number) => b - a);
+            return NextResponse.json({ success: true, data: sortedBatches });
+        }
 
         // Build query object based on filters
         const query: any = {};
@@ -191,10 +204,10 @@ export async function GET(request: NextRequest) {
                 pages: Math.ceil(total / limit),
             },
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Error fetching students:", error);
         return NextResponse.json(
-            { success: false, message: error.message },
+            { success: false, message: safeErrorMessage(error) },
             { status: 500 },
         );
     }
@@ -202,20 +215,36 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         await dbConnect();
         const body = await request.json();
 
-        const student = await Student.create(body);
+        // Whitelist allowed fields
+        const allowedFields = [
+            "rollNumber", "name", "passingOutYear", "branch", "gender", "caste",
+            "cgpa", "backlogs", "mobile", "email", "placementOpted", "petStatuses",
+            "eligibility", "eligibilityStatus", "attendance", "slpOnly", "onOff",
+            "stipend", "slpFte", "fteOnly", "ctc", "placed", "offer2", "slpNoc",
+            "ctc2", "lorApplied", "offers",
+        ];
+        const sanitizedBody: Record<string, any> = {};
+        for (const key of allowedFields) {
+            if (body[key] !== undefined) sanitizedBody[key] = body[key];
+        }
+
+        const student = await Student.create(sanitizedBody);
 
         return NextResponse.json({
             success: true,
             data: student,
             message: "Student created successfully",
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Error creating student:", error);
         return NextResponse.json(
-            { success: false, message: error.message },
+            { success: false, message: safeErrorMessage(error) },
             { status: 500 },
         );
     }
@@ -223,6 +252,9 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         await dbConnect();
 
         const searchParams = request.nextUrl.searchParams;
@@ -252,10 +284,10 @@ export async function DELETE(request: NextRequest) {
             success: true,
             message: "Student deleted successfully",
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Error deleting student:", error);
         return NextResponse.json(
-            { success: false, message: error.message },
+            { success: false, message: safeErrorMessage(error) },
             { status: 500 },
         );
     }

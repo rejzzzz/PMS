@@ -66,7 +66,7 @@ export default function StudentDashboard() {
                     const errorData = await response.json().catch(() => ({}));
                     throw new Error(
                         errorData.message ||
-                            `HTTP error! status: ${response.status}`,
+                        `HTTP error! status: ${response.status}`,
                     );
                 }
 
@@ -296,20 +296,19 @@ export default function StudentDashboard() {
                                                         </td>
                                                         <td className="px-6 py-4 whitespace-nowrap">
                                                             <span
-                                                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                                                    app.status ===
+                                                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${app.status ===
                                                                         "placed" ||
-                                                                    app.status ===
+                                                                        app.status ===
                                                                         "offered"
                                                                         ? "bg-green-100 text-green-800"
                                                                         : app.status ===
                                                                             "rejected"
-                                                                          ? "bg-red-100 text-red-800"
-                                                                          : app.status ===
-                                                                              "shortlisted"
-                                                                            ? "bg-yellow-100 text-yellow-800"
-                                                                            : "bg-blue-100 text-blue-800"
-                                                                }`}
+                                                                            ? "bg-red-100 text-red-800"
+                                                                            : app.status ===
+                                                                                "shortlisted"
+                                                                                ? "bg-yellow-100 text-yellow-800"
+                                                                                : "bg-blue-100 text-blue-800"
+                                                                    }`}
                                                             >
                                                                 {app.status
                                                                     .charAt(0)
