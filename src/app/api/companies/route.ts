@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
 
         // Whitelist allowed fields
         const allowedFields = ["name", "website", "linkedinUrl", "address", "description", "industry", "logo"];
-        const sanitizedData: Record<string, any> = {};
+        const sanitizedData: Record<string, unknown> = {};
         for (const key of allowedFields) {
             if (data[key] !== undefined) sanitizedData[key] = data[key];
         }

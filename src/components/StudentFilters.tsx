@@ -38,6 +38,7 @@ interface StudentFiltersProps {
     onReset: () => void;
     uniqueBatches: (string | number)[];
     onApply: () => void;
+    onClose: () => void;
 }
 
 export default function StudentFilters({
@@ -46,6 +47,7 @@ export default function StudentFilters({
     onReset,
     uniqueBatches,
     onApply,
+    onClose,
 }: StudentFiltersProps) {
     const [expandedSections, setExpandedSections] = useState({
         academic: true,
@@ -133,71 +135,25 @@ export default function StudentFilters({
     }).length;
 
     return (
-        <div className="bg-white shadow rounded-lg p-4 mb-6">
-            {/* Apply Filters Button - Top */}
-            <div className="mb-4 pb-4 border-b border-gray-200 flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-gray-800">
+        <div className="h-full flex flex-col bg-white">
+            {/* Drawer Header */}
+            <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shadow-sm">
+                <h3 className="text-xl font-semibold text-gray-800">
                     Advanced Filters
                 </h3>
-                <div className="flex gap-3">
-                    <button
-                        onClick={onReset}
-                        className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400"
-                    >
-                        Reset All
-                    </button>
-                    <button
-                        onClick={onApply}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                        Apply Filters
-                    </button>
-                </div>
+                <button
+                    onClick={onClose}
+                    className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
+                >
+                    <FiX size={20} />
+                </button>
             </div>
 
-            {/* Primary Filters - Always Visible */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                {/* Search */}
-                <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Search
-                    </label>
-                    <input
-                        type="text"
-                        value={filters.search}
-                        onChange={(e) => updateFilter("search", e.target.value)}
-                        placeholder="Name, Roll Number, or Email"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                </div>
-
-                {/* Batch */}
+            {/* Scrollable Content */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                {/* Primary Filters - Always Visible */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Batch
-                    </label>
-                    <select
-                        value={filters.batch}
-                        onChange={(e) => updateFilter("batch", e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                        <option value="All">All Batches</option>
-                        {uniqueBatches
-                            .filter((b) => b !== "All")
-                            .map((batch) => (
-                                <option
-                                    key={String(batch)}
-                                    value={String(batch)}
-                                >
-                                    {batch}
-                                </option>
-                            ))}
-                    </select>
-                </div>
-
-                {/* Placement Status */}
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
                         Placement Status
                     </label>
                     <select
@@ -210,528 +166,547 @@ export default function StudentFilters({
                         <option value="false">Not Placed</option>
                     </select>
                 </div>
-            </div>
 
-            {/* Quick Filters */}
-            <div className="mb-4 pb-4 border-b border-gray-200">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Quick Filters
-                </label>
-                <div className="flex flex-wrap gap-2">
-                    <button
-                        onClick={() => applyQuickFilter("eligible")}
-                        className="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-full hover:bg-blue-200"
-                    >
-                        Eligible & Unplaced
-                    </button>
-                    <button
-                        onClick={() => applyQuickFilter("highPerformers")}
-                        className="px-3 py-1 text-sm bg-green-100 text-green-700 rounded-full hover:bg-green-200"
-                    >
-                        High Performers (CGPA &gt; 8.5)
-                    </button>
-                    <button
-                        onClick={() => applyQuickFilter("dreamOffers")}
-                        className="px-3 py-1 text-sm bg-purple-100 text-purple-700 rounded-full hover:bg-purple-200"
-                    >
-                        Dream Offers (&gt; 20 LPA)
-                    </button>
-                    <button
-                        onClick={() => applyQuickFilter("multipleOffers")}
-                        className="px-3 py-1 text-sm bg-yellow-100 text-yellow-700 rounded-full hover:bg-yellow-200"
-                    >
-                        Multiple Offers
-                    </button>
-                    <button
-                        onClick={() => applyQuickFilter("unplaced")}
-                        className="px-3 py-1 text-sm bg-red-100 text-red-700 rounded-full hover:bg-red-200"
-                    >
-                        Unplaced
-                    </button>
-                    {activeFilterCount > 0 && (
+                {/* Quick Filters */}
+                <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Quick Filters
+                    </label>
+                    <div className="flex flex-wrap gap-2">
                         <button
-                            onClick={onReset}
-                            className="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 flex items-center gap-1"
+                            onClick={() => applyQuickFilter("eligible")}
+                            className="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-full hover:bg-blue-200"
                         >
-                            <FiX size={14} />
-                            Clear All ({activeFilterCount})
+                            Eligible & Unplaced
                         </button>
-                    )}
+                        <button
+                            onClick={() => applyQuickFilter("highPerformers")}
+                            className="px-3 py-1 text-sm bg-green-100 text-green-700 rounded-full hover:bg-green-200"
+                        >
+                            High Performers (CGPA &gt; 8.5)
+                        </button>
+                        <button
+                            onClick={() => applyQuickFilter("dreamOffers")}
+                            className="px-3 py-1 text-sm bg-purple-100 text-purple-700 rounded-full hover:bg-purple-200"
+                        >
+                            Dream Offers (&gt; 20 LPA)
+                        </button>
+                        <button
+                            onClick={() => applyQuickFilter("multipleOffers")}
+                            className="px-3 py-1 text-sm bg-yellow-100 text-yellow-700 rounded-full hover:bg-yellow-200"
+                        >
+                            Multiple Offers
+                        </button>
+                        <button
+                            onClick={() => applyQuickFilter("unplaced")}
+                            className="px-3 py-1 text-sm bg-red-100 text-red-700 rounded-full hover:bg-red-200"
+                        >
+                            Unplaced
+                        </button>
+                        {activeFilterCount > 0 && (
+                            <button
+                                onClick={onReset}
+                                className="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 flex items-center gap-1"
+                            >
+                                <FiX size={14} />
+                                Clear All ({activeFilterCount})
+                            </button>
+                        )}
+                    </div>
                 </div>
+
+                {/* Advanced Filters - Collapsible Sections */}
+
+                {/* Academic Filters */}
+                <FilterSection
+                    title="Academic"
+                    isExpanded={expandedSections.academic}
+                    onToggle={() => toggleSection("academic")}
+                >
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {/* Branch */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Branch
+                            </label>
+                            <div className="space-y-2">
+                                {branches.map((branch) => (
+                                    <label
+                                        key={branch}
+                                        className="flex items-center"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={filters.branches.includes(
+                                                branch,
+                                            )}
+                                            onChange={() =>
+                                                toggleArrayFilter(
+                                                    "branches",
+                                                    branch,
+                                                )
+                                            }
+                                            className="mr-2"
+                                        />
+                                        <span className="text-sm">{branch}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* CGPA Range */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                CGPA Range
+                            </label>
+                            <div className="space-y-2">
+                                <input
+                                    type="number"
+                                    step="0.1"
+                                    min="0"
+                                    max="10"
+                                    value={filters.minCgpa}
+                                    onChange={(e) =>
+                                        updateFilter("minCgpa", e.target.value)
+                                    }
+                                    placeholder="Min CGPA"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                />
+                                <input
+                                    type="number"
+                                    step="0.1"
+                                    min="0"
+                                    max="10"
+                                    value={filters.maxCgpa}
+                                    onChange={(e) =>
+                                        updateFilter("maxCgpa", e.target.value)
+                                    }
+                                    placeholder="Max CGPA"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Backlogs */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Max Backlogs
+                            </label>
+                            <select
+                                value={filters.maxBacklogs}
+                                onChange={(e) =>
+                                    updateFilter("maxBacklogs", e.target.value)
+                                }
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                            >
+                                <option value="">Any</option>
+                                <option value="0">0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                            </select>
+                        </div>
+                    </div>
+                </FilterSection>
+
+                {/* Demographics */}
+                <FilterSection
+                    title="Demographics"
+                    isExpanded={expandedSections.demographics}
+                    onToggle={() => toggleSection("demographics")}
+                >
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {/* Gender */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Gender
+                            </label>
+                            <div className="space-y-2">
+                                {genders.map((gender) => (
+                                    <label
+                                        key={gender}
+                                        className="flex items-center"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={filters.genders.includes(
+                                                gender,
+                                            )}
+                                            onChange={() =>
+                                                toggleArrayFilter("genders", gender)
+                                            }
+                                            className="mr-2"
+                                        />
+                                        <span className="text-sm">{gender}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Caste */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Category
+                            </label>
+                            <div className="space-y-2">
+                                {castes.map((caste) => (
+                                    <label
+                                        key={caste}
+                                        className="flex items-center"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={filters.castes.includes(caste)}
+                                            onChange={() =>
+                                                toggleArrayFilter("castes", caste)
+                                            }
+                                            className="mr-2"
+                                        />
+                                        <span className="text-sm">{caste}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </FilterSection>
+
+                {/* Eligibility */}
+                <FilterSection
+                    title="Eligibility"
+                    isExpanded={expandedSections.eligibility}
+                    onToggle={() => toggleSection("eligibility")}
+                >
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Placement Opted
+                            </label>
+                            <select
+                                value={filters.placementOpted}
+                                onChange={(e) =>
+                                    updateFilter("placementOpted", e.target.value)
+                                }
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                            >
+                                <option value="">All</option>
+                                <option value="true">Yes</option>
+                                <option value="false">No</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Eligibility Status
+                            </label>
+                            <select
+                                value={filters.eligibilityStatus}
+                                onChange={(e) =>
+                                    updateFilter(
+                                        "eligibilityStatus",
+                                        e.target.value,
+                                    )
+                                }
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                            >
+                                <option value="All">All</option>
+                                <option value="Yes">Eligible</option>
+                                <option value="No">Not Eligible</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Min Attendance (%)
+                            </label>
+                            <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                value={filters.minAttendance}
+                                onChange={(e) =>
+                                    updateFilter("minAttendance", e.target.value)
+                                }
+                                placeholder="e.g., 75"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                            />
+                        </div>
+                    </div>
+                </FilterSection>
+
+                {/* Placement Details */}
+                <FilterSection
+                    title="Placement Details"
+                    isExpanded={expandedSections.placement}
+                    onToggle={() => toggleSection("placement")}
+                >
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                On/Off Campus
+                            </label>
+                            <select
+                                value={filters.onOff}
+                                onChange={(e) =>
+                                    updateFilter("onOff", e.target.value)
+                                }
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                            >
+                                <option value="All">All</option>
+                                <option value="On Campus">On Campus</option>
+                                <option value="Off Campus">Off Campus</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    checked={filters.slpOnly}
+                                    onChange={(e) =>
+                                        updateFilter("slpOnly", e.target.checked)
+                                    }
+                                    className="mr-2"
+                                />
+                                <span className="text-sm font-medium">
+                                    SLP Only
+                                </span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    checked={filters.fteOnly}
+                                    onChange={(e) =>
+                                        updateFilter("fteOnly", e.target.checked)
+                                    }
+                                    className="mr-2"
+                                />
+                                <span className="text-sm font-medium">
+                                    FTE Only
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </FilterSection>
+
+                {/* Compensation */}
+                <FilterSection
+                    title="Compensation"
+                    isExpanded={expandedSections.compensation}
+                    onToggle={() => toggleSection("compensation")}
+                >
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {/* CTC Range */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                CTC Range (LPA)
+                            </label>
+                            <div className="space-y-2">
+                                <input
+                                    type="number"
+                                    step="0.5"
+                                    min="0"
+                                    value={filters.minCtc}
+                                    onChange={(e) =>
+                                        updateFilter("minCtc", e.target.value)
+                                    }
+                                    placeholder="Min CTC"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                />
+                                <input
+                                    type="number"
+                                    step="0.5"
+                                    min="0"
+                                    value={filters.maxCtc}
+                                    onChange={(e) =>
+                                        updateFilter("maxCtc", e.target.value)
+                                    }
+                                    placeholder="Max CTC"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Stipend Range */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Stipend Range (₹/month)
+                            </label>
+                            <div className="space-y-2">
+                                <input
+                                    type="number"
+                                    step="1000"
+                                    min="0"
+                                    value={filters.minStipend}
+                                    onChange={(e) =>
+                                        updateFilter("minStipend", e.target.value)
+                                    }
+                                    placeholder="Min Stipend"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                />
+                                <input
+                                    type="number"
+                                    step="1000"
+                                    min="0"
+                                    value={filters.maxStipend}
+                                    onChange={(e) =>
+                                        updateFilter("maxStipend", e.target.value)
+                                    }
+                                    placeholder="Max Stipend"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </FilterSection>
+
+                {/* Offers */}
+                <FilterSection
+                    title="Offers"
+                    isExpanded={expandedSections.offers}
+                    onToggle={() => toggleSection("offers")}
+                >
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    checked={filters.hasOffers}
+                                    onChange={(e) =>
+                                        updateFilter("hasOffers", e.target.checked)
+                                    }
+                                    className="mr-2"
+                                />
+                                <span className="text-sm font-medium">
+                                    Has Offers
+                                </span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Min Number of Offers
+                            </label>
+                            <select
+                                value={filters.minOffers}
+                                onChange={(e) =>
+                                    updateFilter("minOffers", e.target.value)
+                                }
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                            >
+                                <option value="">Any</option>
+                                <option value="1">1+</option>
+                                <option value="2">2+</option>
+                                <option value="3">3+</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    checked={filters.offer2}
+                                    onChange={(e) =>
+                                        updateFilter("offer2", e.target.checked)
+                                    }
+                                    className="mr-2"
+                                />
+                                <span className="text-sm font-medium">
+                                    Has Second Offer
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </FilterSection>
+
+                {/* Other */}
+                <FilterSection
+                    title="Other"
+                    isExpanded={expandedSections.other}
+                    onToggle={() => toggleSection("other")}
+                >
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    checked={filters.petT1}
+                                    onChange={(e) =>
+                                        updateFilter("petT1", e.target.checked)
+                                    }
+                                    className="mr-2"
+                                />
+                                <span className="text-sm font-medium">PET T1</span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    checked={filters.petT2}
+                                    onChange={(e) =>
+                                        updateFilter("petT2", e.target.checked)
+                                    }
+                                    className="mr-2"
+                                />
+                                <span className="text-sm font-medium">PET T2</span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    checked={filters.petT3}
+                                    onChange={(e) =>
+                                        updateFilter("petT3", e.target.checked)
+                                    }
+                                    className="mr-2"
+                                />
+                                <span className="text-sm font-medium">PET T3</span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    checked={filters.lorApplied}
+                                    onChange={(e) =>
+                                        updateFilter("lorApplied", e.target.checked)
+                                    }
+                                    className="mr-2"
+                                />
+                                <span className="text-sm font-medium">
+                                    LOR Applied
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </FilterSection>
             </div>
 
-            {/* Advanced Filters - Collapsible Sections */}
-
-            {/* Academic Filters */}
-            <FilterSection
-                title="Academic"
-                isExpanded={expandedSections.academic}
-                onToggle={() => toggleSection("academic")}
-            >
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {/* Branch */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Branch
-                        </label>
-                        <div className="space-y-2">
-                            {branches.map((branch) => (
-                                <label
-                                    key={branch}
-                                    className="flex items-center"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        checked={filters.branches.includes(
-                                            branch,
-                                        )}
-                                        onChange={() =>
-                                            toggleArrayFilter(
-                                                "branches",
-                                                branch,
-                                            )
-                                        }
-                                        className="mr-2"
-                                    />
-                                    <span className="text-sm">{branch}</span>
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* CGPA Range */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            CGPA Range
-                        </label>
-                        <div className="space-y-2">
-                            <input
-                                type="number"
-                                step="0.1"
-                                min="0"
-                                max="10"
-                                value={filters.minCgpa}
-                                onChange={(e) =>
-                                    updateFilter("minCgpa", e.target.value)
-                                }
-                                placeholder="Min CGPA"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                            />
-                            <input
-                                type="number"
-                                step="0.1"
-                                min="0"
-                                max="10"
-                                value={filters.maxCgpa}
-                                onChange={(e) =>
-                                    updateFilter("maxCgpa", e.target.value)
-                                }
-                                placeholder="Max CGPA"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Backlogs */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Max Backlogs
-                        </label>
-                        <select
-                            value={filters.maxBacklogs}
-                            onChange={(e) =>
-                                updateFilter("maxBacklogs", e.target.value)
-                            }
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                        >
-                            <option value="">Any</option>
-                            <option value="0">0</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                        </select>
-                    </div>
-                </div>
-            </FilterSection>
-
-            {/* Demographics */}
-            <FilterSection
-                title="Demographics"
-                isExpanded={expandedSections.demographics}
-                onToggle={() => toggleSection("demographics")}
-            >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Gender */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Gender
-                        </label>
-                        <div className="space-y-2">
-                            {genders.map((gender) => (
-                                <label
-                                    key={gender}
-                                    className="flex items-center"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        checked={filters.genders.includes(
-                                            gender,
-                                        )}
-                                        onChange={() =>
-                                            toggleArrayFilter("genders", gender)
-                                        }
-                                        className="mr-2"
-                                    />
-                                    <span className="text-sm">{gender}</span>
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Caste */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Category
-                        </label>
-                        <div className="space-y-2">
-                            {castes.map((caste) => (
-                                <label
-                                    key={caste}
-                                    className="flex items-center"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        checked={filters.castes.includes(caste)}
-                                        onChange={() =>
-                                            toggleArrayFilter("castes", caste)
-                                        }
-                                        className="mr-2"
-                                    />
-                                    <span className="text-sm">{caste}</span>
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </FilterSection>
-
-            {/* Eligibility */}
-            <FilterSection
-                title="Eligibility"
-                isExpanded={expandedSections.eligibility}
-                onToggle={() => toggleSection("eligibility")}
-            >
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Placement Opted
-                        </label>
-                        <select
-                            value={filters.placementOpted}
-                            onChange={(e) =>
-                                updateFilter("placementOpted", e.target.value)
-                            }
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                        >
-                            <option value="">All</option>
-                            <option value="true">Yes</option>
-                            <option value="false">No</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Eligibility Status
-                        </label>
-                        <select
-                            value={filters.eligibilityStatus}
-                            onChange={(e) =>
-                                updateFilter(
-                                    "eligibilityStatus",
-                                    e.target.value,
-                                )
-                            }
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                        >
-                            <option value="All">All</option>
-                            <option value="Yes">Eligible</option>
-                            <option value="No">Not Eligible</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Min Attendance (%)
-                        </label>
-                        <input
-                            type="number"
-                            min="0"
-                            max="100"
-                            value={filters.minAttendance}
-                            onChange={(e) =>
-                                updateFilter("minAttendance", e.target.value)
-                            }
-                            placeholder="e.g., 75"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                        />
-                    </div>
-                </div>
-            </FilterSection>
-
-            {/* Placement Details */}
-            <FilterSection
-                title="Placement Details"
-                isExpanded={expandedSections.placement}
-                onToggle={() => toggleSection("placement")}
-            >
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            On/Off Campus
-                        </label>
-                        <select
-                            value={filters.onOff}
-                            onChange={(e) =>
-                                updateFilter("onOff", e.target.value)
-                            }
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                        >
-                            <option value="All">All</option>
-                            <option value="On Campus">On Campus</option>
-                            <option value="Off Campus">Off Campus</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label className="flex items-center">
-                            <input
-                                type="checkbox"
-                                checked={filters.slpOnly}
-                                onChange={(e) =>
-                                    updateFilter("slpOnly", e.target.checked)
-                                }
-                                className="mr-2"
-                            />
-                            <span className="text-sm font-medium">
-                                SLP Only
-                            </span>
-                        </label>
-                    </div>
-
-                    <div>
-                        <label className="flex items-center">
-                            <input
-                                type="checkbox"
-                                checked={filters.fteOnly}
-                                onChange={(e) =>
-                                    updateFilter("fteOnly", e.target.checked)
-                                }
-                                className="mr-2"
-                            />
-                            <span className="text-sm font-medium">
-                                FTE Only
-                            </span>
-                        </label>
-                    </div>
-                </div>
-            </FilterSection>
-
-            {/* Compensation */}
-            <FilterSection
-                title="Compensation"
-                isExpanded={expandedSections.compensation}
-                onToggle={() => toggleSection("compensation")}
-            >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* CTC Range */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            CTC Range (LPA)
-                        </label>
-                        <div className="space-y-2">
-                            <input
-                                type="number"
-                                step="0.5"
-                                min="0"
-                                value={filters.minCtc}
-                                onChange={(e) =>
-                                    updateFilter("minCtc", e.target.value)
-                                }
-                                placeholder="Min CTC"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                            />
-                            <input
-                                type="number"
-                                step="0.5"
-                                min="0"
-                                value={filters.maxCtc}
-                                onChange={(e) =>
-                                    updateFilter("maxCtc", e.target.value)
-                                }
-                                placeholder="Max CTC"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Stipend Range */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Stipend Range (₹/month)
-                        </label>
-                        <div className="space-y-2">
-                            <input
-                                type="number"
-                                step="1000"
-                                min="0"
-                                value={filters.minStipend}
-                                onChange={(e) =>
-                                    updateFilter("minStipend", e.target.value)
-                                }
-                                placeholder="Min Stipend"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                            />
-                            <input
-                                type="number"
-                                step="1000"
-                                min="0"
-                                value={filters.maxStipend}
-                                onChange={(e) =>
-                                    updateFilter("maxStipend", e.target.value)
-                                }
-                                placeholder="Max Stipend"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                            />
-                        </div>
-                    </div>
-                </div>
-            </FilterSection>
-
-            {/* Offers */}
-            <FilterSection
-                title="Offers"
-                isExpanded={expandedSections.offers}
-                onToggle={() => toggleSection("offers")}
-            >
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                        <label className="flex items-center">
-                            <input
-                                type="checkbox"
-                                checked={filters.hasOffers}
-                                onChange={(e) =>
-                                    updateFilter("hasOffers", e.target.checked)
-                                }
-                                className="mr-2"
-                            />
-                            <span className="text-sm font-medium">
-                                Has Offers
-                            </span>
-                        </label>
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Min Number of Offers
-                        </label>
-                        <select
-                            value={filters.minOffers}
-                            onChange={(e) =>
-                                updateFilter("minOffers", e.target.value)
-                            }
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                        >
-                            <option value="">Any</option>
-                            <option value="1">1+</option>
-                            <option value="2">2+</option>
-                            <option value="3">3+</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label className="flex items-center">
-                            <input
-                                type="checkbox"
-                                checked={filters.offer2}
-                                onChange={(e) =>
-                                    updateFilter("offer2", e.target.checked)
-                                }
-                                className="mr-2"
-                            />
-                            <span className="text-sm font-medium">
-                                Has Second Offer
-                            </span>
-                        </label>
-                    </div>
-                </div>
-            </FilterSection>
-
-            {/* Other */}
-            <FilterSection
-                title="Other"
-                isExpanded={expandedSections.other}
-                onToggle={() => toggleSection("other")}
-            >
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div>
-                        <label className="flex items-center">
-                            <input
-                                type="checkbox"
-                                checked={filters.petT1}
-                                onChange={(e) =>
-                                    updateFilter("petT1", e.target.checked)
-                                }
-                                className="mr-2"
-                            />
-                            <span className="text-sm font-medium">PET T1</span>
-                        </label>
-                    </div>
-
-                    <div>
-                        <label className="flex items-center">
-                            <input
-                                type="checkbox"
-                                checked={filters.petT2}
-                                onChange={(e) =>
-                                    updateFilter("petT2", e.target.checked)
-                                }
-                                className="mr-2"
-                            />
-                            <span className="text-sm font-medium">PET T2</span>
-                        </label>
-                    </div>
-
-                    <div>
-                        <label className="flex items-center">
-                            <input
-                                type="checkbox"
-                                checked={filters.petT3}
-                                onChange={(e) =>
-                                    updateFilter("petT3", e.target.checked)
-                                }
-                                className="mr-2"
-                            />
-                            <span className="text-sm font-medium">PET T3</span>
-                        </label>
-                    </div>
-
-                    <div>
-                        <label className="flex items-center">
-                            <input
-                                type="checkbox"
-                                checked={filters.lorApplied}
-                                onChange={(e) =>
-                                    updateFilter("lorApplied", e.target.checked)
-                                }
-                                className="mr-2"
-                            />
-                            <span className="text-sm font-medium">
-                                LOR Applied
-                            </span>
-                        </label>
-                    </div>
-                </div>
-            </FilterSection>
+            {/* Drawer Footer - Sticky */}
+            <div className="sticky bottom-0 bg-white border-t border-gray-200 p-4 flex justify-end gap-3 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+                <button
+                    onClick={onReset}
+                    className="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-300 font-medium transition-colors"
+                >
+                    Reset Active
+                </button>
+                <button
+                    onClick={() => {
+                        onApply();
+                        onClose();
+                    }}
+                    className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium transition-colors shadow-sm"
+                >
+                    Apply Filters
+                </button>
+            </div>
         </div>
     );
 }

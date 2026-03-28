@@ -1,5 +1,4 @@
 // src/lib/models.js
-import mongoose from "mongoose";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
 import Student from "@/models/Student";
 import EOI from "@/models/EOI";

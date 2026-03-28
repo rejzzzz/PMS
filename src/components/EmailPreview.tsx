@@ -65,7 +65,7 @@ export default function EmailPreview({ subject, htmlContent }) {
 function formatPreviewContent(content) {
     if (!content) return "";
 
-    let fullContent = content;
+    const fullContent = content;
     let formatted = "";
     let beforeTable = "";
     let tableHtml = "";

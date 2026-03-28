@@ -5,9 +5,38 @@ import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/dbConnect";
 import Student from "@/models/Student";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
-import EOI from "@/models/EOI"; // Ensure EOI model is registered
 
-export async function GET(request) {
+interface StudentDoc {
+    _id: { toString: () => string };
+}
+
+interface RoundStudentRecord {
+    student: { toString: () => string };
+    status?: string;
+}
+
+interface ProcessRound {
+    name?: string;
+    createdAt?: Date | string;
+    students: RoundStudentRecord[];
+}
+
+interface ProcessDoc {
+    _id: unknown;
+    rounds: ProcessRound[];
+    drive?: unknown;
+    updatedAt?: Date | string;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return value !== null && typeof value === "object";
+}
+
+function getErrorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : "Internal Server Error";
+}
+
+export async function GET() {
     try {
         await dbConnect();
 
@@ -35,7 +64,7 @@ export async function GET(request) {
         const email = session.user.email;
 
         // Find student profile
-        const student = await (Student as any).findOne({ email });
+        const student = (await Student.findOne({ email })) as StudentDoc | null;
 
         if (!student) {
             return NextResponse.json(
@@ -46,14 +75,14 @@ export async function GET(request) {
 
         // Find all recruitment processes where this student is involved
         // We look for processes where any round has this student in its students list
-        const applications = await RecruitmentProcess.find({
-            "rounds.students.student": student._id
+        const applications = (await RecruitmentProcess.find({
+            "rounds.students.student": student._id,
         })
             .populate({ path: "drive", populate: { path: "company" } })
-            .sort({ updatedAt: -1 });
+            .sort({ updatedAt: -1 })) as unknown as ProcessDoc[];
 
         // Process applications to extract relevant status
-        const applicationData = applications.map(app => {
+        const applicationData = applications.map((app) => {
             // Find the latest round the student is in
             // Logic: sort rounds by date/sequence? Rounds are usually in order in the array.
             // We want the *last* round where the student appears.
@@ -75,17 +104,20 @@ export async function GET(request) {
                 }
             }
 
-            const drive = (app.drive as any) || {};
+            const drive = isRecord(app.drive) ? app.drive : {};
+            const driveCompany = isRecord(drive.company) ? drive.company : {};
+            const companyName = typeof driveCompany.name === "string" ? driveCompany.name : "";
+            const driveType = typeof drive.type === "string" ? drive.type : "";
 
             return {
                 _id: app._id,
                 eoi: {
-                    companyName: drive?.company?.name,
-                    jobTitle: drive?.type
+                    companyName,
+                    jobTitle: driveType,
                 },
                 currentRound: currentRoundName,
                 status: currentStatus,
-                createdAt: roundDate || app.updatedAt
+                createdAt: roundDate || app.updatedAt,
             };
         });
 
@@ -93,14 +125,14 @@ export async function GET(request) {
             success: true,
             data: {
                 profile: student,
-                applications: applicationData
-            }
+                applications: applicationData,
+            },
         });
 
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error in student dashboard API:", error);
         return NextResponse.json(
-            { success: false, message: "Internal Server Error", error: error.message },
+            { success: false, message: "Internal Server Error", error: getErrorMessage(error) },
             { status: 500 }
         );
     }

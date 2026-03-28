@@ -2,11 +2,17 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import FormResponse from "@/models/FormResponse";
 import FormSchema from "@/models/FormSchema";
-import Student from "@/models/Student";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 
-export async function GET(request, { params }) {
+function getErrorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : "Unknown error";
+}
+
+export async function GET(
+    _request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
     try {
         const { id } = await params; // This is the formId (FormSchema _id)
 
@@ -45,7 +51,7 @@ export async function GET(request, { params }) {
     } catch (error) {
         console.error("Error fetching form responses:", error);
         return NextResponse.json(
-            { success: false, message: error.message },
+            { success: false, message: getErrorMessage(error) },
             { status: 500 },
         );
     }

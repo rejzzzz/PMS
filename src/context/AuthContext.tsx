@@ -16,8 +16,27 @@ export interface AuthContextType {
     logout: () => void;
 }
 
+interface LoginResponse {
+    success: boolean;
+    token?: string;
+    role?: string;
+}
+
 // Create the context
 const AuthContext = createContext<AuthContextType | null>(null);
+
+function parseLoginResponse(payload: unknown): LoginResponse {
+    if (payload && typeof payload === "object" && "success" in payload) {
+        const candidate = payload as Record<string, unknown>;
+        return {
+            success: candidate.success === true,
+            token: typeof candidate.token === "string" ? candidate.token : undefined,
+            role: typeof candidate.role === "string" ? candidate.role : undefined,
+        };
+    }
+
+    return { success: false };
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
@@ -60,9 +79,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 body: JSON.stringify({ username, password }),
             });
 
-            const data = await res.json();
+            if (!res.ok) {
+                return false;
+            }
 
-            if (data.success) {
+            const rawData: unknown = await res.json();
+            const data = parseLoginResponse(rawData);
+
+            if (data.success && data.token && data.role) {
                 // Save to localStorage
                 localStorage.setItem("authToken", data.token);
                 localStorage.setItem("username", username);

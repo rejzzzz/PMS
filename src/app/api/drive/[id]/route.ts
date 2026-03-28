@@ -4,6 +4,15 @@ import dbConnect from "@/lib/dbConnect";
 import Drive from "@/models/Drive";
 import Company from "@/models/Company";
 
+function getCompanyObjectId(value: unknown): string | null {
+    if (value && typeof value === "object" && "_id" in value) {
+        const companyRef = (value as { _id?: { toString: () => string } })._id;
+        return companyRef ? companyRef.toString() : null;
+    }
+
+    return null;
+}
+
 export async function GET(
     _request: NextRequest,
     { params }: { params: Promise<{ id: string }> },
@@ -64,7 +73,8 @@ export async function PATCH(
             );
         }
 
-        const company = await Company.findById((drive as any).company?._id);
+        const companyId = getCompanyObjectId(drive.company);
+        const company = companyId ? await Company.findById(companyId) : null;
         if (!company) {
             return NextResponse.json(
                 { success: false, message: "Company not found" },

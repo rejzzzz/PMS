@@ -3,76 +3,125 @@
 
 import { createContext, useContext, ReactNode } from "react";
 import useSWR from "swr";
+import type { SWRResponse } from "swr";
+
+export interface Student {
+    id: string;
+    [key: string]: unknown;
+}
+
+export interface Company {
+    id: string;
+    [key: string]: unknown;
+}
+
+export interface EOI {
+    id: string;
+    [key: string]: unknown;
+}
+
+export interface Process {
+    id: string;
+    [key: string]: unknown;
+}
 
 export interface DataContextType {
-    students: any[];
+    students: Student[];
     studentsLoading: boolean;
-    studentsError: any;
-    studentsRefresh: any;
-    companies: any[];
+    studentsError: Error | null;
+    studentsRefresh: () => Promise<Student[] | undefined>;
+    companies: Company[];
     companiesLoading: boolean;
-    companiesError: any;
-    companiesRefresh: any;
-    eois: any[];
+    companiesError: Error | null;
+    companiesRefresh: () => Promise<Company[] | undefined>;
+    eois: EOI[];
     eoisLoading: boolean;
-    eoisError: any;
-    eoisRefresh: any;
-    processes: any[];
+    eoisError: Error | null;
+    eoisRefresh: () => Promise<EOI[] | undefined>;
+    processes: Process[];
     processesLoading: boolean;
-    processesError: any;
-    processesRefresh: any;
+    processesError: Error | null;
+    processesRefresh: () => Promise<Process[] | undefined>;
+}
+
+interface ApiListResponse<T> {
+    data?: T[];
 }
 
 const DataContext = createContext<DataContextType | null>(null);
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+async function fetcher<T>(url: string): Promise<ApiListResponse<T>> {
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`Request failed for ${url}: ${response.status}`);
+    }
+
+    return (await response.json()) as ApiListResponse<T>;
+}
+
+async function refreshList<T>(resource: SWRResponse<ApiListResponse<T>, Error>): Promise<T[] | undefined> {
+    const payload = await resource.mutate();
+    return payload?.data;
+}
 
 export function DataProvider({ children }: { children: ReactNode }) {
     // Cache all main data globally
-    const studentsData = useSWR("/api/students", fetcher, {
+    const studentsData = useSWR<ApiListResponse<Student>, Error>(
+        "/api/students",
+        fetcher<Student>,
+        {
         revalidateOnFocus: false,
         dedupingInterval: 60000,
     });
 
-    const companiesData = useSWR("/api/companies", fetcher, {
+    const companiesData = useSWR<ApiListResponse<Company>, Error>(
+        "/api/companies",
+        fetcher<Company>,
+        {
         revalidateOnFocus: false,
         dedupingInterval: 60000,
     });
 
-    const eoiData = useSWR("/api/drive", fetcher, {
+    const eoiData = useSWR<ApiListResponse<EOI>, Error>(
+        "/api/drive",
+        fetcher<EOI>,
+        {
         revalidateOnFocus: false,
         dedupingInterval: 2000, // Reduced from 60000 to allow faster updates
     });
 
-    const recruitmentData = useSWR("/api/recruitment", fetcher, {
+    const recruitmentData = useSWR<ApiListResponse<Process>, Error>(
+        "/api/recruitment",
+        fetcher<Process>,
+        {
         revalidateOnFocus: false,
         dedupingInterval: 60000,
     });
 
-    const value = {
+    const value: DataContextType = {
         // Students
         students: studentsData.data?.data || [],
         studentsLoading: studentsData.isLoading,
         studentsError: studentsData.error,
-        studentsRefresh: studentsData.mutate,
+        studentsRefresh: () => refreshList(studentsData),
 
         // Companies
         companies: companiesData.data?.data || [],
         companiesLoading: companiesData.isLoading,
         companiesError: companiesData.error,
-        companiesRefresh: companiesData.mutate,
+        companiesRefresh: () => refreshList(companiesData),
 
         // EOIs
         eois: eoiData.data?.data || [],
         eoisLoading: eoiData.isLoading,
         eoisError: eoiData.error,
-        eoisRefresh: eoiData.mutate,
+        eoisRefresh: () => refreshList(eoiData),
 
         // Recruitment Processes
         processes: recruitmentData.data?.data || [],
         processesLoading: recruitmentData.isLoading,
         processesError: recruitmentData.error,
-        processesRefresh: recruitmentData.mutate,
+        processesRefresh: () => refreshList(recruitmentData),
     };
 
     return (

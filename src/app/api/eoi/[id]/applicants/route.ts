@@ -4,7 +4,7 @@ import Drive from "@/models/Drive";
 import Student from "@/models/Student";
 
 export async function GET(
-    request: NextRequest,
+    _request: NextRequest,
     { params }: { params: Promise<{ id: string }> },
 ) {
     const { id } = await params;
@@ -27,7 +27,7 @@ export async function GET(
         const eligibleBatches = drive.eoi?.batches || drive.batches || [];
 
         // Build query for eligible students
-        const query: any = {
+        const query: Record<string, unknown> = {
             placementOpted: true,
             cgpa: { $gte: minimumCgpa },
         };

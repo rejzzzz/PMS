@@ -6,6 +6,10 @@ import RecruitmentProcess from "@/models/RecruitmentProcess";
 import FormResponse from "@/models/FormResponse";
 import { requireAdmin, requireAuth, safeErrorMessage } from "@/lib/apiAuth";
 
+function isRoundWithStatus(value: unknown): value is { status?: string } {
+    return value !== null && typeof value === "object";
+}
+
 export async function POST(request: NextRequest) {
     try {
         const auth = await requireAdmin();
@@ -79,7 +83,7 @@ export async function POST(request: NextRequest) {
     }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
     try {
         const auth = await requireAuth();
         if (auth.error) return auth.error;
@@ -129,7 +133,12 @@ export async function GET(request: NextRequest) {
 
             const rounds = Array.isArray(process?.rounds) ? process.rounds : [];
             const roundsSummary = { pending: 0, active: 0, completed: 0 };
-            for (const round of rounds as any[]) {
+            for (const round of rounds as unknown[]) {
+                if (!isRoundWithStatus(round)) {
+                    roundsSummary.pending += 1;
+                    continue;
+                }
+
                 if (round?.status === "active") roundsSummary.active += 1;
                 else if (round?.status === "completed")
                     roundsSummary.completed += 1;

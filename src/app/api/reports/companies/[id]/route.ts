@@ -49,7 +49,7 @@ export async function GET(request, { params }) {
             const drive = process.drive as any;
 
             // Get batch from Drive
-            let batch = drive?.batches?.[0] || new Date(process.createdAt).getFullYear().toString();
+            const batch = drive?.batches?.[0] || new Date(process.createdAt).getFullYear().toString();
 
             if (!driveDataMap.has(driveId)) {
                 driveDataMap.set(driveId, {

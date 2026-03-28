@@ -272,7 +272,7 @@ export default function AddStudentModal({
 
     return (
         // Modal backdrop and container
-        <div className="fixed inset-0 bg-black bg-opacity-60 z-40 flex justify-center items-center p-4 transition-opacity duration-300 ease-in-out">
+        <div className="fixed inset-0 bg-[#000]/60 z-40 flex justify-center items-center p-4 transition-opacity duration-300 ease-in-out">
             {/* Modal content */}
             <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto transform transition-all duration-300 ease-in-out scale-95 opacity-0 animate-fade-in-scale">
                 <div className="flex justify-between items-center mb-4">

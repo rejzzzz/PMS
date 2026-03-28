@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   /* Basic colors */
   --color-black: #000000;
@@ -25,7 +27,7 @@
   --color-gray-900: #111827;
 
   /* Blue colors */
-  --color-blue-50: #EBF8FF;
+  --color-blue-50: #EFF6FF;
   --color-blue-100: #DBEAFE;
   --color-blue-200: #BFDBFE;
   --color-blue-300: #93C5FD;
@@ -33,6 +35,8 @@
   --color-blue-500: #3B82F6;
   --color-blue-600: #2563EB;
   --color-blue-700: #1D4ED8;
+  --color-blue-800: #1E40AF;
+  --color-blue-900: #1E3A8A;
 
   /* Green colors */
   --color-green-50: #F0FDF4;
@@ -42,26 +46,66 @@
   --color-green-500: #22C55E;
   --color-green-600: #16A34A;
   --color-green-700: #15803D;
+  --color-green-800: #166534;
 
   /* Red colors */
   --color-red-50: #FEF2F2;
   --color-red-100: #FEE2E2;
   --color-red-200: #FECACA;
+  --color-red-400: #F87171;
   --color-red-500: #EF4444;
   --color-red-600: #DC2626;
   --color-red-700: #B91C1C;
+  --color-red-800: #991B1B;
 
-  /* Yellow colors */
+  /* Yellow / Amber colors */
+  --color-yellow-50: #FFFBEB;
   --color-yellow-100: #FEF3C7;
   --color-yellow-200: #FDE68A;
   --color-yellow-400: #FBBF24;
+  --color-yellow-500: #F59E0B;
   --color-yellow-700: #B45309;
 
   /* Purple colors */
+  --color-purple-50: #FAF5FF;
+  --color-purple-100: #F3E8FF;
   --color-purple-300: #D8B4FE;
+  --color-purple-500: #A855F7;
+  --color-purple-700: #7E22CE;
 
   /* Pink colors */
   --color-pink-300: #F9A8D4;
+
+  /* Violet colors */
+  --color-violet-100: #EDE9FE;
+  --color-violet-800: #5B21B6;
+
+  /* Indigo colors */
+  --color-indigo-50: #EEF2FF;
+  --color-indigo-100: #E0E7FF;
+  --color-indigo-500: #6366F1;
+  --color-indigo-600: #4F46E5;
+  --color-indigo-700: #4338CA;
+
+  /* Emerald colors */
+  --color-emerald-50: #ECFDF5;
+  --color-emerald-100: #D1FAE5;
+  --color-emerald-400: #34D399;
+  --color-emerald-500: #10B981;
+  --color-emerald-600: #059669;
+
+  /* Orange colors */
+  --color-orange-50: #FFF7ED;
+  --color-orange-100: #FFEDD5;
+  --color-orange-400: #FB923C;
+  --color-orange-500: #F97316;
+  --color-orange-600: #EA580C;
+
+  /* Teal colors */
+  --color-teal-50: #F0FDFA;
+  --color-teal-100: #CCFBF1;
+  --color-teal-500: #14B8A6;
+  --color-teal-600: #0D9488;
 
   /* Box shadow colors */
   --shadow-light: rgba(0, 0, 0, 0.1);
@@ -69,13 +113,22 @@
   --shadow-white-80: rgba(255, 255, 255, 0.8);
 }
 
-/* Dark theme */
+/* ══════════════════════════════════════════════════════
+   DARK THEME — CSS Variable Overrides
+   All Tailwind utility classes (bg-white, text-gray-900,
+   etc.) automatically pick up these values.
+   ══════════════════════════════════════════════════════ */
 .dark {
-  /* Basic colors - inverted for dark mode */
+  /* Basic colors — inverted */
   --color-black: #FFFFFF;
-  --color-white: #1F2937;
+  --color-white: #111827;
 
-  /* Gray colors - inverted */
+  /* Custom */
+  --color-background-light: #1a1a2e;
+  --color-border-light: #374151;
+  --color-border-gray: #4B5563;
+
+  /* Gray colors — inverted */
   --color-gray-50: #1F2937;
   --color-gray-100: #374151;
   --color-gray-200: #4B5563;
@@ -87,44 +140,99 @@
   --color-gray-800: #F9FAFB;
   --color-gray-900: #FFFFFF;
 
-  /* Blue colors remain similar for consistency */
-  --color-blue-50: #1E3A8A;
-  --color-blue-100: #1E40AF;
+  /* Blue — darker backgrounds, lighter text */
+  --color-blue-50: #1E293B;
+  --color-blue-100: #1E3A5F;
   --color-blue-200: #2563EB;
   --color-blue-300: #3B82F6;
   --color-blue-400: #60A5FA;
   --color-blue-500: #93C5FD;
   --color-blue-600: #BFDBFE;
   --color-blue-700: #DBEAFE;
+  --color-blue-800: #EFF6FF;
+  --color-blue-900: #F0F9FF;
 
-  /* Adjust other colors for dark theme */
-  --color-green-50: #14532D;
-  --color-green-100: #15803D;
+  /* Green — darker backgrounds, lighter text */
+  --color-green-50: #14332D;
+  --color-green-100: #1A4D3A;
   --color-green-200: #16A34A;
   --color-green-400: #22C55E;
   --color-green-500: #4ADE80;
   --color-green-600: #BBF7D0;
   --color-green-700: #DCFCE7;
+  --color-green-800: #F0FDF4;
 
-  --color-red-50: #7F1D1D;
-  --color-red-100: #991B1B;
+  /* Red — darker backgrounds, lighter text */
+  --color-red-50: #3B1111;
+  --color-red-100: #5C1717;
   --color-red-200: #B91C1C;
+  --color-red-400: #F87171;
   --color-red-500: #EF4444;
-  --color-red-600: #F87171;
-  --color-red-700: #FCA5A5;
+  --color-red-600: #FCA5A5;
+  --color-red-700: #FECACA;
+  --color-red-800: #FEE2E2;
 
-  --color-yellow-100: #A16207;
+  /* Yellow / Amber */
+  --color-yellow-50: #3B2F08;
+  --color-yellow-100: #5C4A0E;
   --color-yellow-200: #CA8A04;
-  --color-yellow-700: #FDE047;
+  --color-yellow-400: #FBBF24;
+  --color-yellow-500: #FDE68A;
+  --color-yellow-700: #FEF3C7;
+
+  /* Purple */
+  --color-purple-50: #2E1065;
+  --color-purple-100: #3B0764;
+  --color-purple-300: #C084FC;
+  --color-purple-500: #D8B4FE;
+  --color-purple-700: #F3E8FF;
+
+  /* Indigo */
+  --color-indigo-50: #1E1B4B;
+  --color-indigo-100: #312E81;
+  --color-indigo-500: #818CF8;
+  --color-indigo-600: #A5B4FC;
+  --color-indigo-700: #C7D2FE;
+
+  /* Emerald */
+  --color-emerald-50: #0D3B2E;
+  --color-emerald-100: #134E3A;
+  --color-emerald-400: #34D399;
+  --color-emerald-500: #6EE7B7;
+  --color-emerald-600: #A7F3D0;
+
+  /* Orange */
+  --color-orange-50: #3B1F06;
+  --color-orange-100: #5C3310;
+  --color-orange-400: #FB923C;
+  --color-orange-500: #FDBA74;
+  --color-orange-600: #FED7AA;
+
+  /* Teal */
+  --color-teal-50: #0D3331;
+  --color-teal-100: #134E4A;
+  --color-teal-500: #2DD4BF;
+  --color-teal-600: #5EEAD4;
+
+  /* Violet */
+  --color-violet-100: #2E1065;
+  --color-violet-800: #DDD6FE;
+
+  /* Shadows */
+  --shadow-light: rgba(0, 0, 0, 0.4);
+  --shadow-black-10: rgba(0, 0, 0, 0.4);
+  --shadow-white-80: rgba(0, 0, 0, 0.3);
 }
 
-/* Base styles */
+/* ══════════════════════════════════════════════════════
+   BASE STYLES
+   ══════════════════════════════════════════════════════ */
 * {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
 }
 
 body {
-  background-color: var(--color-white);
+  background-color: var(--color-gray-50);
   color: var(--color-gray-900);
   transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -133,7 +241,93 @@ body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
 }
 
-/* Animations */
+/* ══════════════════════════════════════════════════════
+   DARK MODE — Form Elements & Interactive Controls
+   These need explicit overrides because they use the
+   browser's default colors, not Tailwind CSS variables.
+   ══════════════════════════════════════════════════════ */
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: var(--color-gray-100);
+  color: var(--color-gray-900);
+  border-color: var(--color-gray-200);
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: var(--color-gray-400);
+}
+
+.dark input:focus,
+.dark textarea:focus,
+.dark select:focus {
+  border-color: var(--color-blue-400);
+  outline-color: var(--color-blue-400);
+}
+
+/* Tables */
+.dark table {
+  color: var(--color-gray-900);
+}
+
+.dark thead {
+  background-color: var(--color-gray-100);
+}
+
+.dark tbody tr {
+  border-color: var(--color-gray-200);
+}
+
+.dark tbody tr:hover {
+  background-color: var(--color-gray-100) !important;
+}
+
+/* Shadows in dark mode */
+.dark .shadow,
+.dark .shadow-sm,
+.dark .shadow-md,
+.dark .shadow-lg,
+.dark .shadow-xl {
+  --tw-shadow-color: rgba(0, 0, 0, 0.5);
+}
+
+/* Modals and overlays */
+.dark [role="dialog"],
+.dark .modal-content {
+  background-color: var(--color-gray-50);
+  color: var(--color-gray-900);
+}
+
+/* Dividers */
+.dark hr,
+.dark .divide-gray-200 > * + * {
+  border-color: var(--color-gray-200);
+}
+
+/* Cards */
+.dark .rounded-lg,
+.dark .rounded-xl {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Scrollbar dark mode */
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.3);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.5);
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: var(--color-gray-100);
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIMATIONS
+   ══════════════════════════════════════════════════════ */
 @keyframes marquee {
   from {
     transform: translateX(0);
@@ -162,7 +356,9 @@ body {
   animation: marquee-vertical var(--duration) linear infinite;
 }
 
-/* Custom scrollbar styles */
+/* ══════════════════════════════════════════════════════
+   CUSTOM SCROLLBAR STYLES
+   ══════════════════════════════════════════════════════ */
 .thin-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -171,16 +367,13 @@ body {
 .thin-scrollbar::-webkit-scrollbar-track {
   background: transparent;
   margin: 8px 0;
-  /* Add margin to make track shorter */
 }
 
 .thin-scrollbar::-webkit-scrollbar-thumb {
   background: rgba(156, 163, 175, 0.5);
   border-radius: 3px;
   min-height: 40px;
-  /* Minimum thumb height */
   max-height: 100px;
-  /* Maximum thumb height to make it shorter */
 }
 
 .thin-scrollbar::-webkit-scrollbar-thumb:hover {

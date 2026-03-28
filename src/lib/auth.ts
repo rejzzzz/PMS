@@ -34,6 +34,7 @@ export const authOptions: NextAuthOptions = {
         },
 
         async jwt({ token, account, profile, user }: any) {
+            // On initial sign-in, capture user info
             if (account && user) {
                 const email = (
                     user.email ||
@@ -41,29 +42,37 @@ export const authOptions: NextAuthOptions = {
                     ""
                 ).toLowerCase();
 
+                token.email = email;
+                token.name = user.name || profile?.name;
+                token.picture = user.image || profile?.picture;
+            }
+
+            // Always check admin status on every token refresh
+            // This ensures admins with @iiits.in emails get the correct role,
+            // and also picks up newly added/removed admins
+            if (token.email) {
                 try {
                     const dbConnect = (await import("@/lib/dbConnect")).default;
                     const Admin = (await import("@/models/Admin")).default;
 
                     await dbConnect();
-                    const isAdmin = await Admin.findOne({ email });
+                    const isAdmin = await Admin.findOne({ email: token.email });
 
-                    // Determine user role
                     if (isAdmin) {
                         token.role = "admin";
-                    } else if (email.endsWith("@iiits.in")) {
+                    } else if (token.email.endsWith("@iiits.in")) {
                         token.role = "student";
                     } else {
                         token.role = "unauthorized";
                     }
                 } catch (error) {
                     console.error("Error setting user role:", error);
-                    token.role = email.endsWith("@iiits.in") ? "student" : "unauthorized";
+                    // On DB error, preserve previously determined role if available;
+                    // only fall back to domain check if no role was ever set
+                    if (!token.role) {
+                        token.role = token.email.endsWith("@iiits.in") ? "student" : "unauthorized";
+                    }
                 }
-
-                token.email = email;
-                token.name = user.name || profile?.name;
-                token.picture = user.image || profile?.picture;
             }
 
             return token;

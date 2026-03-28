@@ -4,7 +4,11 @@ import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/dbConnect";
 import Admin from "@/models/Admin";
 
-export async function GET(req: Request) {
+function getErrorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : "Unknown error";
+}
+
+export async function GET() {
     try {
         const session = await getServerSession(authOptions);
         if (!session || session.user?.role !== "admin") {
@@ -21,10 +25,10 @@ export async function GET(req: Request) {
             success: true,
             data: admins,
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Error fetching admins:", error);
         return NextResponse.json(
-            { success: false, message: "Error fetching admins", error: error.message },
+            { success: false, message: "Error fetching admins", error: getErrorMessage(error) },
             { status: 500 }
         );
     }
@@ -73,10 +77,10 @@ export async function POST(req: Request) {
             message: "Admin created successfully"
         }, { status: 201 });
 
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Error creating admin:", error);
         return NextResponse.json(
-            { success: false, message: "Error creating admin", error: error.message },
+            { success: false, message: "Error creating admin", error: getErrorMessage(error) },
             { status: 500 }
         );
     }

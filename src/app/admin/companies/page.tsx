@@ -58,7 +58,7 @@ export default function CompaniesPage() {
             {error && (
                 <div className="p-4 mb-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
                     <p className="font-semibold">Error loading companies</p>
-                    <p className="text-sm">{error}</p>
+                    <p className="text-sm">{error?.message}</p>
                 </div>
             )}
 

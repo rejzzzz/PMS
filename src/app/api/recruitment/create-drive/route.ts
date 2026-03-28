@@ -9,7 +9,7 @@ import Student from "@/models/Student";
 export async function POST(request) {
     try {
         await dbConnect();
-        const { companyId, jobTitle } = await request.json();
+        const { companyId } = await request.json();
 
         if (!companyId) {
             return NextResponse.json(
@@ -68,13 +68,13 @@ export async function POST(request) {
             },
             { status: 201 }
         );
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error creating recruitment drive:", error);
         return NextResponse.json(
             {
                 success: false,
                 message: "Error creating recruitment drive",
-                error: error.message,
+                error: error instanceof Error ? error.message : "Unknown error",
             },
             { status: 500 }
         );

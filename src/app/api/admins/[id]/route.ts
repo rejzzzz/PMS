@@ -5,8 +5,8 @@ import dbConnect from "@/lib/dbConnect";
 import Admin from "@/models/Admin";
 
 export async function DELETE(
-    req: Request,
-    { params }: { params: { id: string } }
+    _req: Request,
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
         const session = await getServerSession(authOptions);
@@ -17,7 +17,7 @@ export async function DELETE(
             );
         }
 
-        const id = params.id;
+        const { id } = await params;
         if (!id) {
             return NextResponse.json(
                 { success: false, message: "Admin ID is required" },
@@ -59,10 +59,14 @@ export async function DELETE(
             success: true,
             message: "Admin deleted successfully",
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Error deleting admin:", error);
         return NextResponse.json(
-            { success: false, message: "Error deleting admin", error: error.message },
+            {
+                success: false,
+                message: "Error deleting admin",
+                error: error instanceof Error ? error.message : "Unknown error",
+            },
             { status: 500 }
         );
     }

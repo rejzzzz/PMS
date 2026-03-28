@@ -7,7 +7,7 @@ function extractFormId(formLink: string) {
     if (!formLink) return null;
 
     // Try to match the prefixed format (e/...)
-    let prefixMatch = formLink.match(/\/forms\/d\/e\/([a-zA-Z0-9_-]+)\//);
+    const prefixMatch = formLink.match(/\/forms\/d\/e\/([a-zA-Z0-9_-]+)\//);
     if (prefixMatch && prefixMatch[1]) {
         return {
             viewId: prefixMatch[1],
@@ -17,7 +17,7 @@ function extractFormId(formLink: string) {
     }
 
     // Try to match the direct format
-    let directMatch = formLink.match(/\/forms\/d\/([a-zA-Z0-9_-]+)/);
+    const directMatch = formLink.match(/\/forms\/d\/([a-zA-Z0-9_-]+)/);
     if (directMatch && directMatch[1]) {
         return {
             viewId: null, // We don't have the prefixed ID

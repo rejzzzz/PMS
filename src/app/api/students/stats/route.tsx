@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import Student from "@/models/Student";
 
-export async function GET(request) {
+function getErrorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : "Unknown error";
+}
+
+export async function GET() {
     try {
         await dbConnect();
 
@@ -24,13 +28,13 @@ export async function GET(request) {
                 percentage: percentage,
             },
         });
-    } catch (error) {
+    } catch (error: unknown) {
         console.error("Error fetching student stats:", error);
         return NextResponse.json(
             {
                 success: false,
                 message: "Internal Server Error",
-                error: error.message,
+                error: getErrorMessage(error),
             },
             { status: 500 }
         );

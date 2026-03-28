@@ -6,20 +6,108 @@ import Drive from "@/models/Drive";
 import nodemailer from "nodemailer";
 import { emailConfig, validateEmailConfig } from "@/lib/emailConfig";
 
-export async function POST(request, { params }) {
+type StudentStatus = "pending" | "shortlisted" | "rejected" | "selected" | "no-show";
+type StudentId = { toString: () => string };
+
+interface PopulatedStudent {
+    _id?: StudentId;
+    name?: string;
+    email?: string;
+}
+
+interface StudentRecord {
+    student?: PopulatedStudent | StudentId;
+    status?: StudentStatus;
+    notified?: boolean;
+}
+
+interface Round {
+    _id?: { toString: () => string };
+    name: string;
+    status?: "pending" | "active" | "completed";
+    scheduledAt?: Date | string;
+    students: StudentRecord[];
+}
+
+interface ProcessDoc {
+    drive?: unknown;
+    rounds: {
+        id: (roundId: string) => Round | null;
+        findIndex: (predicate: (round: Round) => boolean) => number;
+        length: number;
+        [index: number]: Round;
+    };
+    save: () => Promise<void>;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return value !== null && typeof value === "object";
+}
+
+function isPopulatedStudent(student: StudentRecord["student"]): student is PopulatedStudent {
+    return isRecord(student) && ("email" in student || "name" in student || "_id" in student);
+}
+
+function getStudentId(student: StudentRecord["student"]): string | null {
+    if (!student) {
+        return null;
+    }
+
+    if (isPopulatedStudent(student) && student._id) {
+        return student._id.toString();
+    }
+
+    if (typeof student.toString === "function") {
+        return student.toString();
+    }
+
+    return null;
+}
+
+function getDriveMetadata(drive: unknown): { companyName: string; jobTitle: string } {
+    if (!isRecord(drive)) {
+        return { companyName: "Company", jobTitle: "Position" };
+    }
+
+    const company = isRecord(drive.company) ? drive.company : null;
+    const companyName =
+        typeof company?.name === "string" && company.name.trim().length > 0
+            ? company.name
+            : "Company";
+
+    const jobTitle =
+        typeof drive.type === "string" && drive.type.trim().length > 0
+            ? drive.type
+            : typeof drive.jobTitle === "string" && drive.jobTitle.trim().length > 0
+                ? drive.jobTitle
+                : "Position";
+
+    return { companyName, jobTitle };
+}
+
+function getErrorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : "Unknown error";
+}
+
+export async function POST(
+    _request: Request,
+    { params }: { params: Promise<{ id: string; roundId: string }> },
+) {
     try {
         await dbConnect();
 
-        // Fix: Access params directly
-        const id = params.id;
-        const roundId = params.roundId;
+        // Fix: Await params (Next.js 15)
+        const { id, roundId } = await params;
 
         console.log(`Completing round: ${roundId} in process: ${id}`);
 
         // Find the recruitment process
-        const process = await RecruitmentProcess.findById(id)
+        const process = (await RecruitmentProcess.findById(id)
             .populate({ path: "drive", populate: { path: "company" } })
-            .populate({ path: "rounds.students.student", select: "name email rollNumber" });
+            .populate({
+                path: "rounds.students.student",
+                select: "name email rollNumber",
+            })) as unknown as ProcessDoc | null;
 
         if (!process) {
             return NextResponse.json(
@@ -41,9 +129,10 @@ export async function POST(request, { params }) {
         round.status = "completed";
 
         // Find current round index and check if it's the last round
-        const currentRoundIndex = process.rounds.findIndex(
-            r => r._id.toString() === roundId
-        );
+        const currentRoundIndex = process.rounds.findIndex((candidateRound) => {
+            const candidateRoundId = candidateRound._id?.toString();
+            return candidateRoundId === roundId;
+        });
 
         const isLastRound = currentRoundIndex === process.rounds.length - 1;
 
@@ -73,20 +162,26 @@ export async function POST(request, { params }) {
             const nextRound = process.rounds[currentRoundIndex + 1];
 
             // Move shortlisted students to next round
-            const shortlistedStudents = round.students.filter(s => s.status === "shortlisted");
+            const shortlistedStudents = round.students.filter(
+                (studentRecord) => studentRecord.status === "shortlisted",
+            );
 
             for (const shortlistedStudent of shortlistedStudents) {
+                const shortlistedStudentId = getStudentId(shortlistedStudent.student);
+                if (!shortlistedStudentId) {
+                    continue;
+                }
+
                 // Check if already in next round
                 const alreadyInNextRound = nextRound.students.some(
-                    s => s.student?._id && shortlistedStudent.student?._id &&
-                        s.student._id.toString() === shortlistedStudent.student._id.toString()
+                    (studentRecord) => getStudentId(studentRecord.student) === shortlistedStudentId,
                 );
 
-                if (!alreadyInNextRound && shortlistedStudent.student?._id) {
+                if (!alreadyInNextRound) {
                     nextRound.students.push({
-                        student: shortlistedStudent.student._id,
+                        student: { toString: () => shortlistedStudentId },
                         status: "pending",
-                        notified: false
+                        notified: false,
                     });
                 }
             }
@@ -114,14 +209,23 @@ export async function POST(request, { params }) {
     } catch (error) {
         console.error("Error completing round:", error);
         return NextResponse.json(
-            { success: false, message: "Error completing round", error: error.message },
-            { status: 500 }
+            {
+                success: false,
+                message: "Error completing round",
+                error: getErrorMessage(error),
+            },
+            { status: 500 },
         );
     }
 }
 
 // Helper function to send emails to shortlisted students moving to next round
-async function sendPromotionEmails(process, currentRound, nextRound, shortlistedStudents) {
+async function sendPromotionEmails(
+    process: ProcessDoc,
+    _currentRound: Round,
+    nextRound: Round,
+    shortlistedStudents: StudentRecord[],
+) {
     try {
         // Set up transporter
         const transporter = nodemailer.createTransport({
@@ -130,18 +234,16 @@ async function sendPromotionEmails(process, currentRound, nextRound, shortlisted
             secure: emailConfig.secure,
             auth: {
                 user: emailConfig.user,
-                pass: emailConfig.password
-            }
+                pass: emailConfig.password,
+            },
         });
 
-        const drive = (process.drive as any) || {};
-        const companyName = drive?.company?.name || "Company";
-        const jobTitle = drive?.type || "Position";
+        const { companyName, jobTitle } = getDriveMetadata(process.drive);
 
         // Send emails
         for (const studentRecord of shortlistedStudents) {
             const student = studentRecord.student;
-            if (!student || !student.email) continue;
+            if (!isPopulatedStudent(student) || !student.email) continue;
 
             const emailHtml = `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -175,7 +277,7 @@ async function sendPromotionEmails(process, currentRound, nextRound, shortlisted
 }
 
 // Helper function to send final emails when process is completed
-async function sendFinalEmails(process, finalRound) {
+async function sendFinalEmails(process: ProcessDoc, finalRound: Round) {
     try {
         // Set up transporter
         const transporter = nodemailer.createTransport({
@@ -184,21 +286,23 @@ async function sendFinalEmails(process, finalRound) {
             secure: emailConfig.secure,
             auth: {
                 user: emailConfig.user,
-                pass: emailConfig.password
-            }
+                pass: emailConfig.password,
+            },
         });
 
-        const drive = (process.drive as any) || {};
-        const companyName = drive?.company?.name || "Company";
-        const jobTitle = drive?.type || "Position";
+        const { companyName, jobTitle } = getDriveMetadata(process.drive);
 
         // Get selected students
-        const selectedStudents = finalRound.students.filter(s => s.status === "shortlisted" || s.status === "selected");
+        const selectedStudents = finalRound.students.filter(
+            (studentRecord) =>
+                studentRecord.status === "shortlisted" ||
+                studentRecord.status === "selected",
+        );
 
         // Send emails
         for (const studentRecord of selectedStudents) {
             const student = studentRecord.student;
-            if (!student || !student.email) continue;
+            if (!isPopulatedStudent(student) || !student.email) continue;
 
             const emailHtml = `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">

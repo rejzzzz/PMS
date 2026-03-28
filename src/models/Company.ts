@@ -1,4 +1,4 @@
-import mongoose, { Document, Model, Types } from "mongoose";
+import mongoose, { Document, Model } from "mongoose";
 
 export interface ICompanyContact {
     name?: string;

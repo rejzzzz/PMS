@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
     }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
     try {
         const auth = await requireAuth();
         if (auth.error) return auth.error;

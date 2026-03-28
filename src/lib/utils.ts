@@ -2,10 +2,10 @@
 "use client";
 import useSWR from 'swr';
 
-const fetcher = (url) => fetch(url).then((res) => res.json());
+const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 // Hook for fetching data with SWR caching
-export function useFetch(url) {
+export function useFetch(url: string) {
     const { data, error, isLoading } = useSWR(url, fetcher, {
         revalidateOnFocus: false, // Don't refetch when window regains focus
         revalidateOnReconnect: false, // Don't refetch on reconnect
@@ -19,7 +19,7 @@ export function useFetch(url) {
     };
 }
 
-export function formatDate(dateString) {
+export function formatDate(dateString: string | Date | null | undefined) {
     if (!dateString) return "N/A";
     
     try {
@@ -29,7 +29,7 @@ export function formatDate(dateString) {
             month: 'short',
             day: 'numeric'
         });
-    } catch (e) {
+    } catch {
         return "Invalid Date";
     }
 }

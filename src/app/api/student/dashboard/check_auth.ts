@@ -1,29 +1,34 @@
-
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth"; // Import auth options
+import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/dbConnect";
-import Student from "@/models/Student";
-import RecruitmentProcess from "@/models/RecruitmentProcess";
-import EOI from "@/models/EOI";
 
-export async function GET(request: Request) {
+export async function GET() {
     try {
         await dbConnect();
 
-        // Get the user session
         const session = await getServerSession(authOptions);
+        if (!session || session.user?.role !== "student") {
+            return NextResponse.json(
+                { success: false, message: "Unauthorized" },
+                { status: 401 },
+            );
+        }
 
-    } catch (e) {
-        console.error("Auth check setup error", e);
+        return NextResponse.json({
+            success: true,
+            data: {
+                email: session.user.email ?? null,
+                role: session.user.role ?? null,
+            },
+        });
+    } catch (error: unknown) {
+        return NextResponse.json(
+            {
+                success: false,
+                message: error instanceof Error ? error.message : "Auth check failed",
+            },
+            { status: 500 },
+        );
     }
-
-    // TEMPORARY FALLBACK: 
-    // We will extract email from the request header if sent by client, OR rely on getServerSession if I can extract options.
-    // Given the constraints, I will try to fetch the student by email provided in a query param *protected* by logic? 
-    // No, that's bad.
-
-    // Let's try to just get the session. 
-    // If I can't import authOptions, I might have to define them in a shared file.
-    // But I don't want to refactor the whole auth system right now.
 }

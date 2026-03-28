@@ -29,7 +29,7 @@ export async function GET(request, { params }) {
         const driveIds = drives.map(d => d._id);
 
         // Find processes by drive
-        let processes = await RecruitmentProcess.find({
+        const processes = await RecruitmentProcess.find({
             drive: { $in: driveIds }
         }).populate({ path: "drive", populate: { path: "company" } }).sort({ createdAt: -1 });
 

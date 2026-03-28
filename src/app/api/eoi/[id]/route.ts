@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import mongoose from "mongoose";
-import { google } from "googleapis";
+import { google, forms_v1 } from "googleapis";
 import Drive from "@/models/Drive";
 
 // Using the proper export async function syntax for App Router API routes
 export async function GET(
-    request: NextRequest,
+    _request: NextRequest,
     { params }: { params: Promise<{ id: string }> },
 ) {
     const { id } = await params;
@@ -65,8 +65,7 @@ export async function PATCH(
         const body = await request.json();
 
         // Build update object for Drive.eoi fields
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const updateFields: any = {};
+        const updateFields: Record<string, unknown> = {};
 
         // Map EOI-specific fields to eoi subdocument
         const eoiFields = [
@@ -132,9 +131,8 @@ export async function PATCH(
 
                 // Try to close the form by updating its settings
                 try {
-                    await forms.forms.batchUpdate({
-                        formId: updatedDrive.eoi.formId.toString(),
-                        requestBody: {
+                    const requestBody: forms_v1.Schema$BatchUpdateFormRequest =
+                        {
                             requests: [
                                 {
                                     updateSettings: {
@@ -149,8 +147,12 @@ export async function PATCH(
                                     },
                                 },
                             ],
-                        },
-                    } as any);
+                        };
+
+                    await forms.forms.batchUpdate({
+                        formId: updatedDrive.eoi.formId.toString(),
+                        requestBody,
+                    });
 
                     console.log(
                         `Successfully closed Google Form with ID: ${updatedDrive.eoi.formId}`,

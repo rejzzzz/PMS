@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import AddStudentModal from "@/components/AddStudentModal";
+import CSVUploadModal from "@/components/CSVUploadModal";
 import StudentFilters from "@/components/StudentFilters";
 import { LoadingTable } from "@/components/LoadingSkeleton";
-import { FiDownload, FiFilter } from "react-icons/fi";
+import { FiDownload, FiUpload, FiFilter } from "react-icons/fi";
 
 interface FilterState {
     search: string;
@@ -75,6 +76,7 @@ export default function StudentsPage() {
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [studentToEdit, setStudentToEdit] = useState(null);
     const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [isCSVModalOpen, setIsCSVModalOpen] = useState(false);
 
     // Separate temporary filters (being edited) from applied filters (used for API call)
     const [tempFilters, setTempFilters] = useState<FilterState>(initialFilters);
@@ -90,6 +92,14 @@ export default function StudentsPage() {
     const [showFilters, setShowFilters] = useState(false);
 
     const itemsPerPage = 50;
+
+    const activeFilterCount = Object.entries(appliedFilters).filter(([key, value]) => {
+        if (key === "search" || key === "batch") return false;
+        if (Array.isArray(value)) return value.length > 0;
+        if (typeof value === "boolean") return value === true;
+        if (typeof value === "string") return value !== "" && value !== "All";
+        return false;
+    }).length;
 
     // Fetch students with filters
     const fetchStudents = async () => {
@@ -378,6 +388,13 @@ export default function StudentsPage() {
                         Export CSV
                     </button>
                     <button
+                        onClick={() => setIsCSVModalOpen(true)}
+                        className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 flex items-center gap-2"
+                    >
+                        <FiUpload />
+                        Import CSV
+                    </button>
+                    <button
                         onClick={handleAddStudentClick}
                         className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
@@ -386,58 +403,82 @@ export default function StudentsPage() {
                 </div>
             </div>
 
-            {/* Quick Filters Bar */}
-            <div className="bg-white shadow rounded-lg p-4 mb-6">
-                <div className="flex flex-wrap items-center gap-4">
-                    {/* Batch Filter */}
-                    <div className="flex-1 min-w-[200px]">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Batch
-                        </label>
-                        <select
-                            value={tempFilters.batch}
-                            onChange={(e) => handleBatchChange(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        >
-                            <option value="All">All Batches</option>
-                            {uniqueBatches
-                                .filter((b) => b !== "All")
-                                .map((batch) => (
-                                    <option
-                                        key={String(batch)}
-                                        value={String(batch)}
-                                    >
-                                        {batch}
-                                    </option>
-                                ))}
-                        </select>
-                    </div>
-
-                    {/* Advanced Filters Toggle */}
-                    <div className="flex items-end">
-                        <button
-                            onClick={() => setShowFilters(!showFilters)}
-                            className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 flex items-center gap-2"
-                        >
-                            <FiFilter />
-                            {showFilters
-                                ? "Hide Advanced Filters"
-                                : "Show Advanced Filters"}
-                        </button>
+            {/* Unified Quick Filters Bar */}
+            <div className="bg-white shadow rounded-lg p-4 mb-6 flex flex-col sm:flex-row items-center gap-4">
+                {/* Search */}
+                <div className="flex-1 w-full relative">
+                    <input
+                        type="text"
+                        value={tempFilters.search}
+                        placeholder="Search by Name, Roll Number, or Email... (Press Enter to search)"
+                        className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        onChange={(e) => {
+                            setTempFilters({ ...tempFilters, search: e.target.value });
+                        }}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                handleApplyFilters();
+                            }
+                        }}
+                    />
+                    <div className="absolute left-3 top-2.5 text-gray-400">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                     </div>
                 </div>
+
+                {/* Batch */}
+                <div className="w-full sm:w-48 flex-shrink-0">
+                    <select
+                        value={tempFilters.batch}
+                        onChange={(e) => handleBatchChange(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                        <option value="All">All Batches</option>
+                        {uniqueBatches.filter((b) => b !== "All").map((batch) => (
+                            <option key={String(batch)} value={String(batch)}>{batch}</option>
+                        ))}
+                    </select>
+                </div>
+
+                {/* Advanced Filters Button */}
+                <button
+                    onClick={() => setShowFilters(true)}
+                    className="w-full sm:w-auto px-4 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-300 font-medium transition-colors flex items-center justify-center gap-2 flex-shrink-0 relative"
+                >
+                    <FiFilter />
+                    Advanced Filters
+                    {activeFilterCount > 0 && (
+                        <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs font-bold rounded-full h-5 min-w-[1.25rem] flex items-center justify-center px-1 shadow-sm">
+                            {activeFilterCount}
+                        </span>
+                    )}
+                </button>
             </div>
 
-            {/* Advanced Filters Component */}
+            {/* Slide-out Drawer for Advanced Filters */}
+            {/* Overlay */}
             {showFilters && (
+                <div 
+                    className="fixed inset-0 bg-[#000]/50 z-40 transition-opacity duration-300"
+                    onClick={() => setShowFilters(false)}
+                />
+            )}
+            
+            {/* Drawer Panel */}
+            <div 
+                className={`fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white shadow-2xl transform transition-transform duration-300 ease-in-out ${
+                    showFilters ? "translate-x-0" : "translate-x-full"
+                }`}
+            >
                 <StudentFilters
                     filters={tempFilters}
                     onFilterChange={handleTempFilterChange}
                     onReset={handleResetFilters}
                     uniqueBatches={uniqueBatches}
                     onApply={handleApplyFilters}
+                    onClose={() => setShowFilters(false)}
                 />
-            )}
+            </div>
 
             {/* Display errors */}
             {error && (
@@ -488,7 +529,10 @@ export default function StudentsPage() {
                                     Placed
                                 </th>
                                 <th className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    CTC/Stipend
+                                    CTC (LPA)
+                                </th>
+                                <th className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Stipend (₹/mo)
                                 </th>
                                 <th className="relative px-3 py-3">
                                     <span className="sr-only">Actions</span>
@@ -533,10 +577,13 @@ export default function StudentsPage() {
                                         </td>
                                         <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500 text-center">
                                             {student.ctc
-                                                ? `${student.ctc} LPA`
-                                                : student.stipend
-                                                    ? `₹${student.stipend}/mo`
-                                                    : "-"}
+                                                ? student.ctc
+                                                : "-"}
+                                        </td>
+                                        <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500 text-center">
+                                            {student.stipend
+                                                ? `₹${student.stipend.toLocaleString()}`
+                                                : "-"}
                                         </td>
                                         <td className="px-3 py-3 whitespace-nowrap text-right text-sm font-medium">
                                             <a
@@ -551,7 +598,7 @@ export default function StudentsPage() {
                             ) : (
                                 <tr>
                                     <td
-                                        colSpan={9}
+                                        colSpan={10}
                                         className="px-4 py-8 text-center text-sm text-gray-500"
                                     >
                                         No students found matching the filters.
@@ -597,6 +644,13 @@ export default function StudentsPage() {
                 isSubmitting={isSubmitting}
                 submitError={submitError}
                 studentData={studentToEdit}
+            />
+
+            {/* CSV Upload Modal */}
+            <CSVUploadModal
+                isOpen={isCSVModalOpen}
+                onClose={() => setIsCSVModalOpen(false)}
+                onSuccess={fetchStudents}
             />
         </Layout>
     );
