@@ -3,15 +3,18 @@ import dbConnect from "@/lib/dbConnect";
 import mongoose from "mongoose";
 import { google, forms_v1 } from "googleapis";
 import Drive from "@/models/Drive";
+import { requireAdmin } from "@/lib/apiAuth";
 
 // Using the proper export async function syntax for App Router API routes
 export async function GET(
     _request: NextRequest,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const { id } = await params;
-
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
+        const { id } = await params;
         await dbConnect();
 
         if (!id) {
@@ -51,8 +54,11 @@ export async function PATCH(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const { id } = await params;
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
+        const { id } = await params;
         await dbConnect();
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -63,6 +69,20 @@ export async function PATCH(
         }
 
         const body = await request.json();
+
+        if (
+            body.formId !== undefined &&
+            !mongoose.Types.ObjectId.isValid(String(body.formId))
+        ) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message:
+                        "Invalid formId. Please provide a valid in-app FormSchema ID.",
+                },
+                { status: 400 },
+            );
+        }
 
         // Build update object for Drive.eoi fields
         const updateFields: Record<string, unknown> = {};
@@ -113,7 +133,12 @@ export async function PATCH(
         }
 
         // If closing a form and we have a form ID, try to close it in Google Forms
-        if (body.status === "completed" && updatedDrive.eoi?.formId) {
+        const formIdValue = updatedDrive.eoi?.formId?.toString();
+        if (
+            body.status === "completed" &&
+            formIdValue &&
+            !mongoose.Types.ObjectId.isValid(formIdValue)
+        ) {
             try {
                 // Set up Google Forms API client
                 const auth = new google.auth.GoogleAuth({
@@ -150,7 +175,7 @@ export async function PATCH(
                         };
 
                     await forms.forms.batchUpdate({
-                        formId: updatedDrive.eoi.formId.toString(),
+                        formId: formIdValue,
                         requestBody,
                     });
 

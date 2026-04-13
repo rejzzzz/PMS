@@ -2,10 +2,14 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
+import { requireAdmin } from "@/lib/apiAuth";
 
 // Change from PUT to POST to match your client code
 export async function POST(request, { params }) {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         await dbConnect();
 
         const id = params.id;

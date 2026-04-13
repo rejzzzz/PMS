@@ -3,9 +3,13 @@ import dbConnect from "@/lib/dbConnect";
 import EOI from "@/models/EOI";
 import Drive from "@/models/Drive";
 import Company from "@/models/Company";
+import { requireAdmin } from "@/lib/apiAuth";
 
 export async function POST() {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         await dbConnect();
 
         // Step 1: Fetch all EOIs loosely to get unmapped fields before the mongoose schema drops them entirely.

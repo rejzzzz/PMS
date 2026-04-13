@@ -37,6 +37,14 @@ function getErrorMessage(error: unknown): string {
 }
 
 export async function GET() {
+    return NextResponse.json(
+        {
+            success: false,
+            message: "Student dashboard API is disabled in admin-only mode",
+        },
+        { status: 403 },
+    );
+
     try {
         await dbConnect();
 

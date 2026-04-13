@@ -1,7 +1,7 @@
 // src/app/api/recruitment/eligible-students/route.js
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import dbConnect from "@/lib/dbConnect";
-import Student from "@/models/Student";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
 
 export async function POST(request) {
@@ -47,17 +47,20 @@ export async function POST(request) {
         let eligibleStudents = [];
 
         try {
-            const drive = process.drive as any;
+            const drive = process.drive as {
+                eoi?: { formId?: { toString: () => string } };
+            };
+            const formIdValue = drive?.eoi?.formId?.toString();
 
             // Check if drive has an EOI with a form
-            if (drive && drive.eoi && drive.eoi.formId) {
+            if (formIdValue && mongoose.Types.ObjectId.isValid(formIdValue)) {
                 // Import FormResponse model
                 const FormResponse = (await import("@/models/FormResponse"))
                     .default;
 
                 // Find all students who submitted the EOI form
                 const formResponses = await FormResponse.find({
-                    formSchema: drive.eoi.formId,
+                    formSchema: formIdValue,
                 }).populate("student", "name email rollNumber cgpa branch");
 
                 // Extract students who aren't already in this round
@@ -75,7 +78,7 @@ export async function POST(request) {
                     `Found ${eligibleStudents.length} students who applied via EOI and aren't in the round yet`,
                 );
             } else {
-                console.log("No EOI form found for this drive");
+                console.log("No valid in-app EOI form found for this drive");
             }
         } catch (error) {
             console.error("Error fetching students who applied:", error);

@@ -2,9 +2,13 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
+import { requireAdmin } from "@/lib/apiAuth";
 
 export async function POST(request, { params }) {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         await dbConnect();
         
         const id = params.id;
@@ -57,6 +61,9 @@ export async function POST(request, { params }) {
         if (targetRound.status === 'pending') {
             targetRound.status = 'active';
         }
+
+        process.status = "active";
+        process.currentRound = targetRound.name;
 
         let movedCount = 0;
 

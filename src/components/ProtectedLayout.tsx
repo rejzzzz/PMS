@@ -13,8 +13,13 @@ export default function ProtectedLayout({ children }) {
     useEffect(() => {
         if (status === "unauthenticated") {
             router.push("/login");
+        } else if (
+            status === "authenticated" &&
+            session?.user?.role !== "admin"
+        ) {
+            router.push("/login");
         }
-    }, [status, router]);
+    }, [status, session, router]);
 
     if (status === "loading") {
         return (
@@ -49,7 +54,7 @@ export default function ProtectedLayout({ children }) {
         );
     }
 
-    if (!session?.user) {
+    if (!session?.user || session.user.role !== "admin") {
         return null;
     }
 

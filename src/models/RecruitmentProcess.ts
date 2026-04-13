@@ -32,6 +32,9 @@ export interface IRound {
 
 export interface IRecruitmentProcess extends Document {
     drive: Types.ObjectId;
+    status?: "active" | "completed";
+    currentRound?: string;
+    notes?: string;
     rounds?: Types.DocumentArray<IRound>;
     createdAt?: Date;
     updatedAt?: Date;
@@ -96,6 +99,19 @@ const RecruitmentProcessSchema = new mongoose.Schema<IRecruitmentProcess>({
         type: mongoose.Schema.Types.ObjectId,
         ref: "Drive",
         required: true,
+    },
+    status: {
+        type: String,
+        enum: ["active", "completed"],
+        default: "active",
+    },
+    currentRound: {
+        type: String,
+        default: "",
+    },
+    notes: {
+        type: String,
+        default: "",
     },
     rounds: [RoundSchema],
     createdAt: { type: Date, default: Date.now },

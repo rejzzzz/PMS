@@ -21,12 +21,8 @@ export const authOptions: NextAuthOptions = {
                 await dbConnect();
                 const isAdmin = await Admin.findOne({ email });
 
-                // Allow if user is an admin or has @iiits.in email
-                if (isAdmin || email.endsWith("@iiits.in")) {
-                    return true;
-                } else {
-                    return false;
-                }
+                // Admin-only access
+                return !!isAdmin;
             } catch (error) {
                 console.error("Error during sign in:", error);
                 return false;
@@ -60,17 +56,14 @@ export const authOptions: NextAuthOptions = {
 
                     if (isAdmin) {
                         token.role = "admin";
-                    } else if (token.email.endsWith("@iiits.in")) {
-                        token.role = "student";
                     } else {
                         token.role = "unauthorized";
                     }
                 } catch (error) {
                     console.error("Error setting user role:", error);
-                    // On DB error, preserve previously determined role if available;
-                    // only fall back to domain check if no role was ever set
+                    // On DB error, preserve previously determined role if available.
                     if (!token.role) {
-                        token.role = token.email.endsWith("@iiits.in") ? "student" : "unauthorized";
+                        token.role = "unauthorized";
                     }
                 }
             }
@@ -80,34 +73,8 @@ export const authOptions: NextAuthOptions = {
 
         async session({ session, token }: any) {
             if (session.user) {
-                session.user.role = token.role || "student";
-
-                // For students, look up their MongoDB _id by email
-                if (token.role === "student" && token.email) {
-                    try {
-                        const dbConnect = (await import("@/lib/dbConnect"))
-                            .default;
-                        const Student = (await import("@/models/Student"))
-                            .default;
-
-                        await dbConnect();
-                        const student = await Student.findOne({
-                            email: token.email,
-                        }).select("_id");
-
-                        if (student) {
-                            session.user.id = student._id.toString();
-                        } else {
-                            // Student not found in database
-                            session.user.id = token.sub; // Fallback to OAuth ID
-                        }
-                    } catch (error) {
-                        console.error("Error fetching student ID:", error);
-                        session.user.id = token.sub; // Fallback to OAuth ID
-                    }
-                } else {
-                    session.user.id = token.sub; // For admin or other roles
-                }
+                session.user.role = token.role || "unauthorized";
+                session.user.id = token.sub;
             }
             return session;
         },

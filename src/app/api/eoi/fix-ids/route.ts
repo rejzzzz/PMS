@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import Drive from "@/models/Drive";
+import { requireAdmin } from "@/lib/apiAuth";
+import mongoose from "mongoose";
+
+type LegacyEOIWithFormLink = {
+    formLink?: string;
+};
 
 // Extract form ID from Google form URL - handle both formats
 function extractFormId(formLink: string) {
@@ -31,6 +37,9 @@ function extractFormId(formLink: string) {
 
 export async function GET() {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         await dbConnect();
 
         // Find all Drives with EOI that have formLink
@@ -42,33 +51,37 @@ export async function GET() {
             total: drives.length,
             processed: 0,
             fixed: 0,
+            skippedNonObjectId: 0,
             details: [] as any[],
         };
 
         for (const drive of drives) {
             try {
-                const eoiAny = drive.eoi as any;
-                if (eoiAny?.formLink) {
-                    const extractedIds = extractFormId(eoiAny.formLink);
+                const eoiWithFormLink = drive.eoi as unknown as LegacyEOIWithFormLink;
+                if (eoiWithFormLink?.formLink) {
+                    const extractedIds = extractFormId(eoiWithFormLink.formLink);
 
                     if (extractedIds) {
                         // Store the most useful ID (edit ID is preferred for API access)
                         const formId =
                             extractedIds.editId || extractedIds.viewId;
 
-                        if (formId) {
+                        if (formId && mongoose.Types.ObjectId.isValid(formId)) {
                             await Drive.updateOne(
                                 { _id: drive._id },
                                 {
                                     $set: {
-                                        "eoi.formId": formId,
+                                        "eoi.formId": new mongoose.Types.ObjectId(formId),
                                     },
                                 },
                             );
                             results.fixed++;
+                        } else if (formId) {
+                            results.skippedNonObjectId++;
                         }
                     }
                 }
+                results.processed++;
             } catch (err) {
                 console.error(`Error processing Drive ${drive._id}:`, err);
             }

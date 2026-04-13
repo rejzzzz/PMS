@@ -34,7 +34,13 @@ export async function GET(
 
         // Filter by batches if specified
         if (eligibleBatches.length > 0) {
-            query.batch = { $in: eligibleBatches };
+            const batchYears = eligibleBatches
+                .map((batch) => Number.parseInt(String(batch), 10))
+                .filter((year) => Number.isFinite(year));
+
+            if (batchYears.length > 0) {
+                query.passingOutYear = { $in: batchYears };
+            }
         }
 
         // Filter by backlogs if specified
@@ -43,7 +49,7 @@ export async function GET(
         }
 
         const applicants = await Student.find(query).select(
-            "name email rollNumber cgpa branch batch gender backlogs",
+            "name email rollNumber cgpa branch passingOutYear gender backlogs",
         );
 
         const response = NextResponse.json({

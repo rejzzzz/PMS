@@ -156,15 +156,8 @@ export default function Layout({ children }) {
                     <nav className="mt-6 px-3">
                         <div className="space-y-1">
                             <Link
-                                href={
-                                    session?.user?.role === "admin"
-                                        ? "/admin"
-                                        : "/student"
-                                }
-                                className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${(pathname === "/admin" &&
-                                    session?.user?.role === "admin") ||
-                                    (pathname === "/student" &&
-                                        session?.user?.role === "student")
+                                href="/admin"
+                                className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname === "/admin"
                                     ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
                                     : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                                     }`}
@@ -257,31 +250,6 @@ export default function Layout({ children }) {
                                             }`}
                                     >
                                         <span>Settings</span>
-                                    </Link>
-                                </>
-                            )}
-                            {session?.user?.role === "student" && (
-                                <>
-                                    <Link
-                                        href="/student/applications"
-                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith(
-                                            "/student/applications",
-                                        )
-                                            ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
-                                            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                                            }`}
-                                    >
-                                        <span>My Applications</span>
-                                    </Link>
-                                    <Link
-                                        href="/eoi"
-                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith("/eoi") &&
-                                            !pathname.startsWith("/create-eoi")
-                                            ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
-                                            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                                            }`}
-                                    >
-                                        <span>Recruitment Drives</span>
                                     </Link>
                                 </>
                             )}

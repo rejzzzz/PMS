@@ -13,6 +13,14 @@ export async function POST(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    return NextResponse.json(
+        {
+            success: false,
+            message: "Form submission is disabled in admin-only mode",
+        },
+        { status: 403 },
+    );
+
     try {
         const { id } = await params;
         if (!isValidObjectId(id)) return invalidIdResponse("Form ID");

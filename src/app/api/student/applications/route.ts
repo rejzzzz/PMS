@@ -8,6 +8,14 @@ import Drive from "@/models/Drive";
 import FormSchema from "@/models/FormSchema";
 
 export async function GET() {
+    return NextResponse.json(
+        {
+            success: false,
+            message: "Student applications API is disabled in admin-only mode",
+        },
+        { status: 403 },
+    );
+
     try {
         await dbConnect();
 

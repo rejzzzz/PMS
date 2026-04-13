@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/dbConnect";
 import Admin from "@/models/Admin";
+import { requireAdmin } from "@/lib/apiAuth";
 
 export async function GET() {
     try {
-        const session = await getServerSession(authOptions);
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
+        const session = auth.session;
 
         await dbConnect();
 

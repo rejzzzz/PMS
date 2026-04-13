@@ -66,9 +66,9 @@ export default function StudentApplicationsPage() {
             window.location.href = "/login";
         } else if (
             status === "authenticated" &&
-            session?.user?.role === "admin"
+            session?.user?.role !== "student"
         ) {
-            window.location.href = "/";
+            window.location.href = "/admin";
         }
     }, [status, session]);
 

@@ -5,6 +5,7 @@ import RecruitmentProcess from "@/models/RecruitmentProcess";
 import Drive from "@/models/Drive";
 import nodemailer from "nodemailer";
 import { emailConfig, validateEmailConfig } from "@/lib/emailConfig";
+import { requireAdmin } from "@/lib/apiAuth";
 
 type StudentStatus = "pending" | "shortlisted" | "rejected" | "selected" | "no-show";
 type StudentId = { toString: () => string };
@@ -31,6 +32,9 @@ interface Round {
 
 interface ProcessDoc {
     drive?: unknown;
+    status?: "active" | "completed";
+    currentRound?: string;
+    notes?: string;
     rounds: {
         id: (roundId: string) => Round | null;
         findIndex: (predicate: (round: Round) => boolean) => number;
@@ -94,6 +98,9 @@ export async function POST(
     { params }: { params: Promise<{ id: string; roundId: string }> },
 ) {
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
         await dbConnect();
 
         // Fix: Await params (Next.js 15)
@@ -137,6 +144,9 @@ export async function POST(
         const isLastRound = currentRoundIndex === process.rounds.length - 1;
 
         if (isLastRound) {
+            process.status = "completed";
+            process.currentRound = round.name;
+
             // This is the last round, mark the drive as completed
             if (process.drive) {
                 const driveDoc = await Drive.findById(process.drive);
@@ -160,6 +170,8 @@ export async function POST(
 
             // Get the next round
             const nextRound = process.rounds[currentRoundIndex + 1];
+            process.status = "active";
+            process.currentRound = nextRound.name;
 
             // Move shortlisted students to next round
             const shortlistedStudents = round.students.filter(

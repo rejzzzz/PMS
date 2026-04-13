@@ -5,6 +5,7 @@ import type { NextRequest } from "next/server";
 
 export async function middleware(req: NextRequest) {
     const { pathname } = req.nextUrl;
+    const isApiRoute = pathname.startsWith("/api");
 
     // Allow access to login and auth pages without authentication
     if (pathname === "/login" || pathname.startsWith("/api/auth")) {
@@ -13,16 +14,30 @@ export async function middleware(req: NextRequest) {
 
     const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
 
-    // Not logged in → redirect to /login
+    // Not logged in
     if (!token) {
+        if (isApiRoute) {
+            return NextResponse.json(
+                { success: false, message: "Authentication required" },
+                { status: 401 },
+            );
+        }
+
         const loginUrl = new URL("/login", req.url);
         return NextResponse.redirect(loginUrl);
     }
 
-    // Authenticated but not admin → redirect to / (not /login)
-    if (pathname.startsWith("/admin") && token.role !== "admin") {
-        const homeUrl = new URL("/", req.url);
-        return NextResponse.redirect(homeUrl);
+    // Authenticated but not admin
+    if (token.role !== "admin") {
+        if (isApiRoute) {
+            return NextResponse.json(
+                { success: false, message: "Admin access required" },
+                { status: 403 },
+            );
+        }
+
+        const loginUrl = new URL("/login", req.url);
+        return NextResponse.redirect(loginUrl);
     }
 
     return NextResponse.next();

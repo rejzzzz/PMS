@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import dbConnect from "@/lib/dbConnect";
 import Drive from "@/models/Drive";
 import Company from "@/models/Company";
+import { requireAdmin } from "@/lib/apiAuth";
 
 function getCompanyObjectId(value: unknown): string | null {
     if (value && typeof value === "object" && "_id" in value) {
@@ -17,8 +18,11 @@ export async function GET(
     _request: NextRequest,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const { id } = await params;
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
+        const { id } = await params;
         await dbConnect();
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -53,8 +57,11 @@ export async function PATCH(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const { id } = await params;
     try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
+        const { id } = await params;
         await dbConnect();
 
         if (!mongoose.Types.ObjectId.isValid(id)) {

@@ -1,10 +1,16 @@
 // src/app/api/recruitment/route.ts
 import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 import dbConnect from "@/lib/dbConnect";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
 import Drive from "@/models/Drive";
-import Student from "@/models/Student";
 import { requireAuth, requireAdmin, safeErrorMessage } from "@/lib/apiAuth";
+
+type DriveTracker = {
+    tracker?: {
+        currentStageKey?: string;
+    };
+};
 
 export async function GET() {
     try {
@@ -77,14 +83,19 @@ export async function POST(request: NextRequest) {
         let eligibleStudents = [];
         try {
             // Check if drive has an EOI with a form
-            if (drive.eoi && drive.eoi.formId) {
+            const formIdValue = drive.eoi?.formId?.toString();
+            if (
+                drive.eoi &&
+                formIdValue &&
+                mongoose.Types.ObjectId.isValid(formIdValue)
+            ) {
                 // Import FormResponse model
                 const FormResponse = (await import("@/models/FormResponse"))
                     .default;
 
                 // Find all students who submitted the EOI form
                 const formResponses = await FormResponse.find({
-                    formSchema: drive.eoi.formId,
+                    formSchema: formIdValue,
                 }).populate("student");
 
                 // Extract student IDs from form responses
@@ -97,7 +108,7 @@ export async function POST(request: NextRequest) {
                 );
             } else {
                 console.log(
-                    "No EOI form found for this drive, starting with empty student list",
+                    "No valid in-app EOI form found for this drive, starting with empty student list",
                 );
             }
         } catch (studentError) {
@@ -108,6 +119,8 @@ export async function POST(request: NextRequest) {
         // Create a new recruitment process
         const process = new RecruitmentProcess({
             drive: driveId,
+            status: "active",
+            currentRound: "Resume Shortlisting",
             rounds: [
                 {
                     name: "Resume Shortlisting",
@@ -125,11 +138,11 @@ export async function POST(request: NextRequest) {
         await process.save();
 
         // Update the drive's tracker to show "roundsOngoing" stage
-        const driveAny = drive as any;
-        if (!driveAny.tracker) {
-            driveAny.tracker = {};
+        const driveWithTracker = drive as unknown as DriveTracker;
+        if (!driveWithTracker.tracker) {
+            driveWithTracker.tracker = {};
         }
-        driveAny.tracker.currentStageKey = "roundsOngoing";
+        driveWithTracker.tracker.currentStageKey = "roundsOngoing";
         await drive.save();
 
         return NextResponse.json(
