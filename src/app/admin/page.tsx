@@ -39,17 +39,7 @@ export default function AdminDashboard() {
         batch: "",
     });
 
-    // Add a useEffect to redirect if not authenticated or if student
-    useEffect(() => {
-        if (status === "unauthenticated" && typeof window !== "undefined") {
-            window.location.href = "/login";
-        } else if (
-            status === "authenticated" &&
-            session?.user?.role === "student"
-        ) {
-            window.location.href = "/student";
-        }
-    }, [status, session]);
+    // Auth is handled by middleware — no client-side redirect needed
 
     // Fetch EOI data on component mount
     useEffect(() => {

@@ -1,207 +1,61 @@
 "use client";
 
-import Link from "next/link";
-import { useSession } from "next-auth/react";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
-
-const headingFont = Fraunces({
-    subsets: ["latin"],
-    weight: ["600", "700"],
-});
-
-const bodyFont = Plus_Jakarta_Sans({
-    subsets: ["latin"],
-    weight: ["400", "500", "600"],
-});
-
-const modules = [
-    {
-        title: "Student Records",
-        description:
-            "Manage master data, eligibility filters, and placement status from one central table.",
-    },
-    {
-        title: "Drive Management",
-        description:
-            "Create drives, attach EOIs/forms, and monitor round progression without switching tools.",
-    },
-    {
-        title: "Recruitment Rounds",
-        description:
-            "Track shortlist, rejection, and selection decisions with a round-by-round workflow.",
-    },
-    {
-        title: "Reports",
-        description:
-            "Review company and student outcomes quickly with clean, export-friendly summaries.",
-    },
-];
-
-const workflow = [
-    "Create or update a drive",
-    "Attach EOI and collect responses",
-    "Run rounds and update statuses",
-    "Finalize outcomes and share reports",
-];
+import { signIn, useSession } from "next-auth/react";
 
 export default function HomePage() {
-    const { data: session } = useSession();
+    const { status } = useSession();
+
+    // Middleware handles redirect for authenticated users server-side.
+    // While session is loading, show a spinner to prevent any flash.
+    if (status !== "unauthenticated") {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-slate-50">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600"></div>
+            </div>
+        );
+    }
 
     return (
-        <div className={`${bodyFont.className} relative min-h-screen overflow-hidden bg-slate-50`}>
-            <div className="pointer-events-none absolute -top-20 -left-20 h-72 w-72 rounded-full bg-cyan-200/45 blur-3xl float-a" />
-            <div className="pointer-events-none absolute top-28 -right-20 h-80 w-80 rounded-full bg-blue-200/45 blur-3xl float-b" />
-            <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-amber-200/40 blur-3xl float-c" />
+        <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+            <div className="w-full max-w-sm rounded-2xl border border-slate-100 bg-white p-8 shadow-xl text-center">
+                <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50">
+                    <svg className="h-7 w-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+                    </svg>
+                </div>
+                
+                <h1 className="mb-2 text-2xl font-bold tracking-tight text-slate-900">
+                    Placement Portal
+                </h1>
+                <p className="mb-8 text-sm text-slate-500">
+                    Sign in with your institute account to manage placement drives and records.
+                </p>
 
-            <main className="relative mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-                <section className="fade-up rounded-3xl border border-slate-200/80 bg-white/85 shadow-[0_20px_60px_rgba(15,23,42,0.12)] backdrop-blur p-6 sm:p-10">
-                    <div className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-blue-700">
-                        Placement Cell Control Center
-                    </div>
-
-                    <h1 className={`${headingFont.className} mt-5 text-4xl leading-tight text-slate-900 sm:text-5xl`}>
-                        Run The Entire Placement Cycle From One Dashboard
-                    </h1>
-
-                    <p className="mt-5 max-w-3xl text-slate-600 text-base sm:text-lg leading-relaxed">
-                        This admin portal is designed for speed and clarity: manage students, drives, EOIs,
-                        forms, recruitment rounds, and reports without context switching.
-                    </p>
-
-                    <div className="mt-8 flex flex-wrap gap-3">
-                        <Link
-                            href={session ? "/admin" : "/login"}
-                            className="inline-flex items-center rounded-md bg-blue-600 px-6 py-3 text-white font-semibold hover:bg-blue-700 transition-colors"
-                        >
-                            {session ? "Go to Dashboard" : "Sign In to Continue"}
-                        </Link>
-                        <Link
-                            href="/admin/settings"
-                            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-6 py-3 text-slate-700 font-semibold hover:bg-slate-100 transition-colors"
-                        >
-                            Open Settings
-                        </Link>
-                    </div>
-                </section>
-
-                <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 fade-up delay-1">
-                    {modules.map((item) => (
-                        <article
-                            key={item.title}
-                            className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
-                        >
-                            <h2 className="text-lg font-semibold text-slate-900">{item.title}</h2>
-                            <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.description}</p>
-                        </article>
-                    ))}
-                </section>
-
-                <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2 fade-up delay-2">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                        <h3 className="text-xl font-semibold text-slate-900">Daily Workflow</h3>
-                        <ul className="mt-4 space-y-3">
-                            {workflow.map((step, idx) => (
-                                <li key={step} className="flex items-start gap-3 text-slate-700">
-                                    <span className="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
-                                        {idx + 1}
-                                    </span>
-                                    <span>{step}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    <div className="rounded-2xl border border-slate-200 bg-linear-to-br from-white to-slate-100 p-6 shadow-sm">
-                        <h3 className="text-xl font-semibold text-slate-900">Admin-Only Mode</h3>
-                        <p className="mt-3 text-slate-600 leading-relaxed">
-                            Access is restricted to authorized admins. Use the dashboard to handle all placement
-                            operations securely from one controlled surface.
-                        </p>
-
-                        <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-                            <div className="rounded-xl bg-white border border-slate-200 p-3">
-                                <div className="text-xl font-bold text-slate-900">1</div>
-                                <div className="text-xs text-slate-600 mt-1">Portal</div>
-                            </div>
-                            <div className="rounded-xl bg-white border border-slate-200 p-3">
-                                <div className="text-xl font-bold text-slate-900">100%</div>
-                                <div className="text-xs text-slate-600 mt-1">Admin Access</div>
-                            </div>
-                            <div className="rounded-xl bg-white border border-slate-200 p-3">
-                                <div className="text-xl font-bold text-slate-900">24/7</div>
-                                <div className="text-xs text-slate-600 mt-1">Visibility</div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </main>
-
-            <style jsx>{`
-                .fade-up {
-                    animation: fadeUp 0.7s ease both;
-                }
-
-                .delay-1 {
-                    animation-delay: 120ms;
-                }
-
-                .delay-2 {
-                    animation-delay: 240ms;
-                }
-
-                .float-a {
-                    animation: driftA 9s ease-in-out infinite;
-                }
-
-                .float-b {
-                    animation: driftB 11s ease-in-out infinite;
-                }
-
-                .float-c {
-                    animation: driftC 10s ease-in-out infinite;
-                }
-
-                @keyframes fadeUp {
-                    from {
-                        opacity: 0;
-                        transform: translateY(18px);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
-                }
-
-                @keyframes driftA {
-                    0%,
-                    100% {
-                        transform: translate3d(0, 0, 0);
-                    }
-                    50% {
-                        transform: translate3d(12px, 14px, 0);
-                    }
-                }
-
-                @keyframes driftB {
-                    0%,
-                    100% {
-                        transform: translate3d(0, 0, 0);
-                    }
-                    50% {
-                        transform: translate3d(-14px, 10px, 0);
-                    }
-                }
-
-                @keyframes driftC {
-                    0%,
-                    100% {
-                        transform: translate3d(0, 0, 0);
-                    }
-                    50% {
-                        transform: translate3d(8px, -10px, 0);
-                    }
-                }
-            `}</style>
-        </div>
+                <button
+                    onClick={() => signIn("google", { callbackUrl: "/admin" })}
+                    className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition-all hover:bg-slate-50 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 active:scale-[0.98]"
+                >
+                    <svg className="h-5 w-5" viewBox="0 0 24 24">
+                        <path
+                            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                            fill="#4285F4"
+                        />
+                        <path
+                            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                            fill="#34A853"
+                        />
+                        <path
+                            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                            fill="#FBBC05"
+                        />
+                        <path
+                            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                            fill="#EA4335"
+                        />
+                    </svg>
+                    Continue with Google
+                </button>
+            </div>
+        </main>
     );
 }

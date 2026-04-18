@@ -7,13 +7,27 @@ export async function middleware(req: NextRequest) {
     const { pathname } = req.nextUrl;
     const isApiRoute = pathname.startsWith("/api");
 
-    // Allow access to login and auth pages without authentication
-    if (pathname === "/login" || pathname.startsWith("/api/auth")) {
+    // Allow access to auth API routes without authentication
+    if (pathname.startsWith("/api/auth")) {
         return NextResponse.next();
     }
 
     const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
 
+    // --- Public pages: "/" and "/login" ---
+    // If user is already authenticated, redirect away from login/home pages
+    if (pathname === "/" || pathname === "/login") {
+        if (token && token.role === "admin") {
+            return NextResponse.redirect(new URL("/admin", req.url));
+        }
+        if (token && token.role !== "admin") {
+            return NextResponse.redirect(new URL("/student", req.url));
+        }
+        // Not authenticated — allow them to see the page
+        return NextResponse.next();
+    }
+
+    // --- Protected routes below ---
     // Not logged in
     if (!token) {
         if (isApiRoute) {
@@ -27,8 +41,8 @@ export async function middleware(req: NextRequest) {
         return NextResponse.redirect(loginUrl);
     }
 
-    // Authenticated but not admin
-    if (token.role !== "admin") {
+    // Authenticated but not admin (for /admin routes)
+    if (pathname.startsWith("/admin") && token.role !== "admin") {
         if (isApiRoute) {
             return NextResponse.json(
                 { success: false, message: "Admin access required" },
