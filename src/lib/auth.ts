@@ -78,6 +78,15 @@ export const authOptions: NextAuthOptions = {
             }
             return session;
         },
+
+        async redirect({ url, baseUrl }: { url: string; baseUrl: string }) {
+            // If the url is relative, prefix it with the base url
+            if (url.startsWith("/")) return `${baseUrl}${url}`;
+            // If the url is on the same origin, allow it
+            if (new URL(url).origin === baseUrl) return url;
+            // Default to /admin for authenticated users
+            return `${baseUrl}/admin`;
+        },
     },
 
     pages: {

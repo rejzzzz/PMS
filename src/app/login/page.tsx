@@ -1,205 +1,92 @@
 "use client";
 
 import { signIn, useSession } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { useState, Suspense } from "react";
 
 function LoginForm() {
-    const { data: session, status } = useSession();
-    const router = useRouter();
+    const { status } = useSession();
     const searchParams = useSearchParams();
     const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState("");
-    const [devBypass, setDevBypass] = useState(false);
-    const [devEmail, setDevEmail] = useState("");
+    const errorParam = searchParams.get("error");
 
-    useEffect(() => {
-        // Check if dev bypass is enabled via env or query param
-        const isDev =
-            process.env.NEXT_PUBLIC_DEV_MODE === "true" ||
-            searchParams.get("dev") === "true";
-        setDevBypass(isDev);
-    }, [searchParams]);
-
-    useEffect(() => {
-        // Handle OAuth errors
-        const errorParam = searchParams.get("error");
-        if (errorParam) {
-            setError(decodeURIComponent(errorParam));
-        }
-
-        if (status === "authenticated" && session?.user) {
-            // Redirect authenticated users to appropriate dashboard based on role
-            const redirectUrl =
-                session.user.role === "admin" ? "/" : "/student";
-            router.push(redirectUrl);
-        }
-    }, [status, session, router, searchParams]);
-
-    const handleGoogleSignIn = async () => {
-        try {
-            setIsLoading(true);
-            setError("");
-
-            const result = await signIn("google", {
-                redirect: false,
-            });
-
-            if (result?.error) {
-                setError(result.error || "Failed to sign in with Google");
-            }
-        } catch (error) {
-            console.error("Sign in error:", error);
-            setError("An error occurred during sign in. Please try again.");
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    const handleDevSignIn = async () => {
-        if (!devEmail) {
-            setError("Please enter an email");
-            return;
-        }
-
-        try {
-            setIsLoading(true);
-            setError("");
-
-            // In dev mode, simulate sign in with Google
-            await signIn("google", {
-                redirect: false,
-                callbackUrl: "/",
-            });
-        } catch (error) {
-            console.error("Dev sign in error:", error);
-            setError("Dev sign in failed");
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    if (status === "loading") {
+    // Middleware handles redirect for authenticated users server-side.
+    // While session is loading or authenticated, show spinner.
+    if (status !== "unauthenticated") {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50">
-                <div className="text-xl text-gray-700">Loading...</div>
+            <div className="min-h-screen flex items-center justify-center bg-slate-50">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600"></div>
             </div>
         );
     }
 
-    return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-md w-full space-y-8">
-                <div>
-                    <h1 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                        Placement Cell
-                    </h1>
-                    <p className="mt-2 text-center text-sm text-gray-600">
-                        Sign in with your Google account
-                    </p>
-                </div>
+    const handleGoogleSignIn = () => {
+        setIsLoading(true);
+        signIn("google", { callbackUrl: "/admin" });
+    };
 
-                {/* Error Message */}
-                {error && (
-                    <div className="rounded-md bg-red-50 p-4 border border-red-200">
-                        <p className="text-sm font-medium text-red-800">
-                            {error}
+    return (
+        <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+            <div className="w-full max-w-sm rounded-2xl border border-slate-100 bg-white p-8 shadow-xl text-center">
+                <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50">
+                    <svg className="h-7 w-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+                    </svg>
+                </div>
+                
+                <h1 className="mb-2 text-2xl font-bold tracking-tight text-slate-900">
+                    Placement Portal
+                </h1>
+                <p className="mb-8 text-sm text-slate-500">
+                    Sign in with your institute account to continue.
+                </p>
+
+                {errorParam && (
+                    <div className="mb-6 rounded-lg bg-red-50 p-3 border border-red-200">
+                        <p className="text-sm text-red-700">
+                            {errorParam === "AccessDenied"
+                                ? "Your account is not authorized. Contact your administrator."
+                                : "Sign in failed. Please try again."}
                         </p>
                     </div>
                 )}
 
-                <div className="mt-8 space-y-6">
-                    {/* Google Sign In Button */}
-                    <button
-                        onClick={handleGoogleSignIn}
-                        disabled={isLoading}
-                        className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                    >
-                        {isLoading ? (
-                            <span className="flex items-center">
-                                <svg
-                                    className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <circle
-                                        className="opacity-25"
-                                        cx="12"
-                                        cy="12"
-                                        r="10"
-                                        stroke="currentColor"
-                                        strokeWidth="4"
-                                    ></circle>
-                                    <path
-                                        className="opacity-75"
-                                        fill="currentColor"
-                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                    ></path>
-                                </svg>
-                                Signing in...
-                            </span>
-                        ) : (
-                            "Sign in with Google"
-                        )}
-                    </button>
-
-                    {/* Development Mode Bypass */}
-                    {devBypass && (
-                        <div className="mt-8 pt-8 border-t-2 border-gray-200">
-                            <p className="text-center text-sm font-medium text-gray-700 mb-4">
-                                Development Mode
-                            </p>
-
-                            <div className="space-y-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Dev Email (for testing):
-                                    </label>
-                                    <input
-                                        type="email"
-                                        value={devEmail}
-                                        onChange={(e) =>
-                                            setDevEmail(e.target.value)
-                                        }
-                                        placeholder="admin@test.com or student@test.com"
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 text-sm"
-                                    />
-                                    <p className="mt-1 text-xs text-gray-500">
-                                        Use emails containing &quot;admin&quot; for admin
-                                        role, other emails for student role
-                                    </p>
-                                </div>
-
-                                <button
-                                    onClick={handleDevSignIn}
-                                    disabled={isLoading}
-                                    className="w-full flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                                >
-                                    {isLoading
-                                        ? "Signing in..."
-                                        : "Dev Sign In"}
-                                </button>
-                            </div>
-                        </div>
+                <button
+                    onClick={handleGoogleSignIn}
+                    disabled={isLoading}
+                    className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition-all hover:bg-slate-50 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none"
+                >
+                    {isLoading ? (
+                        <>
+                            <div className="h-5 w-5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600"></div>
+                            Redirecting...
+                        </>
+                    ) : (
+                        <>
+                            <svg className="h-5 w-5" viewBox="0 0 24 24">
+                                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+                                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+                                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+                            </svg>
+                            Continue with Google
+                        </>
                     )}
-                </div>
+                </button>
 
-                <p className="mt-8 text-center text-xs text-gray-500">
-                    Only institutional email addresses are allowed to sign in.
-                    <br />
-                    If you don&apos;t have access, contact your administrator.
+                <p className="mt-6 text-xs text-slate-400">
+                    Only authorized institutional accounts can sign in.
                 </p>
             </div>
-        </div>
+        </main>
     );
 }
 
 export default function LoginPage() {
     return (
         <Suspense fallback={
-            <div className="min-h-screen flex items-center justify-center bg-gray-50">
-                <div className="text-xl text-gray-700">Loading...</div>
+            <div className="min-h-screen flex items-center justify-center bg-slate-50">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600"></div>
             </div>
         }>
             <LoginForm />

@@ -4,6 +4,7 @@
 import { createContext, useContext, ReactNode } from "react";
 import useSWR from "swr";
 import type { SWRResponse } from "swr";
+import { useSession } from "next-auth/react";
 
 export interface Student {
     id: string;
@@ -65,9 +66,12 @@ async function refreshList<T>(resource: SWRResponse<ApiListResponse<T>, Error>):
 }
 
 export function DataProvider({ children }: { children: ReactNode }) {
+    const { status } = useSession();
+    const isAuth = status === "authenticated";
+
     // Cache all main data globally
     const studentsData = useSWR<ApiListResponse<Student>, Error>(
-        "/api/students",
+        isAuth ? "/api/students" : null,
         fetcher<Student>,
         {
         revalidateOnFocus: false,
@@ -75,7 +79,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     });
 
     const companiesData = useSWR<ApiListResponse<Company>, Error>(
-        "/api/companies",
+        isAuth ? "/api/companies" : null,
         fetcher<Company>,
         {
         revalidateOnFocus: false,
@@ -83,7 +87,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     });
 
     const eoiData = useSWR<ApiListResponse<EOI>, Error>(
-        "/api/drive",
+        isAuth ? "/api/drive" : null,
         fetcher<EOI>,
         {
         revalidateOnFocus: false,
@@ -91,7 +95,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     });
 
     const recruitmentData = useSWR<ApiListResponse<Process>, Error>(
-        "/api/recruitment",
+        isAuth ? "/api/recruitment" : null,
         fetcher<Process>,
         {
         revalidateOnFocus: false,
