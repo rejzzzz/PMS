@@ -101,7 +101,7 @@ export default function CreateEOI() {
                     const data = await res.json();
                     if (data.success && Array.isArray(data.data)) {
                         const drivesWithoutEOI = data.data.filter(
-                            (drive) => drive.status === "active" && !drive.eoi,
+                            (drive) => drive.status === "drive-created" && !drive.eoi,
                         );
                         setAvailableDrives(drivesWithoutEOI);
                     }

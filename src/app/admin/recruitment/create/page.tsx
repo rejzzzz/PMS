@@ -109,7 +109,7 @@ function RecruitmentProcessForm() {
             const data = await res.json();
 
             if (data.success) {
-                router.push(`/recruitment/${data.data._id}`);
+                router.push(`/admin/drive/${data.data._id}`);
             } else {
                 setError(
                     data.message || "Failed to create recruitment process",

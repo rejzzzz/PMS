@@ -9,13 +9,14 @@ import { useEOIs } from "@/context/DataContext";
 import { LoadingTable } from "@/components/LoadingSkeleton";
 import { useRouter } from "next/navigation";
 import CreateDriveModal from "@/components/CreateDriveModal";
+import DriveDetailDrawer from "@/components/DriveDetailDrawer";
 
 const STAGE_ORDER = [
     { key: "driveCreated", label: "Drive Created" },
-    { key: "eoiDrafted", label: "EOI Drafted" },
+    { key: "eoiDrafted", label: "EOI Released" },
     { key: "eoiLive", label: "EOI Live" },
-    { key: "roundsOngoing", label: "Rounds Ongoing" },
-    { key: "completed", label: "Completed" },
+    { key: "roundsOngoing", label: "Rounds Started" },
+    { key: "completed", label: "Drive Completed" },
 ];
 
 const STAGE_INDEX = Object.fromEntries(
@@ -24,7 +25,7 @@ const STAGE_INDEX = Object.fromEntries(
 
 function resolveCurrentStageKey(drive, tracker) {
     if (tracker?.currentStageKey) return tracker.currentStageKey;
-    if (drive?.status === "completed") return "completed";
+    if (drive?.status === "drive-completed") return "completed";
     if (drive?.eoi) return "eoiLive";
     return "driveCreated";
 }
@@ -63,11 +64,10 @@ function DriveProgressTree({ tracker, drive }) {
                     return (
                         <div
                             key={stage.key}
-                            className={`flex items-center min-w-0 ${
-                                index < STAGE_ORDER.length - 1
+                            className={`flex items-center min-w-0 ${index < STAGE_ORDER.length - 1
                                     ? "flex-1"
                                     : "shrink-0"
-                            }`}
+                                }`}
                         >
                             <div className="flex flex-col items-center shrink-0">
                                 <span
@@ -99,6 +99,36 @@ export default function EOIPage() {
     const router = useRouter();
     const [convertingId, setConvertingId] = useState(null);
     const [showCreateModal, setShowCreateModal] = useState(false);
+    const [selectedDriveId, setSelectedDriveId] = useState<string | null>(null);
+    const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    const [syncLoading, setSyncLoading] = useState(false);
+
+    const handleSyncCompanies = async () => {
+        try {
+            setSyncLoading(true);
+            toast.info("Syncing companies from EOIs...");
+
+            const res = await fetch("/api/companies/sync", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                toast.success(data.message);
+            } else {
+                toast.error(data.message || "Failed to sync companies");
+            }
+        } catch (error) {
+            console.error("Error syncing companies:", error);
+            toast.error("Failed to sync companies: Network error");
+        } finally {
+            setSyncLoading(false);
+        }
+    };
 
     const handleCreateSuccess = () => {
         toast.success("Drive created successfully");
@@ -119,7 +149,7 @@ export default function EOIPage() {
 
             if (data.success) {
                 toast.success("Recruitment process created successfully");
-                router.push(`/admin/recruitment/${data.data._id}`);
+                router.push(`/admin/drive/${data.data._id}`);
             } else {
                 toast.error(
                     data.message || "Failed to create recruitment process",
@@ -141,18 +171,34 @@ export default function EOIPage() {
                 <h1 className="text-3xl font-bold text-gray-800">
                     Drive Management
                 </h1>
-                <button
-                    onClick={() => setShowCreateModal(true)}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
-                >
-                    Create New Drive
-                </button>
+                <div className="flex space-x-2">
+                    <button
+                        onClick={handleSyncCompanies}
+                        disabled={syncLoading || loading}
+                        className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition"
+                    >
+                        {syncLoading ? "Syncing..." : "Sync Companies"}
+                    </button>
+                    <button
+                        onClick={() => setShowCreateModal(true)}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
+                    >
+                        Create New Drive
+                    </button>
+                </div>
             </div>
 
             <CreateDriveModal
                 isOpen={showCreateModal}
                 onClose={() => setShowCreateModal(false)}
                 onSuccess={handleCreateSuccess}
+            />
+
+            <DriveDetailDrawer
+                isOpen={isDrawerOpen}
+                onClose={() => setIsDrawerOpen(false)}
+                driveId={selectedDriveId}
+                onSuccess={refresh}
             />
 
             {loading && <LoadingTable />}
@@ -195,7 +241,7 @@ export default function EOIPage() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200">
-                                    {eois.map((drive) => (
+                                    {eois.map((drive: any) => (
                                         <tr
                                             key={drive._id}
                                             className="hover:bg-gray-50 transition"
@@ -214,30 +260,42 @@ export default function EOIPage() {
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                 <div className="flex space-x-2">
-                                                    <Link
-                                                        href={`/admin/drives/${drive._id}`}
-                                                    >
-                                                        <button className="px-3 py-1 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition">
-                                                            View
-                                                        </button>
-                                                    </Link>
                                                     <button
-                                                        onClick={() =>
-                                                            convertToRecruitment(
-                                                                drive._id,
-                                                            )
-                                                        }
-                                                        disabled={
-                                                            convertingId ===
-                                                            drive._id
-                                                        }
-                                                        className="px-3 py-1 bg-green-100 text-green-700 rounded-md hover:bg-green-200 disabled:bg-gray-400 disabled:cursor-not-allowed transition"
+                                                        onClick={() => {
+                                                            setSelectedDriveId(drive._id);
+                                                            setIsDrawerOpen(true);
+                                                        }}
+                                                        className="px-3 py-1 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition"
                                                     >
-                                                        {convertingId ===
-                                                        drive._id
-                                                            ? "Creating..."
-                                                            : "Create Process"}
+                                                        View
                                                     </button>
+                                                    {drive.tracker?.recruitment?.processId ? (
+                                                        <Link
+                                                            href={`/admin/drive/${drive.tracker.recruitment.processId}`}
+                                                        >
+                                                            <button className="px-3 py-1 bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition">
+                                                                Manage Rounds
+                                                            </button>
+                                                        </Link>
+                                                    ) : (
+                                                        <button
+                                                            onClick={() =>
+                                                                convertToRecruitment(
+                                                                    drive._id,
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                convertingId ===
+                                                                drive._id
+                                                            }
+                                                            className="px-3 py-1 bg-green-100 text-green-700 rounded-md hover:bg-green-200 disabled:bg-gray-400 disabled:cursor-not-allowed transition"
+                                                        >
+                                                            {convertingId ===
+                                                                drive._id
+                                                                ? "Creating..."
+                                                                : "Create Process"}
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>

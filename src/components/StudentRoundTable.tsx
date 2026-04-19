@@ -41,7 +41,7 @@ export default function StudentRoundTable({
             case "hr":
                 return ["pending", "shortlisted", "rejected", "no-show"];
             case "final":
-                return ["pending", "selected", "rejected", "waitlisted"];
+                return ["pending", "selected", "rejected", "no-show"];
             default:
                 return ["pending", "shortlisted", "rejected", "no-show"];
         }

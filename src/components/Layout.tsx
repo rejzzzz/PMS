@@ -182,7 +182,9 @@ export default function Layout({ children }) {
                                         className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith(
                                             "/admin/drives",
                                         ) ||
-                                            pathname.startsWith("/admin/eoi")
+                                            pathname.startsWith("/admin/drive") ||
+                                            pathname.startsWith("/admin/eoi") ||
+                                            pathname.startsWith("/admin/recruitment")
                                             ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
                                             : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                                             }`}
@@ -200,17 +202,7 @@ export default function Layout({ children }) {
                                     >
                                         <span>Companies</span>
                                     </Link>
-                                    <Link
-                                        href="/admin/recruitment"
-                                        className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith(
-                                            "/admin/recruitment",
-                                        )
-                                            ? "bg-blue-50 text-blue-700 font-medium border-l-4 border-blue-600"
-                                            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                                            }`}
-                                    >
-                                        <span>Recruitment</span>
-                                    </Link>
+
                                     <Link
                                         href="/admin/create-eoi"
                                         className={`px-3 py-2.5 rounded-lg flex items-center transition-all duration-200 ${pathname.startsWith(

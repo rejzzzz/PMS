@@ -1,3 +1,5 @@
-import DriveDetailPage from "../../eoi/[id]/page";
+import { redirect } from "next/navigation";
 
-export default DriveDetailPage;
+export default function DriveDetailPage() {
+    redirect("/admin/drives");
+}

@@ -151,7 +151,7 @@ export async function POST(
             if (process.drive) {
                 const driveDoc = await Drive.findById(process.drive);
                 if (driveDoc) {
-                    driveDoc.status = "completed";
+                    driveDoc.status = "drive-completed";
                     await driveDoc.save();
                 }
             }

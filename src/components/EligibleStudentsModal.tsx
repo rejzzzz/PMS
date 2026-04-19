@@ -15,6 +15,10 @@ export default function EligibleStudentsModal({
     const [searchTerm, setSearchTerm] = useState("");
     const [addingStudents, setAddingStudents] = useState(false);
 
+    const [branchFilter, setBranchFilter] = useState("");
+    const [batchFilter, setBatchFilter] = useState("");
+    const [uniqueBatches, setUniqueBatches] = useState([]);
+
     useEffect(() => {
         if (isOpen) {
             fetchEligibleStudents();
@@ -22,6 +26,8 @@ export default function EligibleStudentsModal({
             // Reset selection when modal closes
             setSelectedStudents([]);
             setSearchTerm("");
+            setBranchFilter("");
+            setBatchFilter("");
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen, processId, roundId]);
@@ -39,6 +45,9 @@ export default function EligibleStudentsModal({
 
             if (data.success) {
                 setStudents(data.data);
+                // Extract unique batches from strictly the eligible students
+                const batches = [...new Set(data.data.map(s => s.passingOutYear).filter(Boolean))].sort((a,b) => b - a);
+                setUniqueBatches(batches);
             } else {
                 toast.error(
                     data.message || "Failed to fetch eligible students"
@@ -63,12 +72,12 @@ export default function EligibleStudentsModal({
     };
 
     const selectAll = () => {
-        if (selectedStudents.length === students.length) {
-            // If all are selected, deselect all
+        if (selectedStudents.length === filteredStudents.length) {
+            // If all filtered are selected, deselect all
             setSelectedStudents([]);
         } else {
-            // Select all
-            setSelectedStudents(students.map((student) => student._id));
+            // Select all currently filtered
+            setSelectedStudents(filteredStudents.map((student) => student._id));
         }
     };
 
@@ -81,15 +90,16 @@ export default function EligibleStudentsModal({
         try {
             setAddingStudents(true);
 
-            const response = await fetch("/api/recruitment/add-students", {
+            const response = await fetch(
+                `/api/recruitment/${processId}/rounds/${roundId}/students`,
+                {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    processId,
-                    roundId,
                     studentIds: selectedStudents,
                 }),
-            });
+                }
+            );
 
             const data = await response.json();
 
@@ -111,10 +121,15 @@ export default function EligibleStudentsModal({
     };
 
     const filteredStudents = students.filter(
-        (student) =>
-            student.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            student.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            student.rollNumber?.toLowerCase().includes(searchTerm.toLowerCase())
+        (student) => {
+            const matchesSearch = student.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                student.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                student.rollNumber?.toLowerCase().includes(searchTerm.toLowerCase());
+            const matchesBranch = branchFilter ? student.branch === branchFilter : true;
+            const matchesBatch = batchFilter ? String(student.passingOutYear) === batchFilter : true;
+            
+            return matchesSearch && matchesBranch && matchesBatch;
+        }
     );
 
     if (!isOpen) return null;
@@ -146,26 +161,49 @@ export default function EligibleStudentsModal({
                     </button>
                 </div>
 
-                <div className="mb-4 flex justify-between items-center">
-                    <input
-                        type="text"
-                        placeholder="Search students..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md w-full max-w-md"
-                    />
+                <div className="mb-4 flex flex-wrap gap-4 items-center justify-between">
+                    <div className="flex gap-2 flex-grow flex-wrap">
+                        <input
+                            type="text"
+                            placeholder="Search students..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md flex-1 min-w-[200px]"
+                        />
+                        <select
+                            value={batchFilter}
+                            onChange={(e) => setBatchFilter(e.target.value)}
+                            className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md"
+                        >
+                            <option value="">All Batches</option>
+                            {uniqueBatches.map(b => (
+                                <option key={b} value={String(b)}>{b}</option>
+                            ))}
+                        </select>
+                        <select
+                            value={branchFilter}
+                            onChange={(e) => setBranchFilter(e.target.value)}
+                            className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md"
+                        >
+                            <option value="">All Branches</option>
+                            <option value="CSE">CSE</option>
+                            <option value="ECE">ECE</option>
+                            <option value="CSD">CSD</option>
+                            <option value="AI/DS">AI/DS</option>
+                        </select>
+                    </div>
 
                     <div className="flex space-x-2">
                         <button
                             onClick={selectAll}
-                            className="px-3 py-1 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-md"
+                            className="px-3 py-1 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-md whitespace-nowrap"
                         >
-                            {selectedStudents.length === students.length
+                            {selectedStudents.length === filteredStudents.length && filteredStudents.length > 0
                                 ? "Deselect All"
-                                : "Select All"}
+                                : "Select All Filtered"}
                         </button>
 
-                        <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-md">
+                        <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-md whitespace-nowrap">
                             {selectedStudents.length} selected
                         </span>
                     </div>

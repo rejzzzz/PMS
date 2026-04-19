@@ -303,7 +303,7 @@ export default function CompanyDetailsPage({
                                         <td className="px-6 py-4 whitespace-nowrap text-sm">
                                             {!item.isEoiOnly ? (
                                                 <Link
-                                                    href={`/admin/recruitment/${item._id}`}
+                                                    href={`/admin/drive/${item._id}`}
                                                 >
                                                     <button className="px-3 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 rounded-md hover:bg-blue-200 dark:hover:bg-blue-800">
                                                         View Process
