@@ -108,6 +108,7 @@ export async function PATCH(
         if (body.minCgpa !== undefined) drive.minCgpa = body.minCgpa;
         if (body.maxBacklogs !== undefined) drive.maxBacklogs = body.maxBacklogs;
         if (body.batches !== undefined) drive.batches = body.batches;
+        if (body.status !== undefined) drive.status = body.status;
 
         if (drive.eoi) {
             if (body.jobTitle !== undefined) drive.eoi.jobTitle = body.jobTitle;

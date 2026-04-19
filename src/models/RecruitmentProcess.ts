@@ -14,7 +14,7 @@ export interface IStudentRecord {
     finalStatus?: "pending" | "selected" | "rejected" | "no-show";
     score?: number;
     feedback?: string;
-    batch?: string;
+    batch?: number;
 }
 
 export interface IRound {
@@ -72,7 +72,7 @@ const StudentRecordSchema = new mongoose.Schema<IStudentRecord>({
     },
     score: Number,
     feedback: String,
-    batch: String,
+    batch: Number,
 });
 
 const RoundSchema = new mongoose.Schema<IRound>({

@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import { toast } from "react-toastify";
 import StudentReportView from "@/components/StudentReportView";
 import StudentSelector from "@/components/StudentSelector";
+import CreateDriveDrawer from "@/components/CreateDriveDrawer";
 
 export default function AdminDashboard() {
     const { data: session, status } = useSession();
@@ -30,14 +31,7 @@ export default function AdminDashboard() {
     const [students, setStudents] = useState([]);
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [studentReport, setStudentReport] = useState(null);
-    const [showCreateForm, setShowCreateForm] = useState(false);
-    const [creatingDrive, setCreatingDrive] = useState(false);
-    const [createError, setCreateError] = useState("");
-    const [createFormData, setCreateFormData] = useState({
-        companyName: "",
-        jobTitle: "",
-        batch: "",
-    });
+    const [drawerOpen, setDrawerOpen] = useState(false);
 
     // Auth is handled by middleware — no client-side redirect needed
 
@@ -177,6 +171,30 @@ export default function AdminDashboard() {
         }
     };
 
+    const handleStatusChange = async (driveId: string, newStatus: string) => {
+        try {
+            const response = await fetch(`/api/drive/${driveId}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: newStatus }),
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to update status");
+            }
+
+            setProcesses((prev: any) =>
+                prev.map((p: any) =>
+                    p._id === driveId ? { ...p, status: newStatus } : p
+                )
+            );
+            toast.success(`Drive status updated to ${newStatus}`);
+        } catch (err) {
+            console.error("Error updating status:", err);
+            toast.error("Failed to update drive status");
+        }
+    };
+
     // Function to handle viewing registered students
     const handleViewRegistered = (processId) => {
         // Navigate to detailed view
@@ -206,66 +224,34 @@ export default function AdminDashboard() {
         }
     };
 
-    const handleCreateDrive = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (
-            !createFormData.companyName.trim() ||
-            !createFormData.jobTitle.trim() ||
-            !createFormData.batch.trim()
-        ) {
-            return;
-        }
 
-        setCreatingDrive(true);
-        setCreateError("");
-
+    const refreshDrives = async () => {
         try {
-            const res = await fetch("/api/drive", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    companyName: createFormData.companyName.trim(),
-                    jobTitle: createFormData.jobTitle.trim(),
-                    batches: [createFormData.batch.trim()],
-                    type: "Internship",
-                    minCgpa: 0,
-                    maxBacklogs: 999,
-                }),
-            });
-
-            if (!res.ok) {
-                const data = await res.json();
-                throw new Error(
-                    data.message || data.error || "Failed to create drive",
-                );
-            }
-
             const driveResponse = await fetch("/api/drive");
             if (driveResponse.ok) {
                 const driveData = await driveResponse.json();
                 if (driveData.success && driveData.data) {
                     const allDrives = driveData.data;
                     const visibleDrives = showingActive
-                        ? allDrives.filter((p) => p.status === "active")
+                        ? allDrives.filter((p: any) => p.status !== "completed")
                         : allDrives;
                     setProcesses(visibleDrives);
                     setStats((prev) => ({
                         ...prev,
                         activeProcesses: allDrives.filter(
-                            (p) => p.status === "active",
+                            (p: any) => p.status !== "completed",
                         ).length,
                     }));
                 }
             }
-
-            setCreateFormData({ companyName: "", jobTitle: "", batch: "" });
-            setShowCreateForm(false);
-            toast.success("Drive created successfully");
         } catch (err) {
-            setCreateError(err.message || "Failed to create drive");
-        } finally {
-            setCreatingDrive(false);
+            console.error("Error refreshing drives:", err);
         }
+    };
+
+    const handleDrawerSuccess = async () => {
+        toast.success("Drive created successfully");
+        await refreshDrives();
     };
 
     return (
@@ -288,89 +274,22 @@ export default function AdminDashboard() {
                                 : "View Active Drives"}
                         </button>
                         <button
-                            onClick={() => {
-                                setShowCreateForm((prev) => !prev);
-                                setCreateError("");
-                            }}
-                            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
+                            onClick={() => setDrawerOpen(true)}
+                            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors flex items-center gap-2"
                         >
-                            {showCreateForm ? "Cancel" : "Create New Drive"}
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Create New Drive
                         </button>
                     </div>
                 </div>
 
-                {showCreateForm && (
-                    <div className="bg-white shadow-md rounded-lg border border-gray-200 p-4">
-                        <form
-                            onSubmit={handleCreateDrive}
-                            className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end"
-                        >
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Company Name
-                                </label>
-                                <input
-                                    type="text"
-                                    value={createFormData.companyName}
-                                    onChange={(e) =>
-                                        setCreateFormData((prev) => ({
-                                            ...prev,
-                                            companyName: e.target.value,
-                                        }))
-                                    }
-                                    className="w-full border rounded px-3 py-2"
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Job Title
-                                </label>
-                                <input
-                                    type="text"
-                                    value={createFormData.jobTitle}
-                                    onChange={(e) =>
-                                        setCreateFormData((prev) => ({
-                                            ...prev,
-                                            jobTitle: e.target.value,
-                                        }))
-                                    }
-                                    className="w-full border rounded px-3 py-2"
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Batch
-                                </label>
-                                <input
-                                    type="text"
-                                    value={createFormData.batch}
-                                    onChange={(e) =>
-                                        setCreateFormData((prev) => ({
-                                            ...prev,
-                                            batch: e.target.value,
-                                        }))
-                                    }
-                                    className="w-full border rounded px-3 py-2"
-                                    required
-                                />
-                            </div>
-                            <button
-                                type="submit"
-                                disabled={creatingDrive}
-                                className="h-10 bg-blue-600 text-white px-4 rounded-md hover:bg-blue-700 disabled:bg-gray-300"
-                            >
-                                {creatingDrive ? "Creating..." : "Create Drive"}
-                            </button>
-                        </form>
-                        {createError && (
-                            <p className="text-sm text-red-600 mt-2">
-                                {createError}
-                            </p>
-                        )}
-                    </div>
-                )}
+                <CreateDriveDrawer
+                    isOpen={drawerOpen}
+                    onClose={() => setDrawerOpen(false)}
+                    onSuccess={handleDrawerSuccess}
+                />
 
                 {/* Statistics Overview */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -580,18 +499,23 @@ export default function AdminDashboard() {
                                                         </div>
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap">
-                                                        <span
-                                                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${process.status ===
-                                                                "active"
-                                                                ? "bg-green-100 text-green-800"
-                                                                : "bg-gray-100 text-gray-800"
-                                                                }`}
+                                                        <select
+                                                            value={process.status || "active"}
+                                                            onChange={(e) => handleStatusChange(process._id, e.target.value)}
+                                                            className={`text-xs font-medium rounded px-2.5 py-1 border-0 focus:ring-2 focus:ring-blue-500 cursor-pointer ${
+                                                                process.status === "completed" ? "bg-gray-100 text-gray-800" :
+                                                                process.status === "eoi-released" ? "bg-blue-100 text-blue-800" :
+                                                                process.status === "data-shared" ? "bg-yellow-100 text-yellow-800" :
+                                                                process.status === "rounds-ongoing" ? "bg-purple-100 text-purple-800" :
+                                                                "bg-green-100 text-green-800"
+                                                            }`}
                                                         >
-                                                            {process.status ===
-                                                                "active"
-                                                                ? "Active"
-                                                                : "Completed"}
-                                                        </span>
+                                                            <option value="active">Drive Created</option>
+                                                            <option value="eoi-released">EOI Released</option>
+                                                            <option value="data-shared">Data Shared</option>
+                                                            <option value="rounds-ongoing">Rounds Ongoing</option>
+                                                            <option value="completed">Completed</option>
+                                                        </select>
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                                                         <Link
