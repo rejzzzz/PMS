@@ -1,13 +1,5 @@
 import mongoose, { Document, Model } from "mongoose";
 
-export interface ICompanyContact {
-    name?: string;
-    designation?: string;
-    email?: string;
-    phone?: string;
-    isPrimary?: boolean;
-}
-
 export interface ICompany extends Document {
     name: string;
     website?: string;
@@ -16,7 +8,6 @@ export interface ICompany extends Document {
     description?: string;
     industry?: string;
     logo?: string;
-    contacts?: ICompanyContact[];
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -29,13 +20,6 @@ const CompanySchema = new mongoose.Schema<ICompany>({
     description: String,
     industry: String,
     logo: String,
-    contacts: [{
-        name: String,
-        designation: String,
-        email: String,
-        phone: String,
-        isPrimary: Boolean,
-    }],
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },
 });

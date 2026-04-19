@@ -14,7 +14,7 @@ const nextConfig = {
                 headers: [
                     {
                         key: "Content-Security-Policy",
-                        value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com; connect-src 'self' https://googleapis.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self';",
+                        value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com; connect-src 'self' http://localhost:3000 https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://googleapis.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:;",
                     },
                 ],
             },

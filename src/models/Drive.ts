@@ -21,7 +21,7 @@ export interface IEOI {
     jobDescription?: string;
     minimumCgpa?: number;
     maxBacklogs?: number;
-    batches: string[];
+    batches: number[];
     deadline: Date;
     formId: Types.ObjectId;
     headlineMessage?: string;
@@ -40,10 +40,10 @@ export interface IDrive extends Document {
     employmentType?: string;
     stipend?: string;
     ctc?: string;
-    batches: string[];
+    batches: number[];
     minCgpa?: number;
     maxBacklogs?: number;
-    status?: "active" | "completed";
+    status?: "active" | "eoi-released" | "data-shared" | "rounds-ongoing" | "completed";
     eoi?: IEOI;
     createdAt?: Date;
     updatedAt?: Date;
@@ -73,7 +73,7 @@ const EOISchema = new mongoose.Schema<IEOI>(
         jobDescription: String,
         minimumCgpa: Number,
         maxBacklogs: Number,
-        batches: { type: [String], required: true },
+        batches: { type: [Number], required: true },
         deadline: { type: Date, required: true },
         formId: {
             type: mongoose.Schema.Types.ObjectId,
@@ -102,10 +102,10 @@ const DriveSchema = new mongoose.Schema<IDrive>({
     employmentType: String,
     stipend: String,
     ctc: String,
-    batches: { type: [String], required: true },
+    batches: { type: [Number], required: true },
     minCgpa: Number,
     maxBacklogs: Number,
-    status: { type: String, enum: ["active", "completed"], default: "active" },
+    status: { type: String, enum: ["active", "eoi-released", "data-shared", "rounds-ongoing", "completed"], default: "active" },
     eoi: EOISchema,
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },

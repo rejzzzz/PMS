@@ -18,31 +18,39 @@ export async function POST(request: NextRequest) {
         await dbConnect();
         const data = await request.json();
 
-        // Search for an existing Company by name
-        let companyRecord = await Company.findOne({ name: data.companyName });
-        if (companyRecord) {
-            // Upsert changed fields
-            if (data.website) companyRecord.website = data.website;
-            if (data.linkedinUrl) companyRecord.linkedinUrl = data.linkedinUrl;
-            if (data.companyAddress)
-                companyRecord.address = data.companyAddress;
-            if (data.aboutCompany)
-                companyRecord.description = data.aboutCompany;
-            if (data.industry) companyRecord.industry = data.industry;
-            if (data.logo) companyRecord.logo = data.logo;
-            await companyRecord.save();
+        // If admin selected an existing company, use its ID directly
+        let companyRecord;
+        if (data.companyId) {
+            companyRecord = await Company.findById(data.companyId);
+            if (!companyRecord) {
+                return NextResponse.json(
+                    { success: false, message: "Selected company not found" },
+                    { status: 404 }
+                );
+            }
         } else {
-            // Create a new Company document
-            companyRecord = new Company({
-                name: data.companyName,
-                website: data.website,
-                linkedinUrl: data.linkedinUrl,
-                address: data.companyAddress,
-                description: data.aboutCompany,
-                industry: data.industry,
-                logo: data.logo,
-            });
-            await companyRecord.save();
+            // Find by name or create a new Company
+            companyRecord = await Company.findOne({ name: data.companyName });
+            if (companyRecord) {
+                if (data.website) companyRecord.website = data.website;
+                if (data.linkedinUrl) companyRecord.linkedinUrl = data.linkedinUrl;
+                if (data.companyAddress) companyRecord.address = data.companyAddress;
+                if (data.aboutCompany) companyRecord.description = data.aboutCompany;
+                if (data.industry) companyRecord.industry = data.industry;
+                if (data.logo) companyRecord.logo = data.logo;
+                await companyRecord.save();
+            } else {
+                companyRecord = new Company({
+                    name: data.companyName,
+                    website: data.website,
+                    linkedinUrl: data.linkedinUrl,
+                    address: data.companyAddress,
+                    description: data.aboutCompany,
+                    industry: data.industry,
+                    logo: data.logo,
+                });
+                await companyRecord.save();
+            }
         }
 
         // Create Drive without EOI

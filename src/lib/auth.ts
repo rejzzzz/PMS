@@ -1,67 +1,72 @@
 import { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 
+// Cache admin lookup results for a short TTL to avoid hitting DB on every JWT refresh
+const adminCache = new Map<string, { isAdmin: boolean; cachedAt: number }>();
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
+async function isEmailAdmin(email: string): Promise<boolean> {
+    const cached = adminCache.get(email);
+    if (cached && Date.now() - cached.cachedAt < CACHE_TTL_MS) {
+        return cached.isAdmin;
+    }
+
+    try {
+        const dbConnect = (await import("@/lib/dbConnect")).default;
+        const Admin = (await import("@/models/Admin")).default;
+
+        await dbConnect();
+        const admin = await Admin.findOne({ email });
+        const isAdmin = !!admin;
+
+        adminCache.set(email, { isAdmin, cachedAt: Date.now() });
+        return isAdmin;
+    } catch (error) {
+        console.error("Error checking admin status:", error);
+        // Return cached value on error if available (even if stale)
+        if (cached) return cached.isAdmin;
+        throw error;
+    }
+}
+
 export const authOptions: NextAuthOptions = {
     providers: [
         GoogleProvider({
-            clientId: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            clientId: process.env.GOOGLE_CLIENT_ID!,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
             allowDangerousEmailAccountLinking: true,
         }),
     ],
     callbacks: {
-        async signIn({ user, account, profile }: any) {
-            // Validate email domain
-            const email = (user.email || profile?.email || "").toLowerCase();
+        async signIn({ user, profile }: { user: { email?: string | null }; profile?: { email?: string } }) {
+            const email = (user.email ?? profile?.email ?? "").toLowerCase();
+            if (!email) return false;
 
             try {
-                const dbConnect = (await import("@/lib/dbConnect")).default;
-                const Admin = (await import("@/models/Admin")).default;
-
-                await dbConnect();
-                const isAdmin = await Admin.findOne({ email });
-
-                // Admin-only access
-                return !!isAdmin;
+                return await isEmailAdmin(email);
             } catch (error) {
                 console.error("Error during sign in:", error);
                 return false;
             }
         },
 
-        async jwt({ token, account, profile, user }: any) {
+        async jwt({ token, account, user, profile }: any) {
             // On initial sign-in, capture user info
             if (account && user) {
-                const email = (
-                    user.email ||
-                    profile?.email ||
-                    ""
-                ).toLowerCase();
-
+                const email = (user.email ?? profile?.email ?? "").toLowerCase();
                 token.email = email;
-                token.name = user.name || profile?.name;
-                token.picture = user.image || profile?.picture;
+                token.name = user.name ?? profile?.name;
+                token.picture = user.image ?? profile?.picture;
             }
 
-            // Always check admin status on every token refresh
-            // This ensures admins with @iiits.in emails get the correct role,
-            // and also picks up newly added/removed admins
+            // Check admin status — uses in-memory cache to avoid DB hit every refresh
             if (token.email) {
                 try {
-                    const dbConnect = (await import("@/lib/dbConnect")).default;
-                    const Admin = (await import("@/models/Admin")).default;
-
-                    await dbConnect();
-                    const isAdmin = await Admin.findOne({ email: token.email });
-
-                    if (isAdmin) {
-                        token.role = "admin";
-                    } else {
-                        token.role = "unauthorized";
-                    }
+                    const adminStatus = await isEmailAdmin(token.email as string);
+                    token.role = adminStatus ? "admin" : "unauthorized";
                 } catch (error) {
                     console.error("Error setting user role:", error);
-                    // On DB error, preserve previously determined role if available.
+                    // Preserve previously determined role on DB failure
                     if (!token.role) {
                         token.role = "unauthorized";
                     }
@@ -73,18 +78,15 @@ export const authOptions: NextAuthOptions = {
 
         async session({ session, token }: any) {
             if (session.user) {
-                session.user.role = token.role || "unauthorized";
+                session.user.role = token.role ?? "unauthorized";
                 session.user.id = token.sub;
             }
             return session;
         },
 
         async redirect({ url, baseUrl }: { url: string; baseUrl: string }) {
-            // If the url is relative, prefix it with the base url
             if (url.startsWith("/")) return `${baseUrl}${url}`;
-            // If the url is on the same origin, allow it
             if (new URL(url).origin === baseUrl) return url;
-            // Default to /admin for authenticated users
             return `${baseUrl}/admin`;
         },
     },
