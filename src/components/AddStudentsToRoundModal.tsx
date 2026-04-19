@@ -13,16 +13,34 @@ export default function AddStudentsToRoundModal({
   const [students, setStudents] = useState([]);
   const [selectedStudents, setSelectedStudents] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [filters, setFilters] = useState({
+      branch: "",
+      batch: "",
+  });
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [addingStudents, setAddingStudents] = useState(false);
+  const [batches, setBatches] = useState([]);
 
   useEffect(() => {
     if (isOpen) {
+      fetchBatches();
       fetchStudents();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, page, searchTerm]);
+  }, [isOpen, page, filters, searchTerm]);
+
+  const fetchBatches = async () => {
+    try {
+        const res = await fetch("/api/students?batches=true");
+        const data = await res.json();
+        if (data.success) {
+            setBatches(data.data);
+        }
+    } catch (error) {
+        console.error("Error fetching batches:", error);
+    }
+  };
 
   const fetchStudents = async () => {
     try {
@@ -31,9 +49,11 @@ export default function AddStudentsToRoundModal({
       // Build query parameters for student search
       const queryParams = new URLSearchParams({
         page: page.toString(),
-        limit: "50",
+        limit: "500", // Allow large bulk selects
         search: searchTerm,
-        placementOpted: "true"
+        placementOpted: "true",
+        ...(filters.branch && { branch: filters.branch }),
+        ...(filters.batch && { batch: filters.batch })
       });
 
       const response = await fetch(`/api/students?${queryParams}`);
@@ -86,7 +106,7 @@ export default function AddStudentsToRoundModal({
     try {
       setAddingStudents(true);
 
-      const response = await fetch(`/api/recruitment/${processId}/rounds/${roundId}/add-students`, {
+      const response = await fetch(`/api/recruitment/${processId}/rounds/${roundId}/students`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ studentIds: selectedStudents })
@@ -129,20 +149,49 @@ export default function AddStudentsToRoundModal({
         </div>
 
         <form onSubmit={handleSearch} className="mb-4">
-          <div className="flex items-center">
-            <input
-              type="text"
-              placeholder="Search by name, email or roll number..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700 dark:text-white mr-2"
-            />
-            <button
-              type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-md"
-            >
-              Search
-            </button>
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div className="md:col-span-2">
+              <input
+                type="text"
+                placeholder="Search by name, email or roll no..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700 dark:text-white"
+              />
+            </div>
+            <div>
+              <select
+                  value={filters.batch}
+                  onChange={(e) => setFilters({ ...filters, batch: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700 dark:text-white"
+              >
+                  <option value="">All Batches</option>
+                  {batches.map((b) => (
+                      <option key={b} value={b}>{b}</option>
+                  ))}
+              </select>
+            </div>
+            <div>
+              <select
+                  value={filters.branch}
+                  onChange={(e) => setFilters({ ...filters, branch: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700 dark:text-white"
+              >
+                  <option value="">All Branches</option>
+                  <option value="CSE">CSE</option>
+                  <option value="ECE">ECE</option>
+                  <option value="CSD">CSD</option>
+                  <option value="AI/DS">AI/DS</option>
+              </select>
+            </div>
+            <div>
+              <button
+                type="submit"
+                className="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+              >
+                Search
+              </button>
+            </div>
           </div>
         </form>
 

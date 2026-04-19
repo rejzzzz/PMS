@@ -89,58 +89,64 @@ export async function PATCH(
             );
         }
 
-        if (body.companyName !== undefined) company.name = body.companyName;
-        if (body.website !== undefined) company.website = body.website;
-        if (body.linkedinUrl !== undefined)
-            company.linkedinUrl = body.linkedinUrl;
-        if (body.companyAddress !== undefined)
-            company.address = body.companyAddress;
-        if (body.aboutCompany !== undefined)
-            company.description = body.aboutCompany;
-        await company.save();
+        const companyUpdate: Record<string, unknown> = {};
+        if (body.companyName !== undefined) companyUpdate.name = body.companyName;
+        if (body.website !== undefined) companyUpdate.website = body.website;
+        if (body.linkedinUrl !== undefined) companyUpdate.linkedinUrl = body.linkedinUrl;
+        if (body.companyAddress !== undefined) companyUpdate.address = body.companyAddress;
+        if (body.aboutCompany !== undefined) companyUpdate.description = body.aboutCompany;
 
-        if (body.jobTitle !== undefined) drive.jobTitle = body.jobTitle;
-        if (body.type !== undefined) drive.type = body.type;
-        if (body.employmentType !== undefined)
-            drive.employmentType = body.employmentType;
-        if (body.stipend !== undefined) drive.stipend = body.stipend;
-        if (body.ctc !== undefined) drive.ctc = body.ctc;
-        if (body.minCgpa !== undefined) drive.minCgpa = body.minCgpa;
-        if (body.maxBacklogs !== undefined) drive.maxBacklogs = body.maxBacklogs;
-        if (body.batches !== undefined) drive.batches = body.batches;
-        if (body.status !== undefined) drive.status = body.status;
-
-        if (drive.eoi) {
-            if (body.jobTitle !== undefined) drive.eoi.jobTitle = body.jobTitle;
-            if (body.type !== undefined) drive.eoi.type = body.type;
-            if (body.employmentType !== undefined)
-                drive.eoi.employmentType = body.employmentType;
-            if (body.stipend !== undefined) drive.eoi.stipend = body.stipend;
-            if (body.ctc !== undefined) drive.eoi.ctc = body.ctc;
-            if (body.minCgpa !== undefined) drive.eoi.minimumCgpa = body.minCgpa;
-            if (body.maxBacklogs !== undefined)
-                drive.eoi.maxBacklogs = body.maxBacklogs;
-            if (body.batches !== undefined) drive.eoi.batches = body.batches;
-
-            drive.eoi.company = {
-                name: company.name,
-                website: company.website,
-                linkedinUrl: company.linkedinUrl,
-                address: company.address,
-                description: company.description,
-                industry: company.industry,
-                logo: company.logo,
-            };
+        if (Object.keys(companyUpdate).length > 0) {
+            await Company.findByIdAndUpdate(company._id, { $set: companyUpdate });
+            // Refresh company object so local reference has latest data for eoi
+            Object.assign(company, companyUpdate);
         }
 
-        drive.updatedAt = new Date();
-        await drive.save();
-        await drive.populate("company");
+        const driveUpdate: Record<string, unknown> = { updatedAt: new Date() };
+        if (body.jobTitle !== undefined) driveUpdate.jobTitle = body.jobTitle;
+        if (body.type !== undefined) driveUpdate.type = body.type;
+        if (body.employmentType !== undefined) driveUpdate.employmentType = body.employmentType;
+        if (body.stipend !== undefined) driveUpdate.stipend = body.stipend;
+        if (body.ctc !== undefined) driveUpdate.ctc = body.ctc;
+        if (body.minCgpa !== undefined) driveUpdate.minCgpa = body.minCgpa;
+        if (body.maxBacklogs !== undefined) driveUpdate.maxBacklogs = body.maxBacklogs;
+        if (body.batches !== undefined) driveUpdate.batches = body.batches;
+        if (body.status !== undefined) driveUpdate.status = body.status;
+
+        // Note: we check if drive.eoi OR drive.get("eoi") exists
+        const oldDrive = await Drive.findById(id);
+        if (oldDrive && oldDrive.eoi) {
+            if (body.jobTitle !== undefined) driveUpdate["eoi.jobTitle"] = body.jobTitle;
+            if (body.type !== undefined) driveUpdate["eoi.type"] = body.type;
+            if (body.employmentType !== undefined) driveUpdate["eoi.employmentType"] = body.employmentType;
+            if (body.stipend !== undefined) driveUpdate["eoi.stipend"] = body.stipend;
+            if (body.ctc !== undefined) driveUpdate["eoi.ctc"] = body.ctc;
+            if (body.minCgpa !== undefined) driveUpdate["eoi.minimumCgpa"] = body.minCgpa;
+            if (body.maxBacklogs !== undefined) driveUpdate["eoi.maxBacklogs"] = body.maxBacklogs;
+            if (body.batches !== undefined) driveUpdate["eoi.batches"] = body.batches;
+
+            // Update company snapshot inside eoi
+            if (Object.keys(companyUpdate).length > 0) {
+                driveUpdate["eoi.company.name"] = company.name;
+                driveUpdate["eoi.company.website"] = company.website;
+                driveUpdate["eoi.company.linkedinUrl"] = company.linkedinUrl;
+                driveUpdate["eoi.company.address"] = company.address;
+                driveUpdate["eoi.company.description"] = company.description;
+                driveUpdate["eoi.company.industry"] = company.industry;
+                driveUpdate["eoi.company.logo"] = company.logo;
+            }
+        }
+
+        const updatedDrive = await Drive.findByIdAndUpdate(
+            id,
+            { $set: driveUpdate },
+            { new: true, runValidators: false }
+        ).populate("company");
 
         return NextResponse.json({
             success: true,
             message: "Drive updated successfully",
-            data: drive,
+            data: updatedDrive,
         });
     } catch (error) {
         return NextResponse.json(

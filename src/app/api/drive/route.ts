@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
             minCgpa: data.minCgpa,
             maxBacklogs: data.maxBacklogs,
             batches: data.batches,
-            status: "active",
+            status: "drive-created",
         });
         await drive.save();
 
@@ -160,7 +160,7 @@ export async function GET() {
 
             const hasEOI = !!drive.eoi;
             const recruitmentStarted = !!process;
-            const isCompleted = drive.status === "completed";
+            const isCompleted = drive.status === "drive-completed";
 
             let currentStageKey = "driveCreated";
             if (isCompleted) currentStageKey = "completed";
@@ -184,6 +184,7 @@ export async function GET() {
                     },
                     recruitment: {
                         started: recruitmentStarted,
+                        processId: process ? process._id.toString() : null,
                         roundsSummary: {
                             ...roundsSummary,
                             total: rounds.length,

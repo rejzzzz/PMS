@@ -18,7 +18,7 @@ export default function AddRoundModal({ isOpen, onClose, onSubmit }) {
         scheduledAt: "",
         location: "",
         platform: "",
-        roundType: "", // Add roundType to initial form data
+        type: "",
     };
 
     const [formData, setFormData] = useState(initialFormData);
@@ -150,8 +150,8 @@ export default function AddRoundModal({ isOpen, onClose, onSubmit }) {
                                     Round Type
                                 </label>
                                 <select
-                                    name="roundType"
-                                    value={formData.roundType}
+                                    name="type"
+                                    value={formData.type}
                                     onChange={handleChange}
                                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                                 >

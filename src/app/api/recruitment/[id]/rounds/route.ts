@@ -1,38 +1,116 @@
-// src/app/api/recruitment/[id]/rounds/route.js
-import { NextResponse } from "next/server";
+// src/app/api/recruitment/[id]/rounds/route.ts
+import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
-import { requireAdmin } from "@/lib/apiAuth";
+import {
+    requireAdmin,
+    isValidObjectId,
+    invalidIdResponse,
+    safeErrorMessage,
+} from "@/lib/apiAuth";
 
-// Change from PUT to POST to match your client code
-export async function POST(request, { params }) {
+const ALLOWED_ROUND_TYPES = new Set([
+    "resume",
+    "oa",
+    "technical",
+    "hr",
+    "final",
+    "custom",
+]);
+
+type RoundCreatePayload = {
+    name?: string;
+    description?: string;
+    scheduledAt?: string;
+    location?: string;
+    type?: string;
+    roundType?: string;
+};
+
+export async function POST(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> },
+) {
     try {
         const auth = await requireAdmin();
         if (auth.error) return auth.error;
 
         await dbConnect();
 
-        const id = params.id;
-        const roundData = await request.json();
+        const { id } = await params;
+        if (!isValidObjectId(id)) return invalidIdResponse("Process ID");
 
-        // Validate required fields
-        if (!roundData.name) {
+        const payload = (await request.json()) as RoundCreatePayload;
+        const name = typeof payload.name === "string" ? payload.name.trim() : "";
+
+        if (!name) {
             return NextResponse.json(
                 { success: false, message: "Round name is required" },
-                { status: 400 }
+                { status: 400 },
             );
+        }
+
+        const resolvedTypeRaw =
+            typeof payload.type === "string" && payload.type.trim().length > 0
+                ? payload.type.trim()
+                : typeof payload.roundType === "string" &&
+                    payload.roundType.trim().length > 0
+                  ? payload.roundType.trim()
+                  : "custom";
+
+        if (!ALLOWED_ROUND_TYPES.has(resolvedTypeRaw)) {
+            return NextResponse.json(
+                { success: false, message: `Invalid round type: ${resolvedTypeRaw}` },
+                { status: 400 },
+            );
+        }
+
+        const newRound: Record<string, unknown> = {
+            name,
+            type: resolvedTypeRaw,
+            status: "pending",
+        };
+
+        if (
+            typeof payload.description === "string" &&
+            payload.description.trim().length > 0
+        ) {
+            newRound.description = payload.description.trim();
+        }
+
+        if (
+            typeof payload.location === "string" &&
+            payload.location.trim().length > 0
+        ) {
+            newRound.location = payload.location.trim();
+        }
+
+        if (
+            typeof payload.scheduledAt === "string" &&
+            payload.scheduledAt.trim().length > 0
+        ) {
+            const parsedDate = new Date(payload.scheduledAt);
+            if (Number.isNaN(parsedDate.getTime())) {
+                return NextResponse.json(
+                    {
+                        success: false,
+                        message: "Invalid scheduled date",
+                    },
+                    { status: 400 },
+                );
+            }
+            newRound.scheduledAt = parsedDate;
         }
 
         const process = await RecruitmentProcess.findById(id);
         if (!process) {
             return NextResponse.json(
                 { success: false, message: "Process not found" },
-                { status: 404 }
+                { status: 404 },
             );
         }
 
-        // Add the new round
-        process.rounds.push(roundData);
+        process.rounds.push(newRound as any);
         await process.save();
 
         return NextResponse.json(
@@ -41,16 +119,15 @@ export async function POST(request, { params }) {
                 message: "Round added successfully",
                 data: process.rounds[process.rounds.length - 1],
             },
-            { status: 201 }
+            { status: 201 },
         );
-    } catch (error) {
+    } catch (error: unknown) {
         return NextResponse.json(
             {
                 success: false,
-                message: "Error adding round",
-                error: error.message,
+                message: safeErrorMessage(error),
             },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }

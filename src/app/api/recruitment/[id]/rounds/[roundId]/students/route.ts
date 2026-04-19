@@ -3,6 +3,55 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
 import { requireAdmin, isValidObjectId, invalidIdResponse, safeErrorMessage } from "@/lib/apiAuth";
+import { addStudentsToRound } from "@/lib/recruitmentStudents";
+
+const ALLOWED_STUDENT_STATUSES = new Set([
+    "pending",
+    "shortlisted",
+    "rejected",
+    "selected",
+    "no-show",
+]);
+
+export async function POST(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string; roundId: string }> }
+) {
+    try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
+        await dbConnect();
+
+        const { id, roundId } = await params;
+        const { studentIds } = await request.json();
+
+        const result = await addStudentsToRound({
+            processId: id,
+            roundId,
+            studentIds,
+        });
+
+        if (!result.success) {
+            return NextResponse.json(
+                { success: false, message: result.message },
+                { status: result.status },
+            );
+        }
+
+        return NextResponse.json({
+            success: true,
+            message: `Added ${result.addedCount} students to the round`,
+            data: { addedCount: result.addedCount },
+        });
+    } catch (error: unknown) {
+        console.error("Error adding students:", error);
+        return NextResponse.json(
+            { success: false, message: safeErrorMessage(error) },
+            { status: 500 }
+        );
+    }
+}
 
 export async function PUT(
     request: NextRequest,
@@ -25,6 +74,21 @@ export async function PUT(
                 { success: false, message: "Students array is required" },
                 { status: 400 }
             );
+        }
+
+        for (const updatedStudent of students) {
+            if (
+                updatedStudent?.status !== undefined &&
+                !ALLOWED_STUDENT_STATUSES.has(updatedStudent.status)
+            ) {
+                return NextResponse.json(
+                    {
+                        success: false,
+                        message: `Invalid student status: ${updatedStudent.status}`,
+                    },
+                    { status: 400 }
+                );
+            }
         }
 
         // Find the recruitment process

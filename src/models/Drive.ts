@@ -43,7 +43,7 @@ export interface IDrive extends Document {
     batches: number[];
     minCgpa?: number;
     maxBacklogs?: number;
-    status?: "active" | "eoi-released" | "data-shared" | "rounds-ongoing" | "completed";
+    status?: "drive-created" | "eoi-released" | "data-shared" | "rounds-started" | "drive-completed";
     eoi?: IEOI;
     createdAt?: Date;
     updatedAt?: Date;
@@ -105,7 +105,7 @@ const DriveSchema = new mongoose.Schema<IDrive>({
     batches: { type: [Number], required: true },
     minCgpa: Number,
     maxBacklogs: Number,
-    status: { type: String, enum: ["active", "eoi-released", "data-shared", "rounds-ongoing", "completed"], default: "active" },
+    status: { type: String, enum: ["drive-created", "eoi-released", "data-shared", "rounds-started", "drive-completed"], default: "drive-created" },
     eoi: EOISchema,
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },

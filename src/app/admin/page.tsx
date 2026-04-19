@@ -55,13 +55,13 @@ export default function AdminDashboard() {
                 if (driveData.success && driveData.data) {
                     const allDrives = driveData.data;
                     const visibleDrives = showingActive
-                        ? allDrives.filter((p) => p.status === "active")
+                        ? allDrives.filter((p) => p.status !== "drive-completed")
                         : allDrives;
                     setProcesses(visibleDrives);
                     setStats((prev) => ({
                         ...prev,
                         activeProcesses: allDrives.filter(
-                            (p) => p.status === "active",
+                            (p) => p.status !== "drive-completed",
                         ).length,
                     }));
                 }
@@ -233,13 +233,13 @@ export default function AdminDashboard() {
                 if (driveData.success && driveData.data) {
                     const allDrives = driveData.data;
                     const visibleDrives = showingActive
-                        ? allDrives.filter((p: any) => p.status !== "completed")
+                        ? allDrives.filter((p: any) => p.status !== "drive-completed")
                         : allDrives;
                     setProcesses(visibleDrives);
                     setStats((prev) => ({
                         ...prev,
                         activeProcesses: allDrives.filter(
-                            (p: any) => p.status !== "completed",
+                            (p: any) => p.status !== "drive-completed",
                         ).length,
                     }));
                 }
@@ -360,10 +360,7 @@ export default function AdminDashboard() {
                                     No active recruitment drives found.
                                 </p>
                                 <button
-                                    onClick={() => {
-                                        setShowCreateForm(true);
-                                        setCreateError("");
-                                    }}
+                                    onClick={() => setDrawerOpen(true)}
                                     className="inline-block mt-4 px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition-colors"
                                 >
                                     Create Drive
@@ -500,26 +497,26 @@ export default function AdminDashboard() {
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <select
-                                                            value={process.status || "active"}
+                                                            value={process.status || "drive-created"}
                                                             onChange={(e) => handleStatusChange(process._id, e.target.value)}
                                                             className={`text-xs font-medium rounded px-2.5 py-1 border-0 focus:ring-2 focus:ring-blue-500 cursor-pointer ${
-                                                                process.status === "completed" ? "bg-gray-100 text-gray-800" :
+                                                                process.status === "drive-completed" ? "bg-gray-100 text-gray-800" :
                                                                 process.status === "eoi-released" ? "bg-blue-100 text-blue-800" :
                                                                 process.status === "data-shared" ? "bg-yellow-100 text-yellow-800" :
-                                                                process.status === "rounds-ongoing" ? "bg-purple-100 text-purple-800" :
+                                                                process.status === "rounds-started" ? "bg-purple-100 text-purple-800" :
                                                                 "bg-green-100 text-green-800"
                                                             }`}
                                                         >
-                                                            <option value="active">Drive Created</option>
+                                                            <option value="drive-created">Drive Created</option>
                                                             <option value="eoi-released">EOI Released</option>
                                                             <option value="data-shared">Data Shared</option>
-                                                            <option value="rounds-ongoing">Rounds Ongoing</option>
-                                                            <option value="completed">Completed</option>
+                                                            <option value="rounds-started">Rounds Started</option>
+                                                            <option value="drive-completed">Drive Completed</option>
                                                         </select>
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                                                         <Link
-                                                            href={`/admin/drives/${process._id}`}
+                                                            href={`/admin/drive/${process._id}`}
                                                             className="text-indigo-600 hover:text-indigo-800"
                                                         >
                                                             View Drive

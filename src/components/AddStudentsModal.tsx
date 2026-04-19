@@ -22,15 +22,18 @@ export default function AddStudentsModal({
     const [searchTerm, setSearchTerm] = useState("");
     const [filters, setFilters] = useState({
         branch: "",
+        batch: "",
         minimumCgpa: 5.0,
         placementOpted: true,
     });
     const [addingStudents, setAddingStudents] = useState(false);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [batches, setBatches] = useState<number[]>([]);
 
     useEffect(() => {
         if (isOpen) {
+            fetchBatches();
             fetchStudents();
         } else {
             setSelectedStudents([]);
@@ -39,6 +42,18 @@ export default function AddStudentsModal({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen, page, filters]);
 
+    const fetchBatches = async () => {
+        try {
+            const res = await fetch("/api/students?batches=true");
+            const data = await res.json();
+            if (data.success) {
+                setBatches(data.data);
+            }
+        } catch (error) {
+            console.error("Error fetching batches:", error);
+        }
+    };
+
     const fetchStudents = async () => {
         try {
             setLoading(true);
@@ -46,9 +61,10 @@ export default function AddStudentsModal({
             // Build query parameters
             const queryParams = new URLSearchParams({
                 page: String(page),
-                limit: "50",
+                limit: "500",
                 search: searchTerm,
                 branch: filters.branch,
+                batch: filters.batch,
                 minimumCgpa: String(filters.minimumCgpa),
                 placementOpted: String(filters.placementOpted),
             });
@@ -104,7 +120,7 @@ export default function AddStudentsModal({
             setAddingStudents(true);
 
             const response = await fetch(
-                `/api/recruitment/${processId}/rounds/${roundId}/add-students`,
+                `/api/recruitment/${processId}/rounds/${roundId}/students`,
                 {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -161,7 +177,7 @@ export default function AddStudentsModal({
                 </div>
 
                 <form onSubmit={handleSearch} className="mb-4">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                         <div className="md:col-span-2">
                             <input
                                 type="text"
@@ -170,6 +186,26 @@ export default function AddStudentsModal({
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md w-full dark:bg-gray-700 dark:text-white"
                             />
+                        </div>
+
+                        <div>
+                            <select
+                                value={filters.batch}
+                                onChange={(e) =>
+                                    setFilters({
+                                        ...filters,
+                                        batch: e.target.value,
+                                    })
+                                }
+                                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md w-full dark:bg-gray-700 dark:text-white"
+                            >
+                                <option value="">All Batches</option>
+                                {batches.map((b) => (
+                                    <option key={b} value={b}>
+                                        {b}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
 
                         <div>
@@ -187,6 +223,7 @@ export default function AddStudentsModal({
                                 <option value="CSE">CSE</option>
                                 <option value="ECE">ECE</option>
                                 <option value="CSD">CSD</option>
+                                <option value="AI/DS">AI/DS</option>
                             </select>
                         </div>
 
