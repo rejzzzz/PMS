@@ -198,14 +198,7 @@ export default function AddStudentModal({
         const errors: Partial<Record<keyof StudentForm, string>> = {};
 
         // Validate all required fields and formats
-        const requiredFields = [
-            "name",
-            "rollNumber",
-            "branch",
-            "email",
-            "passingOutYear",
-            "cgpa",
-        ];
+        const requiredFields = ["name", "rollNumber", "email"];
         requiredFields.forEach((field) => {
             if (!formData[field]) {
                 errors[field] = "This field is required";
@@ -237,9 +230,18 @@ export default function AddStudentModal({
         // Format data for submission
         const dataToSubmit = {
             ...formData,
-            cgpa: parseFloat(String(formData.cgpa)),
-            backlogs: parseInt(String(formData.backlogs)),
-            passingOutYear: parseInt(String(formData.passingOutYear)),
+            cgpa:
+                formData.cgpa === "" || formData.cgpa === null || formData.cgpa === undefined
+                    ? undefined
+                    : parseFloat(String(formData.cgpa)),
+            backlogs:
+                formData.backlogs === "" || formData.backlogs === null || formData.backlogs === undefined
+                    ? undefined
+                    : parseInt(String(formData.backlogs)),
+            passingOutYear:
+                formData.passingOutYear === "" || formData.passingOutYear === null || formData.passingOutYear === undefined
+                    ? undefined
+                    : parseInt(String(formData.passingOutYear)),
             placementOpted: boolField(formData.placementOpted),
             slpOnly: boolField(formData.slpOnly),
             slpFte: boolField(formData.slpFte),
@@ -371,14 +373,13 @@ export default function AddStudentModal({
                                     : "text-gray-700 dark:text-gray-300"
                                     }`}
                             >
-                                Branch <span className="text-red-500">*</span>
+                                Branch
                             </label>
                             <select
                                 name="branch"
                                 id="branch"
                                 value={formData.branch}
                                 onChange={handleChange}
-                                required
                                 className={getInputClasses("branch")}
                                 disabled={isSubmitting}
                             >
@@ -432,8 +433,7 @@ export default function AddStudentModal({
                                     : "text-gray-700 dark:text-gray-300"
                                     }`}
                             >
-                                Passing Out Year{" "}
-                                <span className="text-red-500">*</span>
+                                Passing Out Year
                             </label>
                             <input
                                 type="number"
@@ -441,7 +441,6 @@ export default function AddStudentModal({
                                 id="passingOutYear"
                                 value={formData.passingOutYear}
                                 onChange={handleChange}
-                                required
                                 min="2000"
                                 max="2100"
                                 className={getInputClasses("passingOutYear")}
@@ -462,7 +461,7 @@ export default function AddStudentModal({
                                     : "text-gray-700 dark:text-gray-300"
                                     }`}
                             >
-                                CGPA <span className="text-red-500">*</span>
+                                CGPA
                             </label>
                             <input
                                 type="number"
@@ -473,7 +472,6 @@ export default function AddStudentModal({
                                 id="cgpa"
                                 value={formData.cgpa}
                                 onChange={handleChange}
-                                required
                                 className={getInputClasses("cgpa")}
                                 disabled={isSubmitting}
                             />
@@ -519,8 +517,7 @@ export default function AddStudentModal({
                                     : "text-gray-700 dark:text-gray-300"
                                     }`}
                             >
-                                Mobile Number{" "}
-                                <span className="text-red-500">*</span>
+                                Mobile Number
                             </label>
                             <input
                                 type="tel"
@@ -528,7 +525,6 @@ export default function AddStudentModal({
                                 id="mobile"
                                 value={formData.mobile}
                                 onChange={handleChange}
-                                required
                                 pattern="[6-9]\d{9}"
                                 title="Please enter a valid 10-digit Indian mobile number"
                                 placeholder="e.g. 9876543210"

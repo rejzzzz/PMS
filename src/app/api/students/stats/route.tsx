@@ -20,12 +20,29 @@ export async function GET() {
         const percentage =
             totalStudents > 0 ? (placedStudents / totalStudents) * 100 : 0;
 
+        // Average CTC for students where CTC is available (> 0)
+        const ctcStats = await Student.aggregate([
+            {
+                $match: {
+                    ctc: { $type: "number", $gt: 0 },
+                },
+            },
+            {
+                $group: {
+                    _id: null,
+                    averageCtc: { $avg: "$ctc" },
+                },
+            },
+        ]);
+        const averageCtc = ctcStats[0]?.averageCtc || 0;
+
         return NextResponse.json({
             success: true,
             data: {
                 total: totalStudents,
                 placed: placedStudents,
                 percentage: percentage,
+                averageCtc,
             },
         });
     } catch (error: unknown) {

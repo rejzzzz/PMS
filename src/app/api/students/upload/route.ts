@@ -5,25 +5,21 @@ import { requireAdmin, safeErrorMessage } from "@/lib/apiAuth";
 
 /**
  * Expected CSV columns (header row must match these names exactly):
- *   rollNumber, name, passingOutYear, branch, gender, caste,
- *   cgpa, backlogs, mobile, email
+ *   rollNumber, name, email
  *
  * Optional columns (will be set to defaults if missing):
+ *   passingOutYear, branch, gender, cgpa, backlogs, mobile,
  *   placementOpted, eligibilityStatus, attendance
  */
 
 const REQUIRED_COLUMNS = [
     "rollNumber",
     "name",
-    "passingOutYear",
-    "branch",
-    "cgpa",
-    "mobile",
     "email",
 ];
 
 const ALL_COLUMNS = [
-    "rollNumber", "name", "passingOutYear", "branch", "gender", "caste",
+    "rollNumber", "name", "passingOutYear", "branch", "gender",
     "cgpa", "backlogs", "mobile", "email", "placementOpted",
     "eligibilityStatus", "attendance",
 ];

@@ -13,6 +13,7 @@ export default function AddStudentsToRoundModal({
   const [students, setStudents] = useState([]);
   const [selectedStudents, setSelectedStudents] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
   const [filters, setFilters] = useState({
       branch: "",
       batch: "",
@@ -28,7 +29,19 @@ export default function AddStudentsToRoundModal({
       fetchStudents();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, page, filters, searchTerm]);
+  }, [isOpen, page, filters, appliedSearch]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const timeoutId = setTimeout(() => {
+      if (page !== 1) {
+        setPage(1);
+      }
+      setAppliedSearch(searchTerm.trim());
+    }, 250);
+
+    return () => clearTimeout(timeoutId);
+  }, [searchTerm, isOpen, page]);
 
   const fetchBatches = async () => {
     try {
@@ -50,7 +63,7 @@ export default function AddStudentsToRoundModal({
       const queryParams = new URLSearchParams({
         page: page.toString(),
         limit: "500", // Allow large bulk selects
-        search: searchTerm,
+        search: appliedSearch,
         placementOpted: "true",
         ...(filters.branch && { branch: filters.branch }),
         ...(filters.batch && { batch: filters.batch })
@@ -71,12 +84,6 @@ export default function AddStudentsToRoundModal({
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    setPage(1);
-    fetchStudents();
   };
 
   const toggleStudentSelection = (studentId) => {
@@ -133,7 +140,7 @@ export default function AddStudentsToRoundModal({
 
   return (
     <div className="fixed inset-0 bg-[#000]/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-4xl max-h-[90vh] overflow-auto">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-4xl max-h-[90vh] flex flex-col">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-200">
             Add Students to Round
@@ -148,7 +155,7 @@ export default function AddStudentsToRoundModal({
           </button>
         </div>
 
-        <form onSubmit={handleSearch} className="mb-4">
+        <div className="mb-4">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div className="md:col-span-2">
               <input
@@ -184,23 +191,19 @@ export default function AddStudentsToRoundModal({
                   <option value="AI/DS">AI/DS</option>
               </select>
             </div>
-            <div>
-              <button
-                type="submit"
-                className="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-              >
-                Search
-              </button>
+            <div className="md:col-span-1 flex items-center text-sm text-gray-500 dark:text-gray-400">
+              Auto search
             </div>
           </div>
-        </form>
+        </div>
 
-        {loading ? (
-          <div className="animate-pulse p-6 bg-gray-100 dark:bg-gray-700 rounded-lg">
-            Loading students...
-          </div>
-        ) : (
-          <>
+        <div className="min-h-[420px] flex-1 overflow-hidden">
+          {loading ? (
+            <div className="animate-pulse p-6 bg-gray-100 dark:bg-gray-700 rounded-lg">
+              Loading students...
+            </div>
+          ) : (
+            <>
             <div className="mb-2 flex justify-between items-center">
               <span className="text-sm text-gray-500">
                 {students.length} students found
@@ -218,7 +221,7 @@ export default function AddStudentsToRoundModal({
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto overflow-y-auto max-h-[42vh] border border-gray-200 dark:border-gray-700 rounded-lg">
               <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead className="bg-gray-50 dark:bg-gray-700">
                   <tr>
@@ -299,10 +302,15 @@ export default function AddStudentsToRoundModal({
                 </button>
               </div>
             )}
-          </>
-        )}
+            </>
+          )}
+        </div>
 
-        <div className="mt-4 flex justify-end space-x-2">
+        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 sticky bottom-0 flex justify-between items-center space-x-2">
+          <span className="text-sm text-gray-600 dark:text-gray-300">
+            {selectedStudents.length} student(s) selected
+          </span>
+          <div className="flex space-x-2">
           <button
             onClick={onClose}
             className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-md"
@@ -314,8 +322,9 @@ export default function AddStudentsToRoundModal({
             disabled={selectedStudents.length === 0 || addingStudents}
             className="px-4 py-2 bg-blue-600 text-white rounded-md disabled:opacity-50"
           >
-            {addingStudents ? "Adding..." : "Add Selected Students"}
+            {addingStudents ? "Adding..." : "Complete Selection"}
           </button>
+          </div>
         </div>
       </div>
     </div>

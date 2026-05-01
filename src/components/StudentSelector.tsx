@@ -3,12 +3,13 @@ import { useState } from "react";
 
 export default function StudentSelector({ students, onSelectStudent }) {
     const [searchTerm, setSearchTerm] = useState("");
+    const normalizedSearch = searchTerm.toLowerCase();
 
     // Filter students based on search term
     const filteredStudents = students.filter(
         (student) =>
-            student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            student.rollNumber.toLowerCase().includes(searchTerm.toLowerCase())
+            (student.name || "").toLowerCase().includes(normalizedSearch) ||
+            (student.rollNumber || "").toLowerCase().includes(normalizedSearch)
     );
 
     return (
@@ -58,10 +59,10 @@ export default function StudentSelector({ students, onSelectStudent }) {
                                         {student.name}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                                        {student.branch}
+                                        {student.branch || "N/A"}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                                        {student.cgpa.toFixed(2)}
+                                        {typeof student.cgpa === "number" ? student.cgpa.toFixed(2) : "N/A"}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                         <button

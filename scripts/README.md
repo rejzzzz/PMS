@@ -46,7 +46,7 @@ npm run seed:students
 
 **Fields Populated:**
 
-- Personal: name, gender, caste, mobile, email
+- Personal: name, gender, mobile, email
 - Academic: branch (CSE/ECE/AI-DS), CGPA (5.5-10.0), backlogs, attendance
 - Eligibility: placement opted, eligibility status, attendance
 - Placement: placed status, CTC (3.5-45 LPA), stipend, offers
@@ -160,7 +160,7 @@ After running `npm run seed:all`, you'll have:
 - **Realistic placement data** with varying CTCs
 - **Multiple offers** for ~25% of placed students
 - **Internship and full-time** placements
-- **Diverse demographics** (gender, caste, branches)
+- **Diverse demographics** (gender, branches)
 
 ## Notes
 

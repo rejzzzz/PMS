@@ -16,7 +16,6 @@ interface FilterState {
     maxCgpa: string;
     maxBacklogs: string;
     genders: string[];
-    castes: string[];
     placementOpted: string;
     eligibilityStatus: string;
     minAttendance: string;
@@ -45,7 +44,6 @@ const initialFilters: FilterState = {
     maxCgpa: "",
     maxBacklogs: "",
     genders: [],
-    castes: [],
     placementOpted: "",
     eligibilityStatus: "",
     minAttendance: "",
@@ -124,8 +122,6 @@ export default function StudentsPage() {
                 params.append("maxBacklogs", appliedFilters.maxBacklogs);
             if (appliedFilters.genders.length > 0)
                 params.append("genders", appliedFilters.genders.join(","));
-            if (appliedFilters.castes.length > 0)
-                params.append("castes", appliedFilters.castes.join(","));
             if (appliedFilters.placementOpted)
                 params.append("placementOpted", appliedFilters.placementOpted);
             if (

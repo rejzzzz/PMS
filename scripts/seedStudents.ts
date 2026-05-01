@@ -150,7 +150,6 @@ const lastNames = [
 
 const branches = ["CSE", "ECE", "AI/DS"] as const;
 const genders = ["Male", "Female", "Other"] as const;
-const castes = ["General", "OBC", "SC", "ST", "EWS"];
 const eligibilityStatuses = ["Yes", "No", ""] as const;
 const onOffStatuses = ["On Campus", "Off Campus", ""] as const;
 
@@ -198,7 +197,6 @@ function generateStudent(index: number, year: number, companies: any[]) {
         passingOutYear: year + 4,
         branch,
         gender,
-        caste: randomElement(castes),
         cgpa,
         backlogs,
         mobile,

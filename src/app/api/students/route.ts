@@ -67,11 +67,7 @@ export async function GET(request: NextRequest) {
             query.gender = { $in: genderArray };
         }
 
-        const castes = searchParams.get("castes");
-        if (castes) {
-            const casteArray = castes.split(",");
-            query.caste = { $in: casteArray };
-        }
+        
 
         // Eligibility filters
         const placementOpted = searchParams.get("placementOpted");
@@ -223,7 +219,7 @@ export async function POST(request: NextRequest) {
 
         // Whitelist allowed fields
         const allowedFields = [
-            "rollNumber", "name", "passingOutYear", "branch", "gender", "caste",
+            "rollNumber", "name", "passingOutYear", "branch", "gender",
             "cgpa", "backlogs", "mobile", "email", "placementOpted", "petStatuses",
             "eligibility", "eligibilityStatus", "attendance", "slpOnly", "onOff",
             "stipend", "slpFte", "fteOnly", "ctc", "placed", "offer2", "slpNoc",

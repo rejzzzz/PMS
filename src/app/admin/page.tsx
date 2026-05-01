@@ -22,6 +22,7 @@ export default function AdminDashboard() {
         totalStudents: 0,
         placedStudents: 0,
         placementPercentage: 0,
+        averageCtc: 0,
     });
 
     // State for toggling active/all processes view
@@ -76,6 +77,7 @@ export default function AdminDashboard() {
                             totalStudents: statsData.data.total || 0,
                             placedStudents: statsData.data.placed || 0,
                             placementPercentage: statsData.data.percentage || 0,
+                            averageCtc: statsData.data.averageCtc || 0,
                         }));
                     }
                 }
@@ -292,7 +294,7 @@ export default function AdminDashboard() {
                 />
 
                 {/* Statistics Overview */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
                     <div className="bg-gray-50 shadow-md rounded-lg p-6 border border-gray-100">
                         <div className="text-gray-700 text-sm font-medium">
                             Active Processes
@@ -326,6 +328,15 @@ export default function AdminDashboard() {
                         </div>
                         <div className="mt-2 text-3xl font-bold text-gray-900">
                             {stats.placementPercentage.toFixed(1)}%
+                        </div>
+                    </div>
+
+                    <div className="bg-gray-50 shadow-md rounded-lg p-6 border border-gray-100">
+                        <div className="text-gray-700 text-sm font-medium">
+                            Average CTC
+                        </div>
+                        <div className="mt-2 text-3xl font-bold text-gray-900">
+                            {stats.averageCtc.toFixed(1)} LPA
                         </div>
                     </div>
                 </div>

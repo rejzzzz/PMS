@@ -11,6 +11,7 @@ export default function StudentRoundTable({
     isReadOnly,
     roundStatus,
     futureRounds,
+    isFinalRound,
 }) {
     const [students, setStudents] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
@@ -33,16 +34,23 @@ export default function StudentRoundTable({
 
     // Status options based on round type
     const getStatusOptions = (roundType) => {
+        const finalStage = isFinalRound || roundType === "final";
         switch (roundType) {
             case "resume":
                 return ["pending", "shortlisted", "rejected"];
             case "oa":
             case "technical":
             case "hr":
+                if (finalStage) {
+                    return ["pending", "selected", "rejected", "no-show"];
+                }
                 return ["pending", "shortlisted", "rejected", "no-show"];
             case "final":
                 return ["pending", "selected", "rejected", "no-show"];
             default:
+                if (finalStage) {
+                    return ["pending", "selected", "rejected", "no-show"];
+                }
                 return ["pending", "shortlisted", "rejected", "no-show"];
         }
     };
@@ -337,6 +345,76 @@ export default function StudentRoundTable({
         }
     };
 
+    const handleMarkPlaced = async () => {
+        if (selectedStudents.length === 0) {
+            toast.info("No students selected");
+            return;
+        }
+
+        try {
+            setIsSaving(true);
+            const response = await fetch(
+                `/api/recruitment/${processId}/rounds/${roundId}/students`,
+                {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        students: selectedStudents.map((id) => ({
+                            _id: id,
+                            status: "selected",
+                            placed: true,
+                        })),
+                    }),
+                },
+            );
+
+            const data = await response.json();
+            if (data.success) {
+                toast.success(
+                    `${selectedStudents.length} students marked as placed`,
+                );
+                setSelectedStudents([]);
+                setSelectAll(false);
+                onRefresh();
+            } else {
+                toast.error(data.message || "Failed to mark placed");
+            }
+        } catch (error) {
+            console.error("Error marking placed:", error);
+            toast.error("Failed to mark placed");
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleResumeRound = async () => {
+        try {
+            const confirmed = window.confirm(
+                "Resume this completed round? You can edit statuses again.",
+            );
+            if (!confirmed) return;
+
+            const response = await fetch(
+                `/api/recruitment/${processId}/rounds/${roundId}/resume`,
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                },
+            );
+
+            const data = await response.json();
+            if (data.success) {
+                toast.success(data.message || "Round resumed successfully");
+                onRefresh();
+            } else {
+                toast.error(data.message || "Failed to resume round");
+            }
+        } catch (error) {
+            console.error("Error resuming round:", error);
+            toast.error("Failed to resume round");
+        }
+    };
+
     return (
         <div className="bg-white shadow-md rounded-lg p-6">
             <div className="flex flex-col space-y-4">
@@ -351,6 +429,15 @@ export default function StudentRoundTable({
                             className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
                         >
                             Mark as Completed
+                        </button>
+                    )}
+
+                    {roundStatus === "completed" && (
+                        <button
+                            onClick={handleResumeRound}
+                            className="px-4 py-2 bg-amber-600 text-white rounded-md hover:bg-amber-700"
+                        >
+                            Resume Round
                         </button>
                     )}
                 </div>
@@ -394,6 +481,16 @@ export default function StudentRoundTable({
                                 Mark as {status}
                             </button>
                         ))}
+
+                        {isFinalRound && (
+                            <button
+                                onClick={handleMarkPlaced}
+                                disabled={isSaving}
+                                className="px-3 py-1 bg-emerald-600 text-white rounded-md text-sm hover:bg-emerald-700 disabled:bg-emerald-400"
+                            >
+                                Mark as Placed
+                            </button>
+                        )}
 
                         {futureRounds && futureRounds.length > 0 && (
                             <div className="flex items-center gap-2 border-l border-gray-300 pl-2">

@@ -91,7 +91,6 @@ export default function StudentProfilePage() {
                         <InfoRow label="Email" value={student.email} />
                         <InfoRow label="Mobile" value={student.mobile} />
                         <InfoRow label="Gender" value={student.gender} />
-                        <InfoRow label="Caste" value={student.caste} />
                     </dl>
                 </div>
 

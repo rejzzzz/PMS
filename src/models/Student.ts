@@ -11,13 +11,12 @@ export interface IOffer {
 export interface IStudent extends Document {
     rollNumber: string;
     name: string;
-    passingOutYear: number;
-    branch: "CSE" | "ECE" | "AI/DS";
+    passingOutYear?: number;
+    branch?: "CSE" | "ECE" | "AI/DS";
     gender?: "Male" | "Female" | "Other" | "";
-    caste?: string;
-    cgpa: number;
+    cgpa?: number;
     backlogs?: number;
-    mobile: string;
+    mobile?: string;
     email: string;
     placementOpted?: boolean;
     petStatuses?: { t1?: boolean; t2?: boolean; t3?: boolean };
@@ -65,24 +64,20 @@ const StudentSchema = new mongoose.Schema<IStudent>(
         name: { type: String, required: [true, "Name is required"], trim: true },
         passingOutYear: {
             type: Number,
-            required: [true, "Passing Out Year is required"],
             index: true,
             min: [2000, "Year should be after 2000"],
             max: [2100, "Year should be before 2100"],
         },
         branch: {
             type: String,
-            required: [true, "Branch is required"],
             index: true,
             enum: { values: ["CSE", "ECE", "AI/DS"], message: "{VALUE} is not a supported branch" },
         },
         gender: { type: String, enum: { values: ["Male", "Female", "Other", ""], message: "{VALUE} is not a valid gender" } },
-        caste: String,
-        cgpa: { type: Number, required: [true, "CGPA is required"], min: [0, "CGPA cannot be negative"], max: [10, "CGPA cannot be more than 10"] },
+        cgpa: { type: Number, min: [0, "CGPA cannot be negative"], max: [10, "CGPA cannot be more than 10"] },
         backlogs: { type: Number, default: 0, min: [0, "Backlogs cannot be negative"] },
         mobile: {
             type: String,
-            required: [true, "Mobile Number is required"],
             validate: {
                 validator: (v: string) => v === "" || /^[6-9]\d{9}$/.test(v),
                 message: (props: { value: string }) => `${props.value} is not a valid Indian mobile number!`,

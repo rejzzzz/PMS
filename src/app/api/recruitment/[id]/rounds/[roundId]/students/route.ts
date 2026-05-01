@@ -2,6 +2,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
+import Student from "@/models/Student";
+import Drive from "@/models/Drive";
 import { requireAdmin, isValidObjectId, invalidIdResponse, safeErrorMessage } from "@/lib/apiAuth";
 import { addStudentsToRound } from "@/lib/recruitmentStudents";
 
@@ -12,6 +14,26 @@ const ALLOWED_STUDENT_STATUSES = new Set([
     "selected",
     "no-show",
 ]);
+
+function parseCompensation(value: unknown): number | undefined {
+    if (typeof value === "number") {
+        return Number.isFinite(value) ? value : undefined;
+    }
+    if (typeof value !== "string") return undefined;
+    const normalized = value.replace(/,/g, "").trim().toLowerCase();
+    if (!normalized) return undefined;
+
+    const numericMatch = normalized.match(/-?\d+(\.\d+)?/);
+    if (!numericMatch) return undefined;
+    const base = parseFloat(numericMatch[0]);
+    if (!Number.isFinite(base)) return undefined;
+
+    // Common CTC convention in India: "LPA" means lakhs per annum.
+    if (normalized.includes("lpa") || normalized.includes("lac")) {
+        return base;
+    }
+    return base;
+}
 
 export async function POST(
     request: NextRequest,
@@ -129,6 +151,46 @@ export async function PUT(
         });
 
         await process.save();
+
+        const placementUpdates = students.filter(
+            (updatedStudent: any) =>
+                updatedStudent.placed !== undefined ||
+                updatedStudent.status === "selected"
+        );
+        if (placementUpdates.length > 0) {
+            const drive = process.drive
+                ? await Drive.findById(process.drive).lean()
+                : null;
+            const driveCtc = parseCompensation(drive?.ctc);
+            const driveStipend = parseCompensation(drive?.stipend);
+
+            for (const updatedStudent of placementUpdates) {
+                const studentRecord = round.students.find(
+                    (s: any) => s._id.toString() === updatedStudent._id
+                );
+                const studentId = studentRecord?.student?.toString?.();
+                if (!studentId) continue;
+
+                const shouldMarkPlaced =
+                    updatedStudent.placed !== undefined
+                        ? !!updatedStudent.placed
+                        : updatedStudent.status === "selected";
+
+                const updatePayload: Record<string, unknown> = {
+                    placed: shouldMarkPlaced,
+                };
+                if (shouldMarkPlaced && driveCtc !== undefined) {
+                    updatePayload.ctc = driveCtc;
+                }
+                if (shouldMarkPlaced && driveStipend !== undefined) {
+                    updatePayload.stipend = driveStipend;
+                }
+
+                await Student.findByIdAndUpdate(studentId, {
+                    $set: updatePayload,
+                });
+            }
+        }
 
         return NextResponse.json({
             success: true,

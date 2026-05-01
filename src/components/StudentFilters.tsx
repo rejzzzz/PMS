@@ -11,7 +11,6 @@ interface FilterState {
     maxCgpa: string;
     maxBacklogs: string;
     genders: string[];
-    castes: string[];
     placementOpted: string;
     eligibilityStatus: string;
     minAttendance: string;
@@ -71,7 +70,7 @@ export default function StudentFilters({
     };
 
     const toggleArrayFilter = (
-        key: "branches" | "genders" | "castes",
+        key: "branches" | "genders",
         value: string,
     ) => {
         const current = filters[key];
@@ -83,7 +82,6 @@ export default function StudentFilters({
 
     const branches = ["CSE", "ECE", "AI/DS"];
     const genders = ["Male", "Female", "Other"];
-    const castes = ["General", "OBC", "SC", "ST", "EWS"];
 
     // Quick filter presets
     const applyQuickFilter = (preset: string) => {
@@ -343,30 +341,7 @@ export default function StudentFilters({
                             </div>
                         </div>
 
-                        {/* Caste */}
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Category
-                            </label>
-                            <div className="space-y-2">
-                                {castes.map((caste) => (
-                                    <label
-                                        key={caste}
-                                        className="flex items-center"
-                                    >
-                                        <input
-                                            type="checkbox"
-                                            checked={filters.castes.includes(caste)}
-                                            onChange={() =>
-                                                toggleArrayFilter("castes", caste)
-                                            }
-                                            className="mr-2"
-                                        />
-                                        <span className="text-sm">{caste}</span>
-                                    </label>
-                                ))}
-                            </div>
-                        </div>
+                        
                     </div>
                 </FilterSection>
 

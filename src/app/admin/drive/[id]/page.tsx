@@ -599,6 +599,9 @@ export default function RecruitmentProcessPage({
                                                 processId={id}
                                                 roundId={round._id}
                                                 roundType={round.type}
+                                                isFinalRound={
+                                                    futureRounds.length === 0
+                                                }
                                                 roundStatus={round.status}
                                                 isReadOnly={
                                                     round.status === "completed"
