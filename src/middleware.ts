@@ -9,6 +9,7 @@ export async function middleware(req: NextRequest) {
 
     // Allow access to auth API routes without authentication 
     // nothing...
+    // nothing 2 ...
     if (pathname.startsWith("/api/auth")) {
         return NextResponse.next();
     }
