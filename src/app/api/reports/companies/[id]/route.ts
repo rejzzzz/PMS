@@ -82,6 +82,7 @@ export async function GET(request, { params }) {
                     if (!record.student) return;
 
                     const studentId = (record.student as unknown as IStudent)._id.toString();
+                    const isPlaced = (record.student as unknown as IStudent).placed === true;
 
                     // Track unique applicants per drive
                     if (!driveData.applicants.has(studentId)) {
@@ -102,7 +103,7 @@ export async function GET(request, { params }) {
                     }
 
                     // Update final status (priority: selected > rejected > shortlisted > pending)
-                    if (record.status === 'selected') {
+                    if (record.status === 'selected' || isPlaced) {
                         applicant.finalStatus = 'selected';
                     } else if (record.status === 'rejected' && applicant.finalStatus !== 'selected') {
                         applicant.finalStatus = 'rejected';

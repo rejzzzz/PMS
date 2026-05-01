@@ -206,7 +206,7 @@ export default function EOIPage() {
             {error && (
                 <div className="p-4 mb-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
                     <p className="font-semibold">Error loading drives</p>
-                    <p className="text-sm">{error}</p>
+                    <p className="text-sm">{typeof error === 'string' ? error : error instanceof Error ? error.message : 'Unknown error'}</p>
                 </div>
             )}
 

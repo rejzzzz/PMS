@@ -8,11 +8,10 @@ export async function GET() {
     try {
         await dbConnect();
 
-        // Ensure all these models are registered before aggregating
-        // Just calling them initializes the schemas if they aren't
-        Company.schema;
-        Drive.schema;
-        RecruitmentProcess.schema;
+        // Ensure models are initialized
+        void Company;
+        void Drive;
+        void RecruitmentProcess;
 
         // Perform an aggregation to gather all companies and their performance stats
         const companiesStats = await Company.aggregate([
@@ -77,7 +76,12 @@ export async function GET() {
                                                     $filter: {
                                                         input: { $ifNull: ["$$round.students", []] },
                                                         as: "student",
-                                                        cond: { $eq: ["$$student.finalStatus", "selected"] }
+                                                        cond: {
+                                                            $or: [
+                                                                { $eq: ["$$student.status", "selected"] },
+                                                                { $eq: ["$$student.finalStatus", "selected"] },
+                                                            ],
+                                                        }
                                                     }
                                                 }
                                             }
