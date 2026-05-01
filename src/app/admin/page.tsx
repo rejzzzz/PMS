@@ -575,7 +575,7 @@ export default function AdminDashboard() {
                         </p>
                     </Link>
                     <Link
-                        href="/companies"
+                        href="/admin/companies"
                         className="group block p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-gray-100 hover:border-gray-200"
                     >
                         <h2 className="mb-2 text-xl font-semibold text-gray-900">
@@ -590,7 +590,7 @@ export default function AdminDashboard() {
                         </p>
                     </Link>
                     <Link
-                        href="/reports"
+                        href="/admin/reports"
                         className="group block p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-200 border border-gray-100 hover:border-gray-200"
                     >
                         <h2 className="mb-2 text-xl font-semibold text-gray-900">

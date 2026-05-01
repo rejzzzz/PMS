@@ -150,24 +150,24 @@ export default function StudentReportView({ student, reportData }) {
             {/* Student Information Header */}
             <div className="px-6 py-4 border-b border-gray-200 bg-orange-50">
                 <h2 className="text-2xl font-bold text-gray-900">
-                    {student.name} ({student.rollNumber})
+                    {student?.name || "Unknown"} ({student?.rollNumber || "N/A"})
                 </h2>
                 <div className="flex flex-wrap gap-4 mt-2">
                     <p className="text-gray-700">
                         <span className="font-medium">Branch:</span>{" "}
-                        {student.branch}
+                        {student?.branch || "N/A"}
                     </p>
                     <p className="text-gray-700">
                         <span className="font-medium">CGPA:</span>{" "}
-                        {student.cgpa.toFixed(2)}
+                        {typeof student?.cgpa === "number" ? student.cgpa.toFixed(2) : "N/A"}
                     </p>
                     <p className="text-gray-700">
                         <span className="font-medium">Batch:</span>{" "}
-                        {student.passingOutYear}
+                        {student?.passingOutYear || "N/A"}
                     </p>
                     <p className="text-gray-700">
                         <span className="font-medium">Placement Status:</span>{" "}
-                        {student.placed ? "Placed" : "Not Placed"}
+                        {student?.placed ? "Placed" : "Not Placed"}
                     </p>
                 </div>
             </div>
