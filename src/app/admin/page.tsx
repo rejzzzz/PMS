@@ -621,15 +621,7 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Reports Section */}
-                <div className="bg-white shadow-md rounded-lg p-6 mt-8 border border-gray-200">
-                    <h2 className="text-xl font-semibold text-gray-900 mb-4">
-                        Select a Student
-                    </h2>
-                    <StudentSelector
-                        students={students}
-                        onSelectStudent={handleSelectStudent}
-                    />
-                </div>
+                
 
                 {loading ? (
                     <div className="bg-white shadow-md rounded-lg p-6 animate-pulse border border-gray-200">

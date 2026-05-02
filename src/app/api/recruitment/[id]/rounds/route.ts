@@ -27,6 +27,11 @@ type RoundCreatePayload = {
     roundType?: string;
 };
 
+type RoundRenamePayload = {
+    roundId?: string;
+    name?: string;
+};
+
 export async function POST(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> },
@@ -121,6 +126,73 @@ export async function POST(
             },
             { status: 201 },
         );
+    } catch (error: unknown) {
+        return NextResponse.json(
+            {
+                success: false,
+                message: safeErrorMessage(error),
+            },
+            { status: 500 },
+        );
+    }
+}
+
+export async function PATCH(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    try {
+        const auth = await requireAdmin();
+        if (auth.error) return auth.error;
+
+        await dbConnect();
+
+        const { id } = await params;
+        if (!isValidObjectId(id)) return invalidIdResponse("Process ID");
+
+        const payload = (await request.json()) as RoundRenamePayload;
+        const roundId =
+            typeof payload.roundId === "string" ? payload.roundId.trim() : "";
+        const name = typeof payload.name === "string" ? payload.name.trim() : "";
+
+        if (!roundId || !isValidObjectId(roundId)) {
+            return NextResponse.json(
+                { success: false, message: "Valid roundId is required" },
+                { status: 400 },
+            );
+        }
+
+        if (!name) {
+            return NextResponse.json(
+                { success: false, message: "Round name is required" },
+                { status: 400 },
+            );
+        }
+
+        const process = await RecruitmentProcess.findById(id);
+        if (!process) {
+            return NextResponse.json(
+                { success: false, message: "Process not found" },
+                { status: 404 },
+            );
+        }
+
+        const round = process.rounds.id(roundId);
+        if (!round) {
+            return NextResponse.json(
+                { success: false, message: "Round not found" },
+                { status: 404 },
+            );
+        }
+
+        round.name = name;
+        await process.save();
+
+        return NextResponse.json({
+            success: true,
+            message: "Round renamed successfully",
+            data: round,
+        });
     } catch (error: unknown) {
         return NextResponse.json(
             {

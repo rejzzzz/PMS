@@ -22,7 +22,7 @@ type DriveEntry = {
 export async function GET(request, { params }) {
     try {
         await dbConnect();
-        const companyId = params.id;
+        const { id: companyId } = await params;
 
         const company = await Company.findById(companyId);
         if (!company) {
@@ -82,7 +82,6 @@ export async function GET(request, { params }) {
                     if (!record.student) return;
 
                     const studentId = (record.student as unknown as IStudent)._id.toString();
-                    const isPlaced = (record.student as unknown as IStudent).placed === true;
 
                     // Track unique applicants per drive
                     if (!driveData.applicants.has(studentId)) {
@@ -102,8 +101,8 @@ export async function GET(request, { params }) {
                         }
                     }
 
-                    // Update final status (priority: selected > rejected > shortlisted > pending)
-                    if (record.status === 'selected' || isPlaced) {
+                    // Update final status for this drive only (avoid global "placed" leakage across drives)
+                    if (record.status === 'selected') {
                         applicant.finalStatus = 'selected';
                     } else if (record.status === 'rejected' && applicant.finalStatus !== 'selected') {
                         applicant.finalStatus = 'rejected';

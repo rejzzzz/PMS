@@ -1,16 +1,43 @@
 // src/components/StudentSelector.js
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-export default function StudentSelector({ students, onSelectStudent }) {
+export default function StudentSelector({ onSelectStudent }) {
     const [searchTerm, setSearchTerm] = useState("");
-    const normalizedSearch = searchTerm.toLowerCase();
+    const [students, setStudents] = useState([]);
+    const [loading, setLoading] = useState(false);
 
-    // Filter students based on search term
-    const filteredStudents = students.filter(
-        (student) =>
-            (student.name || "").toLowerCase().includes(normalizedSearch) ||
-            (student.rollNumber || "").toLowerCase().includes(normalizedSearch)
-    );
+    useEffect(() => {
+        const controller = new AbortController();
+
+        const timer = setTimeout(async () => {
+            setLoading(true);
+            try {
+                const query = searchTerm.trim();
+                const url = query
+                    ? `/api/students?search=${encodeURIComponent(query)}&limit=100`
+                    : "/api/students?limit=100";
+                const response = await fetch(url, { signal: controller.signal });
+                const data = await response.json();
+                if (data.success) {
+                    setStudents(data.data || []);
+                } else {
+                    setStudents([]);
+                }
+            } catch (error: any) {
+                if (error?.name !== "AbortError") {
+                    console.error("Error searching students:", error);
+                    setStudents([]);
+                }
+            } finally {
+                setLoading(false);
+            }
+        }, 300);
+
+        return () => {
+            controller.abort();
+            clearTimeout(timer);
+        };
+    }, [searchTerm]);
 
     return (
         <div className="space-y-4">
@@ -24,7 +51,9 @@ export default function StudentSelector({ students, onSelectStudent }) {
                 />
             </div>
 
-            {filteredStudents.length > 0 ? (
+            {loading ? (
+                <div className="text-center py-4 text-gray-600">Searching students...</div>
+            ) : students.length > 0 ? (
                 <div className="overflow-x-auto">
                     <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-orange-50">
@@ -47,7 +76,7 @@ export default function StudentSelector({ students, onSelectStudent }) {
                             </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
-                            {filteredStudents.map((student) => (
+                            {students.map((student) => (
                                 <tr
                                     key={student._id}
                                     className="hover:bg-orange-50 transition-colors"
@@ -81,9 +110,7 @@ export default function StudentSelector({ students, onSelectStudent }) {
                 </div>
             ) : (
                 <div className="text-center py-4 text-gray-600">
-                    {students.length === 0
-                        ? "No students found. Please add students first."
-                        : "No students match your search criteria."}
+                    No students match your search criteria.
                 </div>
             )}
         </div>

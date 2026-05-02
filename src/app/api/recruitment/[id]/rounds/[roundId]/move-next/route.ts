@@ -11,8 +11,7 @@ export async function POST(request, { params }) {
 
         await dbConnect();
         
-        const id = params.id;
-        const roundId = params.roundId;
+        const { id, roundId } = await params;
         const { studentRecordIds, targetRoundId } = await request.json(); // IDs of student records and target round
         
         if (!studentRecordIds || !Array.isArray(studentRecordIds) || studentRecordIds.length === 0) {

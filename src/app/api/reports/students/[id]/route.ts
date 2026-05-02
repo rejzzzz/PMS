@@ -7,7 +7,7 @@ import RecruitmentProcess from "@/models/RecruitmentProcess";
 export async function GET(request, { params }) {
     try {
         await dbConnect();
-        const studentId = params.id;
+        const { id: studentId } = await params;
 
         // Get student data
         const student = await (Student as any).findById(studentId);

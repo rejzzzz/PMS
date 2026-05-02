@@ -4,10 +4,11 @@ import dbConnect from "@/lib/dbConnect";
 import Company from "@/models/Company";
 import { requireAdmin, safeErrorMessage } from "@/lib/apiAuth";
 
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         await dbConnect();
-        const company = await Company.findById(params.id);
+        const { id } = await params;
+        const company = await Company.findById(id);
         if (!company) {
             return NextResponse.json({ success: false, message: "Company not found" }, { status: 404 });
         }
@@ -17,7 +18,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
     }
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         const auth = await requireAdmin();
         if (auth.error) return auth.error;
@@ -32,8 +33,9 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
         }
         update.updatedAt = new Date();
 
+        const { id } = await params;
         const company = await Company.findByIdAndUpdate(
-            params.id,
+            id,
             { $set: update },
             { new: true, runValidators: true }
         );
@@ -48,13 +50,14 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     }
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         const auth = await requireAdmin();
         if (auth.error) return auth.error;
 
         await dbConnect();
-        const company = await Company.findByIdAndDelete(params.id);
+        const { id } = await params;
+        const company = await Company.findByIdAndDelete(id);
         if (!company) {
             return NextResponse.json({ success: false, message: "Company not found" }, { status: 404 });
         }
@@ -62,4 +65,4 @@ export async function DELETE(_req: NextRequest, { params }: { params: { id: stri
     } catch (error: unknown) {
         return NextResponse.json({ success: false, message: safeErrorMessage(error) }, { status: 500 });
     }
-}
+}

@@ -46,6 +46,9 @@ export default function RecruitmentProcessPage({
     const [isAddStudentsModalOpen, setIsAddStudentsModalOpen] = useState(false);
     const [activeWorkspaceTab, setActiveWorkspaceTab] =
         useState("students");
+    const [editingRoundId, setEditingRoundId] = useState<string | null>(null);
+    const [editingRoundName, setEditingRoundName] = useState("");
+    const [renamingRound, setRenamingRound] = useState(false);
 
     // Fetch eligible students only when we have the EOI ID
     const eoiId = process?.eoi;
@@ -102,6 +105,51 @@ export default function RecruitmentProcessPage({
             toast.error("An error occurred while adding the round");
         } finally {
             setIsAddRoundModalOpen(false);
+        }
+    };
+
+    const startRenameRound = (roundItem: any) => {
+        setEditingRoundId(roundItem._id);
+        setEditingRoundName(roundItem.name || "");
+    };
+
+    const cancelRenameRound = () => {
+        setEditingRoundId(null);
+        setEditingRoundName("");
+    };
+
+    const handleRenameRound = async () => {
+        if (!editingRoundId) return;
+
+        const name = editingRoundName.trim();
+        if (!name) {
+            toast.info("Round name cannot be empty");
+            return;
+        }
+
+        try {
+            setRenamingRound(true);
+            const response = await fetch(`/api/recruitment/${id}/rounds`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    roundId: editingRoundId,
+                    name,
+                }),
+            });
+            const data = await response.json();
+            if (data.success) {
+                toast.success("Round renamed successfully");
+                cancelRenameRound();
+                mutateProcess();
+            } else {
+                toast.error(data.message || "Failed to rename round");
+            }
+        } catch (error) {
+            console.error("Error renaming round:", error);
+            toast.error("Failed to rename round");
+        } finally {
+            setRenamingRound(false);
         }
     };
 
@@ -389,13 +437,21 @@ export default function RecruitmentProcessPage({
                                             getShortlistedCount(roundItem);
 
                                         return (
-                                            <button
+                                            <div
                                                 key={roundItem._id}
                                                 onClick={() =>
                                                     handleRoundSelection(
                                                         roundItem._id,
                                                     )
                                                 }
+                                                onKeyDown={(e) => {
+                                                    if (e.key === "Enter" || e.key === " ") {
+                                                        e.preventDefault();
+                                                        handleRoundSelection(roundItem._id);
+                                                    }
+                                                }}
+                                                role="button"
+                                                tabIndex={0}
                                                 className={`w-full text-left border rounded-lg p-3 transition ${
                                                     isActive
                                                         ? "border-blue-300 bg-blue-50"
@@ -403,13 +459,69 @@ export default function RecruitmentProcessPage({
                                                 }`}
                                             >
                                                 <div className="flex items-start justify-between gap-2">
-                                                    <div>
+                                                    <div className="flex-1 min-w-0">
                                                         <p className="text-xs uppercase tracking-wide text-gray-500">
                                                             Round {index + 1}
                                                         </p>
-                                                        <p className="font-medium text-gray-800">
-                                                            {roundItem.name}
-                                                        </p>
+                                                        {editingRoundId === roundItem._id ? (
+                                                            <div
+                                                                className="mt-1 flex items-center gap-1.5"
+                                                                onClick={(e) => e.stopPropagation()}
+                                                            >
+                                                                <input
+                                                                    type="text"
+                                                                    value={editingRoundName}
+                                                                    onChange={(e) =>
+                                                                        setEditingRoundName(e.target.value)
+                                                                    }
+                                                                    className="flex-1 min-w-0 px-2 py-1.5 text-sm border border-gray-300 rounded-md"
+                                                                />
+                                                                <button
+                                                                    onClick={handleRenameRound}
+                                                                    disabled={renamingRound}
+                                                                    className="px-2 py-1.5 text-xs bg-blue-600 text-white rounded-md disabled:opacity-50"
+                                                                >
+                                                                    Save
+                                                                </button>
+                                                                <button
+                                                                    onClick={cancelRenameRound}
+                                                                    disabled={renamingRound}
+                                                                    className="px-2 py-1.5 text-xs bg-gray-200 text-gray-700 rounded-md disabled:opacity-50"
+                                                                >
+                                                                    Cancel
+                                                                </button>
+                                                            </div>
+                                                        ) : (
+                                                            <div className="mt-1 flex items-center gap-1.5">
+                                                                <p className="font-medium text-gray-800 truncate">
+                                                                    {roundItem.name}
+                                                                </p>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        startRenameRound(roundItem);
+                                                                    }}
+                                                                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-gray-200 text-gray-500 hover:bg-gray-100 hover:text-blue-700"
+                                                                    aria-label={`Rename ${roundItem.name}`}
+                                                                    title="Rename round"
+                                                                >
+                                                                    <svg
+                                                                        className="h-3.5 w-3.5"
+                                                                        fill="none"
+                                                                        viewBox="0 0 24 24"
+                                                                        stroke="currentColor"
+                                                                    >
+                                                                        <path
+                                                                            strokeLinecap="round"
+                                                                            strokeLinejoin="round"
+                                                                            strokeWidth={2}
+                                                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L12 15l-4 1 1-4 9.586-9.586z"
+                                                                        />
+                                                                    </svg>
+                                                                </button>
+                                                            </div>
+                                                        )}
                                                         <p className="text-xs text-gray-500 mt-1">
                                                             Type: {roundItem.type || "N/A"}
                                                         </p>
@@ -437,7 +549,7 @@ export default function RecruitmentProcessPage({
                                                         Shortlisted: {shortlistedCount}
                                                     </div>
                                                 </div>
-                                            </button>
+                                            </div>
                                         );
                                     })}
                                 </nav>
