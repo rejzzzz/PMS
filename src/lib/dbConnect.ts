@@ -1,5 +1,11 @@
-// src/lib/dbConnect.js
+// src/lib/dbConnect.ts
 import mongoose from "mongoose";
+import { dbConfig, validateConfig } from "@/lib/config";
+
+declare global {
+    // eslint-disable-next-line no-var
+    var mongoose: { conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null };
+}
 
 let cached = global.mongoose;
 
@@ -12,35 +18,36 @@ async function dbConnect() {
         return cached.conn;
     }
 
-    const MONGODB_URI = process.env.MONGODB_URI;
-
-    if (!MONGODB_URI) {
-        throw new Error(
-            "Please define the MONGODB_URI environment variable inside .env.local"
-        );
-    }
+    // Validate required env vars up-front — fails fast with a clear message
+    validateConfig();
 
     if (!cached.promise) {
-        const opts = {
+        const opts: mongoose.ConnectOptions = {
             bufferCommands: false,
+            // Tags this connection in MongoDB Atlas & Docker logs
+            // so you can instantly see "pms-dev" vs "pms-prod"
+            appName: dbConfig.appName,
         };
 
         cached.promise = mongoose
-            .connect(MONGODB_URI, opts)
-            .then((mongoose) => {
-                console.log("MongoDB Connected");
-                return mongoose;
+            .connect(dbConfig.uri, opts)
+            .then((m) => {
+                const env = process.env.NODE_ENV ?? "development";
+                const dbName = m.connection.name;
+                console.log(`✅ MongoDB Connected [${env}] → ${dbName} (${dbConfig.appName})`);
+                return m;
             })
             .catch((err) => {
-                console.error("MongoDB Connection Error:", err);
-                throw err; // Rethrow error after logging
+                console.error(`❌ MongoDB Connection Error [${process.env.NODE_ENV}]:`, err.message);
+                throw err;
             });
     }
+
     try {
         cached.conn = await cached.promise;
     } catch (e) {
-        cached.promise = null; // Reset promise on error
-        throw e; // Rethrow error
+        cached.promise = null; // Reset promise on error so next call retries
+        throw e;
     }
 
     return cached.conn;

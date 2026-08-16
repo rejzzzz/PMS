@@ -16,16 +16,21 @@ export async function middleware(req: NextRequest) {
 
     const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
 
-    // --- Public pages: "/" and "/login" ---
-    // If user is already authenticated, redirect away from login/home pages
-    if (pathname === "/" || pathname === "/login") {
+    // --- Public page: "/" is accessible to all users ---
+    if (pathname === "/") {
+        return NextResponse.next();
+    }
+
+    // --- Public page: "/login" ---
+    // If user is already authenticated, redirect away from login page
+    if (pathname === "/login") {
         if (token && token.role === "admin") {
             return NextResponse.redirect(new URL("/admin", req.url));
         }
         if (token && token.role !== "admin") {
             return NextResponse.redirect(new URL("/student", req.url));
         }
-        // Not authenticated — allow them to see the page
+        // Not authenticated — allow them to see the login page
         return NextResponse.next();
     }
 

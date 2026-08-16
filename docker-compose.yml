@@ -6,7 +6,10 @@ services:
     ports:
       - "3000:3000"
     env_file:
-      - .env.local
+      # Production non-secret overrides (committed)
+      - .env.production
+      # Production secrets — create this file on your server, never commit it
+      - .env.production.local
     depends_on:
       - mongo
     restart: unless-stopped

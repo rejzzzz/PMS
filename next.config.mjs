@@ -20,15 +20,9 @@ const nextConfig = {
             },
         ];
     },
-    env: {
-        EMAIL_HOST: process.env.EMAIL_HOST,
-        EMAIL_PORT: process.env.EMAIL_PORT,
-        EMAIL_SECURE: process.env.EMAIL_SECURE,
-        EMAIL_USER: process.env.EMAIL_USER,
-        EMAIL_PASS: process.env.EMAIL_PASS,
-        NEXT_PUBLIC_ADMIN_PASSWORD:
-            process.env.NEXT_PUBLIC_ADMIN_PASSWORD || "placementxyz",
-    },
+    // Note: env vars are auto-loaded by Next.js from .env, .env.development,
+    // .env.production, .env.local, and .env.*.local files.
+    // No need to re-declare them here.
 };
 
 export default nextConfig;

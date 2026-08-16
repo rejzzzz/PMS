@@ -10,7 +10,8 @@
         "seed:companies": "npx tsx scripts/seedCompanies.ts",
         "seed:students": "npx tsx scripts/seedStudents.ts",
         "seed:all": "npx tsx scripts/seedAll.ts",
-        "seed:demo": "npx tsx scripts/seedDemoData.ts"
+        "seed:demo": "npx tsx scripts/seedDemoData.ts",
+        "seed:prod": "cross-env NODE_ENV=production npx tsx scripts/seedDemoData.ts"
     },
     "dependencies": {
         "bcryptjs": "^3.0.2",
@@ -42,6 +43,7 @@
         "@types/nodemailer": "^7.0.11",
         "@types/react": "^19.2.14",
         "@types/react-dom": "^19.2.3",
+        "cross-env": "^7.0.3",
         "eslint": "^8.57.1",
         "eslint-config-next": "15.3.1",
         "eslint-plugin-jsx-a11y": "^6.10.2",
