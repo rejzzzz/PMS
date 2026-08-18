@@ -1,90 +1,96 @@
+// src/lib/auth.ts
 import { NextAuthOptions } from "next-auth";
-import GoogleProvider from "next-auth/providers/google";
-
-// Cache admin lookup results for a short TTL to avoid hitting DB on every JWT refresh
-const adminCache = new Map<string, { isAdmin: boolean; cachedAt: number }>();
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
-
-async function isEmailAdmin(email: string): Promise<boolean> {
-    const cached = adminCache.get(email);
-    if (cached && Date.now() - cached.cachedAt < CACHE_TTL_MS) {
-        return cached.isAdmin;
-    }
-
-    try {
-        const dbConnect = (await import("@/lib/dbConnect")).default;
-        const Admin = (await import("@/models/Admin")).default;
-
-        await dbConnect();
-        const admin = await Admin.findOne({ email });
-        const isAdmin = !!admin;
-
-        adminCache.set(email, { isAdmin, cachedAt: Date.now() });
-        return isAdmin;
-    } catch (error) {
-        console.error("Error checking admin status:", error);
-        // Return cached value on error if available (even if stale)
-        if (cached) return cached.isAdmin;
-        throw error;
-    }
-}
+import CredentialsProvider from "next-auth/providers/credentials";
+import dbConnect from "@/lib/dbConnect";
+import Admin from "@/models/Admin";
+import Student from "@/models/Student";
 
 export const authOptions: NextAuthOptions = {
     providers: [
-        GoogleProvider({
-            clientId: process.env.GOOGLE_CLIENT_ID!,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-            allowDangerousEmailAccountLinking: true,
-        }),
-    ],
-    callbacks: {
-        async signIn({ user, profile }: { user: { email?: string | null }; profile?: { email?: string } }) {
-            const email = (user.email ?? profile?.email ?? "").toLowerCase();
-            if (!email) return false;
+        CredentialsProvider({
+            name: "Credentials",
+            credentials: {
+                username: { label: "Username / Email / Roll Number", type: "text" },
+                password: { label: "Password", type: "password" },
+            },
+            async authorize(credentials) {
+                if (!credentials?.username || !credentials?.password) {
+                    return null;
+                }
 
-            try {
-                return await isEmailAdmin(email);
-            } catch (error) {
-                console.error("Error during sign in:", error);
-                return false;
-            }
-        },
+                await dbConnect();
 
-        async jwt({ token, account, user, profile }: any) {
-            // On initial sign-in, capture user info
-            if (account && user) {
-                const email = (user.email ?? profile?.email ?? "").toLowerCase();
-                token.email = email;
-                token.name = user.name ?? profile?.name;
-                token.picture = user.image ?? profile?.picture;
-            }
+                // 1. Try Admin by username or email
+                const admin = await Admin.findOne({
+                    $or: [
+                        { username: credentials.username.toLowerCase() },
+                        { email: credentials.username.toLowerCase() },
+                    ]
+                }).select("+password");
 
-            // Check admin status — uses in-memory cache to avoid DB hit every refresh
-            if (token.email) {
-                try {
-                    const adminStatus = await isEmailAdmin(token.email as string);
-                    token.role = adminStatus ? "admin" : "unauthorized";
-                } catch (error) {
-                    console.error("Error setting user role:", error);
-                    // Preserve previously determined role on DB failure
-                    if (!token.role) {
-                        token.role = "unauthorized";
+                if (admin) {
+                    const isMatch = await admin.comparePassword(credentials.password);
+                    if (isMatch) {
+                        return {
+                            id: admin._id.toString(),
+                            email: admin.email,
+                            name: admin.username,
+                            role: "admin",
+                        };
+                    }
+                    // Username found but wrong password — don't fall through to student check
+                    return null;
+                }
+
+                // 2. Try Student by email or roll number
+                const student = await Student.findOne({
+                    $or: [
+                        { email: credentials.username.toLowerCase() },
+                        { rollNumber: credentials.username.toUpperCase() },
+                    ],
+                }).select("+password");
+
+                if (student) {
+                    const isMatch = await student.comparePassword(credentials.password);
+                    if (isMatch) {
+                        return {
+                            id: student._id.toString(),
+                            email: student.email,
+                            name: student.name,
+                            role: "student",
+                        };
                     }
                 }
-            }
 
+                // No user found or wrong password
+                return null;
+            },
+        }),
+    ],
+
+    callbacks: {
+        async jwt({ token, user }) {
+            // On initial sign-in, `user` is populated by authorize()
+            if (user) {
+                token.id = user.id;
+                token.email = user.email;
+                token.name = user.name;
+                token.role = (user as { role?: string }).role ?? "unauthorized";
+            }
             return token;
         },
 
-        async session({ session, token }: any) {
+        async session({ session, token }) {
             if (session.user) {
-                session.user.role = token.role ?? "unauthorized";
-                session.user.id = token.sub;
+                session.user.id = token.id as string;
+                session.user.email = token.email as string;
+                session.user.name = token.name as string;
+                session.user.role = token.role as string;
             }
             return session;
         },
 
-        async redirect({ url, baseUrl }: { url: string; baseUrl: string }) {
+        async redirect({ url, baseUrl }) {
             if (url.startsWith("/")) return `${baseUrl}${url}`;
             if (new URL(url).origin === baseUrl) return url;
             return `${baseUrl}/admin`;
@@ -99,10 +105,6 @@ export const authOptions: NextAuthOptions = {
     session: {
         strategy: "jwt",
         maxAge: 30 * 24 * 60 * 60, // 30 days
-    },
-
-    jwt: {
-        secret: process.env.NEXTAUTH_SECRET,
     },
 
     secret: process.env.NEXTAUTH_SECRET,

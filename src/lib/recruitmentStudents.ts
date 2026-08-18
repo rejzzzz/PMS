@@ -9,14 +9,16 @@ export interface AddStudentsToRoundInput {
 
 export type AddStudentsToRoundResult =
     | {
-          success: true;
-          addedCount: number;
-      }
+        success: true;
+        addedCount: number;
+        status?: never;
+        message?: never;
+    }
     | {
-          success: false;
-          status: number;
-          message: string;
-      };
+        success: false;
+        status: number;
+        message: string;
+    };
 
 export async function addStudentsToRound(
     input: AddStudentsToRoundInput,

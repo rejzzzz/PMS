@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const uniqueRolls = Array.from(new Set(normalizedInput));
+        const uniqueRolls: string[] = Array.from(new Set(normalizedInput));
 
         const students = await Student.find(
             { rollNumber: { $in: uniqueRolls } },

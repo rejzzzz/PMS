@@ -46,7 +46,7 @@ export default function EligibleStudentsModal({
             if (data.success) {
                 setStudents(data.data);
                 // Extract unique batches from strictly the eligible students
-                const batches = [...new Set(data.data.map(s => s.passingOutYear).filter(Boolean))].sort((a,b) => b - a);
+                const batches = [...new Set(data.data.map((s: any) => s.passingOutYear).filter(Boolean))].sort((a: any, b: any) => b - a);
                 setUniqueBatches(batches);
             } else {
                 toast.error(
@@ -93,11 +93,11 @@ export default function EligibleStudentsModal({
             const response = await fetch(
                 `/api/recruitment/${processId}/rounds/${roundId}/students`,
                 {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    studentIds: selectedStudents,
-                }),
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        studentIds: selectedStudents,
+                    }),
                 }
             );
 
@@ -127,7 +127,7 @@ export default function EligibleStudentsModal({
                 student.rollNumber?.toLowerCase().includes(searchTerm.toLowerCase());
             const matchesBranch = branchFilter ? student.branch === branchFilter : true;
             const matchesBatch = batchFilter ? String(student.passingOutYear) === batchFilter : true;
-            
+
             return matchesSearch && matchesBranch && matchesBatch;
         }
     );

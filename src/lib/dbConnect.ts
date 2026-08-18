@@ -4,13 +4,13 @@ import { dbConfig, validateConfig } from "@/lib/config";
 
 declare global {
     // eslint-disable-next-line no-var
-    var mongoose: { conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null };
+    var _mongooseCache: { conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null } | undefined;
 }
 
-let cached = global.mongoose;
+let cached = global._mongooseCache;
 
 if (!cached) {
-    cached = global.mongoose = { conn: null, promise: null };
+    cached = global._mongooseCache = { conn: null, promise: null };
 }
 
 async function dbConnect() {

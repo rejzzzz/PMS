@@ -429,6 +429,7 @@ export default function StudentFilters({
                                 <option value="All">All</option>
                                 <option value="On Campus">On Campus</option>
                                 <option value="Off Campus">Off Campus</option>
+                                <option value="Conditional">Conditional</option>
                             </select>
                         </div>
 

@@ -11,6 +11,7 @@
         "seed:students": "npx tsx scripts/seedStudents.ts",
         "seed:all": "npx tsx scripts/seedAll.ts",
         "seed:demo": "npx tsx scripts/seedDemoData.ts",
+        "seed:admins": "npx tsx scripts/seedAdmins.ts",
         "seed:prod": "cross-env NODE_ENV=production npx tsx scripts/seedDemoData.ts"
     },
     "dependencies": {

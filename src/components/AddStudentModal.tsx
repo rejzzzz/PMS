@@ -775,6 +775,7 @@ export default function AddStudentModal({
                                 <option value="">Select Option</option>
                                 <option value="On Campus">On Campus</option>
                                 <option value="Off Campus">Off Campus</option>
+                                <option value="Conditional">Conditional (Off-Campus Placed)</option>
                             </select>
                             {hasError("onOff") && (
                                 <p className="mt-1 text-sm text-red-600 dark:text-red-400">

@@ -565,6 +565,10 @@ export default function StudentsPage() {
                                                 <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
                                                     Yes
                                                 </span>
+                                            ) : student.onOff === "Conditional" ? (
+                                                <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800" title="Placed Off-Campus - Allowed in Drives">
+                                                    Conditional
+                                                </span>
                                             ) : (
                                                 <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
                                                     No

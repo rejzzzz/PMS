@@ -11,10 +11,26 @@ export interface IAdmin extends Document {
 
 const AdminSchema = new mongoose.Schema<IAdmin>(
     {
-        username: { type: String, required: false, unique: true, lowercase: true, sparse: true },
-        email: { type: String, required: true, unique: true, lowercase: true },
-        password: { type: String, required: false },
-        role: { type: String, default: "admin", enum: ["admin"] },
+        username: {
+            type: String,
+            required: [true, "Username is required"],
+            unique: true,
+            lowercase: true,
+            trim: true,
+        },
+        email: {
+            type: String,
+            required: [true, "Email is required"],
+            unique: true,
+            lowercase: true,
+            trim: true,
+        },
+        password: {
+            type: String,
+            required: [true, "Password is required"],
+            select: false,
+        },
+        role: { type: String, default: "admin", enum: ["admin"], immutable: true },
     },
     { timestamps: true }
 );

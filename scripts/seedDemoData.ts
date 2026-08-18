@@ -1,9 +1,11 @@
 // Seed demo data from raw/demoData.json into MongoDB
 // Usage:
-//   MONGODB_URI="mongodb://localhost:27017/yourdb" node scripts/seedDemoData.js
+//   pnpm seed:demo
 
 import { promises as fs } from "fs";
 import path from "path";
+import bcrypt from "bcryptjs";
+
 
 async function loadEnv() {
 	if (process.env.MONGODB_URI) return;
@@ -91,10 +93,17 @@ async function main() {
 		}
 	}
 
-	// 2) Students
-	// Upsert students by rollNumber, then build a map from demo _id -> ObjectId
+	// 2) Students — upsert by rollNumber
+	// Default password: the student's roll number (hashed).
+	// bcrypt is called directly here because updateOne bypasses Mongoose pre-save hooks.
 	for (const student of data.students || []) {
 		const doc = stripId(student);
+		// Only set password if the student doesn't already have one
+		const existing = await Student.findOne({ rollNumber: doc.rollNumber }).select("+password");
+		if (!existing?.password) {
+			const hashedPassword = await bcrypt.hash(doc.rollNumber, 10);
+			doc.password = hashedPassword;
+		}
 		await Student.updateOne(
 			{ rollNumber: doc.rollNumber },
 			{ $set: doc },

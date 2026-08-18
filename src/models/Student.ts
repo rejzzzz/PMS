@@ -25,7 +25,7 @@ export interface IStudent extends Document {
     eligibilityStatus?: "Yes" | "No" | "";
     attendance?: number;
     slpOnly?: boolean;
-    onOff?: "On Campus" | "Off Campus" | "";
+    onOff?: "On Campus" | "Off Campus" | "Conditional" | "";
     stipend?: number;
     slpFte?: boolean;
     fteOnly?: boolean;
@@ -100,7 +100,7 @@ const StudentSchema = new mongoose.Schema<IStudent>(
         eligibilityStatus: { type: String, enum: { values: ["Yes", "No", ""], message: "{VALUE} is not valid. Use Yes or No" } },
         attendance: { type: Number, min: [0, "Attendance cannot be negative"], max: [100, "Attendance cannot be more than 100%"] },
         slpOnly: { type: Boolean, default: false },
-        onOff: { type: String, enum: { values: ["On Campus", "Off Campus", ""], message: "{VALUE} is not valid. Use On Campus or Off Campus" } },
+        onOff: { type: String, enum: { values: ["On Campus", "Off Campus", "Conditional", ""], message: "{VALUE} is not valid. Use On Campus, Off Campus, or Conditional" } },
         stipend: { type: Number, min: [0, "Stipend cannot be negative"] },
         slpFte: { type: Boolean, default: false },
         fteOnly: { type: Boolean, default: false },
@@ -125,7 +125,8 @@ StudentSchema.pre("save", async function (next) {
 });
 
 StudentSchema.methods.comparePassword = async function (candidate: string) {
-    return bcrypt.compare(candidate, this.password as string);
+    if (!this.password) return false;
+    return bcrypt.compare(candidate, this.password);
 };
 
 const StudentModel: Model<IStudent> =

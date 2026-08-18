@@ -38,7 +38,6 @@ export const dbConfig = {
 export const authConfig = {
     jwtSecret: process.env.JWT_SECRET!,
     nextAuthSecret: process.env.NEXTAUTH_SECRET!,
-    devBypass: process.env.NEXTAUTH_DEV_BYPASS === "true",
 };
 
 // ─── App / Feature Flags ─────────────────────────────────────────────────────

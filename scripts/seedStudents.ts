@@ -3,6 +3,7 @@
 
 import { promises as fs } from "fs";
 import path from "path";
+import bcrypt from "bcryptjs";
 
 async function loadEnv() {
     if (process.env.MONGODB_URI) return;
@@ -263,6 +264,8 @@ async function main() {
     const startTime = Date.now();
     console.log("Starting student seeding...\n");
 
+    const defaultHashedPassword = await bcrypt.hash("student123", 10);
+
     const { dbConnect, Student, Company } = await loadModules();
 
     if (!process.env.MONGODB_URI) {
@@ -290,6 +293,7 @@ async function main() {
 
         for (let i = 1; i <= studentsPerBatch; i++) {
             const student = generateStudent(i, year, companies);
+            student.password = defaultHashedPassword;
             batchStudents.push(student);
         }
 

@@ -8,6 +8,7 @@ function getErrorMessage(error: unknown): string {
     return error instanceof Error ? error.message : "Unknown error";
 }
 
+// GET /api/admins — list all admins (admin only)
 export async function GET() {
     try {
         const session = await getServerSession(authOptions);
@@ -19,12 +20,10 @@ export async function GET() {
         }
 
         await dbConnect();
+        // Never return password field
         const admins = await Admin.find({}).sort({ createdAt: -1 });
 
-        return NextResponse.json({
-            success: true,
-            data: admins,
-        });
+        return NextResponse.json({ success: true, data: admins });
     } catch (error: unknown) {
         console.error("Error fetching admins:", error);
         return NextResponse.json(
@@ -34,6 +33,7 @@ export async function GET() {
     }
 }
 
+// POST /api/admins — create a new admin (admin only)
 export async function POST(req: Request) {
     try {
         const session = await getServerSession(authOptions);
@@ -45,38 +45,47 @@ export async function POST(req: Request) {
         }
 
         const body = await req.json();
-        const { email } = body;
+        const { username, email, password } = body;
 
-        if (!email) {
+        if (!username || !email || !password) {
             return NextResponse.json(
-                { success: false, message: "Email is required" },
+                { success: false, message: "username, email, and password are all required" },
                 { status: 400 }
             );
         }
 
         await dbConnect();
 
-        const existingAdmin = await Admin.findOne({ email: email.toLowerCase() });
-        if (existingAdmin) {
+        const existing = await Admin.findOne({
+            $or: [
+                { email: email.toLowerCase() },
+                { username: username.toLowerCase() },
+            ],
+        });
+
+        if (existing) {
             return NextResponse.json(
-                { success: false, message: "Admin with this email already exists" },
-                { status: 400 }
+                { success: false, message: "Admin with this email or username already exists" },
+                { status: 409 }
             );
         }
 
         const admin = new Admin({
+            username: username.toLowerCase(),
             email: email.toLowerCase(),
+            password, // hashed by pre-save hook
             role: "admin",
         });
 
         await admin.save();
 
-        return NextResponse.json({
-            success: true,
-            data: admin,
-            message: "Admin created successfully"
-        }, { status: 201 });
+        // Don't return password
+        const { password: _pw, ...safeAdmin } = admin.toObject();
 
+        return NextResponse.json(
+            { success: true, data: safeAdmin, message: "Admin created successfully" },
+            { status: 201 }
+        );
     } catch (error: unknown) {
         console.error("Error creating admin:", error);
         return NextResponse.json(

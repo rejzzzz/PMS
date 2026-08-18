@@ -157,22 +157,22 @@ export async function PATCH(
                 // Try to close the form by updating its settings
                 try {
                     const requestBody: forms_v1.Schema$BatchUpdateFormRequest =
-                        {
-                            requests: [
-                                {
-                                    updateSettings: {
-                                        settings: {
-                                            quizSettings: { isQuiz: false },
-                                            restrictions: { canSubmit: false },
-                                            customClosedFormMessage:
-                                                "This form is now closed. The deadline for submissions has passed.",
-                                        },
-                                        updateMask:
-                                            "restrictions.canSubmit,customClosedFormMessage",
-                                    },
+                    {
+                        requests: [
+                            {
+                                updateSettings: {
+                                    settings: {
+                                        quizSettings: { isQuiz: false },
+                                        restrictions: { canSubmit: false },
+                                        customClosedFormMessage:
+                                            "This form is now closed. The deadline for submissions has passed.",
+                                    } as any,
+                                    updateMask:
+                                        "restrictions.canSubmit,customClosedFormMessage",
                                 },
-                            ],
-                        };
+                            },
+                        ],
+                    };
 
                     await forms.forms.batchUpdate({
                         formId: formIdValue,
