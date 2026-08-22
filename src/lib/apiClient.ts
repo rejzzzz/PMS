@@ -18,12 +18,13 @@ export async function apiClient<T = any>(
     const { showSuccessToast, successMessage, ...fetchOptions } = options || {};
 
     try {
+        const { headers, ...restFetchOptions } = fetchOptions;
         const res = await fetch(url, {
             headers: {
                 "Content-Type": "application/json",
-                ...(fetchOptions.headers || {}),
+                ...(headers || {}),
             },
-            ...fetchOptions,
+            ...restFetchOptions,
         });
 
         const data: ApiResponse<T> = await res.json();

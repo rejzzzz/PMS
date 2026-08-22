@@ -1,0 +1,88 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.mts:12:31). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90mC:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation[39m
+
+[90mstderr[2m | src/app/api/students/resolve-roll-numbers/__tests__/route.test.ts[2m > [22m[2mPOST /api/students/resolve-roll-numbers[2m > [22m[2mshould return empty arrays when no roll numbers are provided
+[22m[39mError resolving roll numbers: Error: [Config] Missing required environment variables: NEXTAUTH_SECRET, JWT_SECRET
+→ Make sure .env.local is configured correctly.
+→ Current environment: test
+    at validateConfig (C:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation/src/lib/config.ts:65:15)
+    at dbConnect (C:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation/src/lib/dbConnect.ts:22:5)
+    at Module.POST (C:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation/src/app/api/students/resolve-roll-numbers/route.ts:15:15)
+[90m    at processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+    at C:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation/src/app/api/students/resolve-roll-numbers/__tests__/route.test.ts:32:21
+
+[90mstderr[2m | src/app/api/students/resolve-roll-numbers/__tests__/route.test.ts[2m > [22m[2mPOST /api/students/resolve-roll-numbers[2m > [22m[2mshould correctly resolve valid roll numbers and identify unresolved ones
+[22m[39mError resolving roll numbers: Error: [Config] Missing required environment variables: NEXTAUTH_SECRET, JWT_SECRET
+→ Make sure .env.local is configured correctly.
+→ Current environment: test
+    at validateConfig (C:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation/src/lib/config.ts:65:15)
+    at dbConnect (C:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation/src/lib/dbConnect.ts:22:5)
+    at Module.POST (C:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation/src/app/api/students/resolve-roll-numbers/route.ts:15:15)
+[90m    at processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+    at C:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation/src/app/api/students/resolve-roll-numbers/__tests__/route.test.ts:53:21
+    at [90mfile:///C:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation/[39mnode_modules/[4m.pnpm[24m/@vitest+runner@4.1.11/node_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:20
+
+[90mstderr[2m | src/app/api/students/resolve-roll-numbers/__tests__/route.test.ts[2m > [22m[2mPOST /api/students/resolve-roll-numbers[2m > [22m[2mshould handle malformed JSON
+[22m[39mError resolving roll numbers: Error: [Config] Missing required environment variables: NEXTAUTH_SECRET, JWT_SECRET
+→ Make sure .env.local is configured correctly.
+→ Current environment: test
+    at validateConfig (C:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation/src/lib/config.ts:65:15)
+    at dbConnect (C:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation/src/lib/dbConnect.ts:22:5)
+    at Module.POST (C:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation/src/app/api/students/resolve-roll-numbers/route.ts:15:15)
+[90m    at processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+    at C:/Users/hp/Desktop/College_Study/pms/Placement-cell-automation/src/app/api/students/resolve-roll-numbers/__tests__/route.test.ts:74:21
+
+ [31m❯[39m src/app/api/students/resolve-roll-numbers/__tests__/route.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 814[2mms[22m[39m
+[31m     [31m×[31m should return empty arrays when no roll numbers are provided[39m[32m 41[2mms[22m[39m
+[31m     [31m×[31m should correctly resolve valid roll numbers and identify unresolved ones[39m[32m 42[2mms[22m[39m
+     [32m✓[39m should handle malformed JSON[32m 5[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/app/api/students/resolve-roll-numbers/__tests__/route.test.ts[2m > [22mPOST /api/students/resolve-roll-numbers[2m > [22mshould return empty arrays when no roll numbers are provided
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m src/app/api/students/resolve-roll-numbers/__tests__/route.test.ts:[2m35:28[22m[39m
+    [90m 33|[39m         [35mconst[39m data [33m=[39m [35mawait[39m res[33m.[39m[34mjson[39m()[33m;[39m
+    [90m 34|[39m
+    [90m 35|[39m         [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 36|[39m         [34mexpect[39m(data[33m.[39msuccess)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 37|[39m         [34mexpect[39m(data[33m.[39mdata[33m.[39mresolved)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/app/api/students/resolve-roll-numbers/__tests__/route.test.ts[2m > [22mPOST /api/students/resolve-roll-numbers[2m > [22mshould correctly resolve valid roll numbers and identify unresolved ones
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m src/app/api/students/resolve-roll-numbers/__tests__/route.test.ts:[2m56:28[22m[39m
+    [90m 54|[39m         [35mconst[39m data [33m=[39m [35mawait[39m res[33m.[39m[34mjson[39m()[33m;[39m
+    [90m 55|[39m
+    [90m 56|[39m         [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 57|[39m         [34mexpect[39m(data[33m.[39msuccess)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 58|[39m         [34mexpect[39m(data[33m.[39mdata[33m.[39mresolved)[33m.[39m[34mtoHaveLength[39m([34m2[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 02:10:50
+[2m   Duration [22m 4.88s[2m (transform 103ms, setup 483ms, import 1.27s, tests 814ms, environment 1.92s)[22m
+

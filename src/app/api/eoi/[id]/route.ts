@@ -166,7 +166,7 @@ export async function PATCH(
                                         restrictions: { canSubmit: false },
                                         customClosedFormMessage:
                                             "This form is now closed. The deadline for submissions has passed.",
-                                    } as any,
+                                    } as forms_v1.Schema$FormSettings,
                                     updateMask:
                                         "restrictions.canSubmit,customClosedFormMessage",
                                 },

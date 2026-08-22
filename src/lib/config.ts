@@ -23,7 +23,7 @@ export const dbConfig = {
      * Prod: set in .env.production.local → e.g. mongodb+srv://.../pms-prod
      * Docker: mongodb://mongo:27017/pms-dev  (just change .env.local, no code change needed)
      */
-    uri: process.env.MONGODB_URI!,
+    get uri() { return process.env.MONGODB_URI!; },
 
     /**
      * App name tag passed to the MongoDB driver.
@@ -36,8 +36,8 @@ export const dbConfig = {
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 
 export const authConfig = {
-    jwtSecret: process.env.JWT_SECRET!,
-    nextAuthSecret: process.env.NEXTAUTH_SECRET!,
+    get jwtSecret() { return process.env.JWT_SECRET!; },
+    get nextAuthSecret() { return process.env.NEXTAUTH_SECRET!; },
 };
 
 // ─── App / Feature Flags ─────────────────────────────────────────────────────
