@@ -46,7 +46,7 @@ export default function EligibleStudentsModal({
             if (data.success) {
                 setStudents(data.data);
                 // Extract unique batches from strictly the eligible students
-                const batches = [...new Set(data.data.map((s: any) => s.passingOutYear).filter(Boolean))].sort((a: any, b: any) => b - a);
+                const batches = [...new Set(data.data.map((s: { passingOutYear: number }) => s.passingOutYear).filter(Boolean))].sort((a: number, b: number) => b - a);
                 setUniqueBatches(batches);
             } else {
                 toast.error(

@@ -1,20 +1,19 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import AddStudentModal from '../AddStudentModal';
-import { studentService } from '@/services/studentService';
 
 // No need to mock studentService for this component since it uses props
 
 describe('AddStudentModal', () => {
     const mockOnClose = vi.fn();
-    const mockOnSuccess = vi.fn();
+    const mockOnSubmit = vi.fn();
 
     beforeEach(() => {
         vi.resetAllMocks();
     });
 
     it('should render correctly when open', () => {
-        render(<AddStudentModal isOpen={true} onClose={mockOnClose} onSuccess={mockOnSuccess} />);
+        render(<AddStudentModal isOpen={true} onClose={mockOnClose} onSubmit={mockOnSubmit} isSubmitting={false} />);
         
         expect(screen.getByText('Add/Update Student')).toBeInTheDocument();
         expect(screen.getByLabelText(/^Name/i)).toBeInTheDocument();
@@ -23,13 +22,13 @@ describe('AddStudentModal', () => {
     });
 
     it('should not render when closed', () => {
-        render(<AddStudentModal isOpen={false} onClose={mockOnClose} onSuccess={mockOnSuccess} />);
+        render(<AddStudentModal isOpen={false} onClose={mockOnClose} onSubmit={mockOnSubmit} isSubmitting={false} />);
         
         expect(screen.queryByText('Add New Student')).not.toBeInTheDocument();
     });
 
     it('should call onClose when cancel is clicked', () => {
-        render(<AddStudentModal isOpen={true} onClose={mockOnClose} onSuccess={mockOnSuccess} />);
+        render(<AddStudentModal isOpen={true} onClose={mockOnClose} onSubmit={mockOnSubmit} isSubmitting={false} />);
         
         fireEvent.click(screen.getByText('Cancel'));
         expect(mockOnClose).toHaveBeenCalledTimes(1);

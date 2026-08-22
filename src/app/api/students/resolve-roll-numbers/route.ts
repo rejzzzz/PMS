@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
         ).lean();
 
         const foundByRoll = new Map(
-            students.map((student: any) => [normalizeRoll(student.rollNumber || ""), student]),
+            students.map((student: { rollNumber?: string; [key: string]: unknown }) => [normalizeRoll(student.rollNumber || ""), student]),
         );
 
         const found = uniqueRolls

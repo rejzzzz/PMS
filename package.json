@@ -14,7 +14,10 @@
         "seed:admins": "npx tsx scripts/seedAdmins.ts",
         "seed:prod": "cross-env NODE_ENV=production npx tsx scripts/seedDemoData.ts",
         "test": "vitest run",
-        "test:watch": "vitest"
+        "test:unit": "vitest run --project unit",
+        "test:integration": "vitest run --project integration",
+        "test:watch": "vitest",
+        "test:coverage": "vitest run --coverage"
     },
     "dependencies": {
         "bcryptjs": "^3.0.2",

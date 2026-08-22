@@ -108,7 +108,7 @@ export default function RecruitmentProcessPage({
         }
     };
 
-    const startRenameRound = (roundItem: any) => {
+    const startRenameRound = (roundItem: { _id: string; name?: string }) => {
         setEditingRoundId(roundItem._id);
         setEditingRoundName(roundItem.name || "");
     };

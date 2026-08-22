@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import { vi } from 'vitest';
+import './tests/setup/mocks';
 
 // Set test environment variables required by NextAuth and config
 process.env.NEXTAUTH_SECRET = 'test-secret';

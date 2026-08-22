@@ -5,10 +5,10 @@ import { IStudentData, IStudentQueryFilters } from "@/types/student";
 
 export function useStudents(filters?: IStudentQueryFilters) {
     const paramsKey = JSON.stringify(filters || {});
-    
+
     const { data, error, isLoading, mutate } = useSWR(
         ["/api/students", paramsKey],
-        () => studentService.getStudents(filters)
+        () => studentService.getStudents(filters),
     );
 
     return {
@@ -17,7 +17,7 @@ export function useStudents(filters?: IStudentQueryFilters) {
         page: data?.page || 1,
         totalPages: data?.totalPages || 1,
         isLoading,
-        isError: error,
+        error,
         mutate,
     };
 }
