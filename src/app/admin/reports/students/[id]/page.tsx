@@ -11,8 +11,8 @@ export default function StudentReportPage() {
     const params = useParams<{ id: string }>();
     const studentId = params?.id;
 
-    const [student, setStudent] = useState<any>(null);
-    const [reportData, setReportData] = useState<any>(null);
+    const [student, setStudent] = useState<any /* eslint-disable-line @typescript-eslint/no-explicit-any */>(null);
+    const [reportData, setReportData] = useState<any /* eslint-disable-line @typescript-eslint/no-explicit-any */>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {

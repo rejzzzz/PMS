@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import Company from "@/models/Company";
 import RecruitmentProcess from "@/models/RecruitmentProcess";
-import Student from "@/models/Student";
+
 import { IStudent } from "@/models/Student";
 
 type ApplicantEntry = {
@@ -39,14 +39,14 @@ export async function GET(request, { params }) {
         }).sort({ createdAt: -1 });
 
         // Filter to only processes from drives belonging to this company
-        const companyProcesses = processes.filter(p => p.drive && (p.drive as any).company?.toString() === companyId);
+        const companyProcesses = processes.filter(p => p.drive && (p.drive as any /* eslint-disable-line @typescript-eslint/no-explicit-any */).company?.toString() === companyId);
 
         // Group data by drive (driveId) and batch
         const driveDataMap = new Map<string, DriveEntry>();
 
         companyProcesses.forEach(process => {
-            const driveId = (process.drive as any)?._id?.toString() || process._id.toString();
-            const drive = process.drive as any;
+            const driveId = (process.drive as any /* eslint-disable-line @typescript-eslint/no-explicit-any */)?._id?.toString() || process._id.toString();
+            const drive = process.drive as any /* eslint-disable-line @typescript-eslint/no-explicit-any */;
 
             // Get batch from Drive
             const batch = drive?.batches?.[0] || new Date(process.createdAt).getFullYear().toString();

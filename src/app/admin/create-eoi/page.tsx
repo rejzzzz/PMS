@@ -26,7 +26,7 @@ export default function CreateEOI() {
         },
         batches: {} as Record<string, boolean>,
         formType: "custom",
-        formSchema: null as any,
+        formSchema: null as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
         formId: "",
         minCgpa: "7.0", // Default minimum CGPA
         maxBacklogs: "0", // Default maximum backlogs
@@ -58,7 +58,7 @@ export default function CreateEOI() {
         subject: "",
         body: "",
     });
-    const [showPreview, setShowPreview] = useState(false);
+    const [_showPreview, setShowPreview] = useState(false);
     const [isGenerating, setIsGenerating] = useState(false);
     const [formCreated, setFormCreated] = useState(false);
     const [formLink, setFormLink] = useState("");

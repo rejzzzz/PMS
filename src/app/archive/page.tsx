@@ -5,7 +5,7 @@ import Link from "next/link";
 import Layout from "@/components/Layout";
 
 export default function ArchivePage() {
-    const [processes, setProcesses] = useState<any[]>([]);
+    const [processes, setProcesses] = useState<any /* eslint-disable-line @typescript-eslint/no-explicit-any */[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 

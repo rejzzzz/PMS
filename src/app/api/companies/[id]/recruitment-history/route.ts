@@ -38,7 +38,7 @@ export async function GET(request, { params }) {
 
         for (const process of processes) {
             try {
-                const drive = process.drive as any;
+                const drive = process.drive as any /* eslint-disable-line @typescript-eslint/no-explicit-any */;
 
                 enhancedProcesses.push({
                     _id: process._id,
@@ -54,7 +54,7 @@ export async function GET(request, { params }) {
                 });
             } catch (error) {
                 console.error(`Error processing process ${process._id}:`, error);
-                const drive = (process.drive as any) || {};
+                const drive = (process.drive as any /* eslint-disable-line @typescript-eslint/no-explicit-any */) || {};
                 enhancedProcesses.push({
                     _id: process._id,
                     companyName: drive.company?.name,

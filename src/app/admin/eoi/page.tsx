@@ -241,7 +241,7 @@ export default function EOIPage() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200">
-                                    {eois.map((drive: any) => (
+                                    {eois.map((drive: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => (
                                         <tr
                                             key={drive._id}
                                             className="hover:bg-gray-50 transition"

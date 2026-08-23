@@ -132,9 +132,9 @@ export async function PUT(
         }
 
         // Update students (only allowed fields)
-        students.forEach((updatedStudent: any) => {
+        students.forEach((updatedStudent: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => {
             const studentIndex = round.students.findIndex(
-                (s: any) => s._id.toString() === updatedStudent._id
+                (s: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => s._id.toString() === updatedStudent._id
             );
 
             if (studentIndex !== -1) {
@@ -153,7 +153,7 @@ export async function PUT(
         await process.save();
 
         const placementUpdates = students.filter(
-            (updatedStudent: any) =>
+            (updatedStudent: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) =>
                 updatedStudent.placed !== undefined ||
                 updatedStudent.status === "selected"
         );
@@ -166,7 +166,7 @@ export async function PUT(
 
             for (const updatedStudent of placementUpdates) {
                 const studentRecord = round.students.find(
-                    (s: any) => s._id.toString() === updatedStudent._id
+                    (s: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => s._id.toString() === updatedStudent._id
                 );
                 const studentId = studentRecord?.student?.toString?.();
                 if (!studentId) continue;

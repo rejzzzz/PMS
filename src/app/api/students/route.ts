@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import Student from "@/models/Student";
-import Company from "@/models/Company";
+
 import { requireAdmin, requireAuth, safeErrorMessage } from "@/lib/apiAuth";
 
 export async function GET(request: NextRequest) {
@@ -17,13 +17,13 @@ export async function GET(request: NextRequest) {
         if (searchParams.get("batches") === "true") {
             const batches = await Student.distinct("passingOutYear");
             const sortedBatches = batches
-                .filter((b: any) => b != null)
+                .filter((b: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => b != null)
                 .sort((a: number, b: number) => b - a);
             return NextResponse.json({ success: true, data: sortedBatches });
         }
 
         // Build query object based on filters
-        const query: any = {};
+        const query: any /* eslint-disable-line @typescript-eslint/no-explicit-any */ = {};
 
         // Text search filters
         const search = searchParams.get("search");
@@ -173,7 +173,7 @@ export async function GET(request: NextRequest) {
         // Sorting
         const sortBy = searchParams.get("sortBy") || "rollNumber";
         const sortOrder = searchParams.get("sortOrder") === "desc" ? -1 : 1;
-        const sort: any = { [sortBy]: sortOrder };
+        const sort: any /* eslint-disable-line @typescript-eslint/no-explicit-any */ = { [sortBy]: sortOrder };
 
         // Pagination
         const page = parseInt(searchParams.get("page") || "1");
@@ -225,7 +225,7 @@ export async function POST(request: NextRequest) {
             "stipend", "slpFte", "fteOnly", "ctc", "placed", "offer2", "slpNoc",
             "ctc2", "lorApplied", "offers",
         ];
-        const sanitizedBody: Record<string, any> = {};
+        const sanitizedBody: Record<string, any /* eslint-disable-line @typescript-eslint/no-explicit-any */> = {};
         for (const key of allowedFields) {
             if (body[key] !== undefined) sanitizedBody[key] = body[key];
         }

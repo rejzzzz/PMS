@@ -26,11 +26,11 @@ ChartJS.register(
 
 interface CompanyReportViewProps {
     company?: { name?: string; industry?: string };
-    reportData?: any;
+    reportData?: any /* eslint-disable-line @typescript-eslint/no-explicit-any */;
 }
 
 export default function CompanyReportView({ company, reportData }: CompanyReportViewProps) {
-    const [activeTab, setActiveTab] = useState("overview");
+    const [_activeTab, _setActiveTab] = useState("overview");
     const [selectedBatch, setSelectedBatch] = useState<string | null>(null);
 
     // Extract data

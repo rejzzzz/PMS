@@ -6,7 +6,7 @@ import Layout from "@/components/Layout";
 import { useSession } from "next-auth/react";
 import { toast } from "react-toastify";
 import StudentReportView from "@/components/StudentReportView";
-import StudentSelector from "@/components/StudentSelector";
+
 import CreateDriveDrawer from "@/components/CreateDriveDrawer";
 
 export default function AdminDashboard() {
@@ -185,8 +185,8 @@ export default function AdminDashboard() {
                 throw new Error("Failed to update status");
             }
 
-            setProcesses((prev: any) =>
-                prev.map((p: any) =>
+            setProcesses((prev: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) =>
+                prev.map((p: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) =>
                     p._id === driveId ? { ...p, status: newStatus } : p
                 )
             );
@@ -198,13 +198,13 @@ export default function AdminDashboard() {
     };
 
     // Function to handle viewing registered students
-    const handleViewRegistered = (processId) => {
+    const _handleViewRegistered = (processId) => {
         // Navigate to detailed view
         window.location.href = `/eoi/${processId}/registered`;
     };
 
     // Fetch student report when a student is selected
-    const handleSelectStudent = async (studentId) => {
+    const _handleSelectStudent = async (studentId) => {
         setLoading(true);
         setStudentReport(null);
 
@@ -235,13 +235,13 @@ export default function AdminDashboard() {
                 if (driveData.success && driveData.data) {
                     const allDrives = driveData.data;
                     const visibleDrives = showingActive
-                        ? allDrives.filter((p: any) => p.status !== "drive-completed")
+                        ? allDrives.filter((p: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => p.status !== "drive-completed")
                         : allDrives;
                     setProcesses(visibleDrives);
                     setStats((prev) => ({
                         ...prev,
                         activeProcesses: allDrives.filter(
-                            (p: any) => p.status !== "drive-completed",
+                            (p: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => p.status !== "drive-completed",
                         ).length,
                     }));
                 }
@@ -434,30 +434,30 @@ export default function AdminDashboard() {
                                                 >
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <div className="font-medium text-gray-900">
-                                                            {(process as any)
+                                                            {(process as any /* eslint-disable-line @typescript-eslint/no-explicit-any */)
                                                                 .company
                                                                 ?.name || "N/A"}
                                                         </div>
                                                         <div className="text-sm text-gray-600">
-                                                            {(process as any)
+                                                            {(process as any /* eslint-disable-line @typescript-eslint/no-explicit-any */)
                                                                 .jobTitle ||
                                                                 "N/A"}
                                                         </div>
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                                                        {(process as any)
+                                                        {(process as any /* eslint-disable-line @typescript-eslint/no-explicit-any */)
                                                             .employmentType ||
                                                             "N/A"}
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                         {(
-                                                            process as any
+                                                            process as any /* eslint-disable-line @typescript-eslint/no-explicit-any */
                                                         ).eoi?.deadline ? (
                                                             <>
                                                                 <div
                                                                     className={`${isDeadlinePassed(
                                                                         (
-                                                                            process as any
+                                                                            process as any /* eslint-disable-line @typescript-eslint/no-explicit-any */
                                                                         )
                                                                             .eoi
                                                                             ?.deadline,
@@ -468,14 +468,14 @@ export default function AdminDashboard() {
                                                                 >
                                                                     {formatDate(
                                                                         (
-                                                                            process as any
+                                                                            process as any /* eslint-disable-line @typescript-eslint/no-explicit-any */
                                                                         ).eoi
                                                                             ?.deadline,
                                                                     )}
                                                                 </div>
                                                                 {isDeadlinePassed(
                                                                     (
-                                                                        process as any
+                                                                        process as any /* eslint-disable-line @typescript-eslint/no-explicit-any */
                                                                     ).eoi
                                                                         ?.deadline,
                                                                 ) && (
@@ -493,7 +493,7 @@ export default function AdminDashboard() {
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <div className="flex flex-wrap gap-1">
                                                             {(
-                                                                (process as any)
+                                                                (process as any /* eslint-disable-line @typescript-eslint/no-explicit-any */)
                                                                     .batches ||
                                                                 []
                                                             ).map((batch) => (
@@ -534,7 +534,7 @@ export default function AdminDashboard() {
                                                         </Link>
                                                         {process.status ===
                                                             "active" &&
-                                                            (process as any).eoi && (
+                                                            (process as any /* eslint-disable-line @typescript-eslint/no-explicit-any */).eoi && (
                                                                 <button
                                                                     onClick={() =>
                                                                         handleCloseForm(

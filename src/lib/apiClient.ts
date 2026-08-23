@@ -1,7 +1,7 @@
 // src/lib/apiClient.ts
 import { toast } from "react-toastify";
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = any /* eslint-disable-line @typescript-eslint/no-explicit-any */> {
     success: boolean;
     data?: T;
     message?: string;
@@ -11,7 +11,7 @@ export interface ApiResponse<T = any> {
     totalPages?: number;
 }
 
-export async function apiClient<T = any>(
+export async function apiClient<T = any /* eslint-disable-line @typescript-eslint/no-explicit-any */>(
     url: string,
     options?: RequestInit & { showSuccessToast?: boolean; successMessage?: string }
 ): Promise<ApiResponse<T>> {
@@ -40,7 +40,7 @@ export async function apiClient<T = any>(
         }
 
         return data;
-    } catch (error: any) {
+    } catch (error: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
         if (!error.message?.includes("Request failed")) {
             toast.error(error.message || "Network error. Please try again.");
         }

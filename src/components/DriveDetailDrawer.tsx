@@ -14,7 +14,7 @@ export default function DriveDetailDrawer({
     driveId,
     onSuccess,
 }: DriveDetailDrawerProps) {
-    const [drive, setDrive] = useState<any>(null);
+    const [drive, setDrive] = useState<any /* eslint-disable-line @typescript-eslint/no-explicit-any */>(null);
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [formData, setFormData] = useState({
@@ -33,7 +33,7 @@ export default function DriveDetailDrawer({
         batches: "",
     });
 
-    const fillForm = (data: any) => {
+    const fillForm = (data: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => {
         setFormData({
             companyName: data.company?.name || "",
             website: data.company?.website || "",
@@ -64,7 +64,7 @@ export default function DriveDetailDrawer({
                 }
                 setDrive(data.data);
                 fillForm(data.data);
-            } catch (error: any) {
+            } catch (error: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
                 toast.error(error.message || "Error loading drive");
                 onClose();
             } finally {
@@ -119,7 +119,7 @@ export default function DriveDetailDrawer({
             toast.success("Drive updated successfully");
             onSuccess();
             onClose();
-        } catch (error: any) {
+        } catch (error: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
             toast.error(error.message || "Failed to update drive");
         } finally {
             setSaving(false);

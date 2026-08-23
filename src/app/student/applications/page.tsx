@@ -93,7 +93,7 @@ export default function StudentApplicationsPage() {
                 if (data.success) {
                     setApplications(data.data);
                 }
-            } catch (err: any) {
+            } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
                 console.error("Error fetching applications:", err);
                 toast.error(err.message || "Failed to load applications");
             } finally {

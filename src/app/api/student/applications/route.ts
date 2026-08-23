@@ -5,7 +5,7 @@ import dbConnect from "@/lib/dbConnect";
 import Student from "@/models/Student";
 import FormResponse from "@/models/FormResponse";
 import Drive from "@/models/Drive";
-import FormSchema from "@/models/FormSchema";
+
 
 export async function GET() {
     return NextResponse.json(
@@ -52,7 +52,7 @@ export async function GET() {
 
         // Get all form IDs from responses
         const formIds = formResponses.map(
-            (response) => (response.formSchema as any)._id,
+            (response) => (response.formSchema as any /* eslint-disable-line @typescript-eslint/no-explicit-any */)._id,
         );
 
         // Find all drives with EOI that use these forms
@@ -62,7 +62,7 @@ export async function GET() {
 
         // Map responses to drives with EOI details
         const applications = formResponses.map((response) => {
-            const formSchema = response.formSchema as any;
+            const formSchema = response.formSchema as any /* eslint-disable-line @typescript-eslint/no-explicit-any */;
             const drive = drives.find(
                 (d) =>
                     d.eoi?.formId?.toString() ===

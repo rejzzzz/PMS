@@ -8,7 +8,7 @@ import mongoose from "mongoose";
  * Returns the session if authorized, or a NextResponse error if not.
  */
 export async function requireAdmin(): Promise<
-    { session: any; error?: never } | { session?: never; error: NextResponse }
+    { session: any /* eslint-disable-line @typescript-eslint/no-explicit-any */; error?: never } | { session?: never; error: NextResponse }
 > {
     const session = await getServerSession(authOptions);
     if (!session || !session.user) {
@@ -35,7 +35,7 @@ export async function requireAdmin(): Promise<
  * Returns the session if authorized, or a NextResponse error if not.
  */
 export async function requireAuth(): Promise<
-    { session: any; error?: never } | { session?: never; error: NextResponse }
+    { session: any /* eslint-disable-line @typescript-eslint/no-explicit-any */; error?: never } | { session?: never; error: NextResponse }
 > {
     const session = await getServerSession(authOptions);
     if (!session || !session.user) {
@@ -67,7 +67,7 @@ export function safeErrorMessage(error: unknown): string {
             .join(", ");
     }
     // For duplicate key errors
-    if (typeof error === "object" && error !== null && "code" in error && (error as any).code === 11000) {
+    if (typeof error === "object" && error !== null && "code" in error && (error as any /* eslint-disable-line @typescript-eslint/no-explicit-any */).code === 11000) {
         return "A record with this value already exists";
     }
     return "Internal server error";

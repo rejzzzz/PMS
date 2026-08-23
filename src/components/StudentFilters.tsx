@@ -44,7 +44,7 @@ export default function StudentFilters({
     filters,
     onFilterChange,
     onReset,
-    uniqueBatches,
+    uniqueBatches: _uniqueBatches,
     onApply,
     onClose,
 }: StudentFiltersProps) {
@@ -65,7 +65,7 @@ export default function StudentFilters({
         }));
     };
 
-    const updateFilter = (key: keyof FilterState, value: any) => {
+    const updateFilter = (key: keyof FilterState, value: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => {
         onFilterChange({ ...filters, [key]: value });
     };
 

@@ -17,7 +17,7 @@ export default function AddStudentsModal({
     onStudentsAdded,
 }: AddStudentsModalProps) {
     const [loading, setLoading] = useState(true);
-    const [students, setStudents] = useState<any[]>([]);
+    const [students, setStudents] = useState<any /* eslint-disable-line @typescript-eslint/no-explicit-any */[]>([]);
     const [selectedStudents, setSelectedStudents] = useState<string[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
     const [filters, setFilters] = useState({

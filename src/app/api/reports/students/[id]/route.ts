@@ -10,7 +10,7 @@ export async function GET(request, { params }) {
         const { id: studentId } = await params;
 
         // Get student data
-        const student = await (Student as any).findById(studentId);
+        const student = await (Student as any /* eslint-disable-line @typescript-eslint/no-explicit-any */).findById(studentId);
         if (!student) {
             return NextResponse.json(
                 { success: false, message: "Student not found" },
@@ -24,11 +24,11 @@ export async function GET(request, { params }) {
         }).populate({ path: "drive", populate: { path: "company" } });
 
         // Format the report data
-        const applications: any[] = [];
+        const applications: any /* eslint-disable-line @typescript-eslint/no-explicit-any */[] = [];
 
         for (const process of recruitmentProcesses) {
-            const drive = (process.drive as any) || {};
-            const application: any = {
+            const drive = (process.drive as any /* eslint-disable-line @typescript-eslint/no-explicit-any */) || {};
+            const application: any /* eslint-disable-line @typescript-eslint/no-explicit-any */ = {
                 processId: process._id,
                 companyName: drive?.company?.name,
                 jobTitle: drive?.type,

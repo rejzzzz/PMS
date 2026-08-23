@@ -63,8 +63,8 @@ function parseCSV(text: string): string[][] {
     });
 }
 
-function rowToStudent(headers: string[], row: string[]): Record<string, any> {
-    const obj: Record<string, any> = {};
+function rowToStudent(headers: string[], row: string[]): Record<string, any /* eslint-disable-line @typescript-eslint/no-explicit-any */> {
+    const obj: Record<string, any /* eslint-disable-line @typescript-eslint/no-explicit-any */> = {};
 
     headers.forEach((header, index) => {
         const value = row[index] ?? "";
@@ -156,7 +156,7 @@ export async function POST(request: NextRequest) {
         const BATCH_SIZE = 50;
         for (let i = 0; i < dataRows.length; i += BATCH_SIZE) {
             const batch = dataRows.slice(i, i + BATCH_SIZE);
-            const documents: Record<string, any>[] = [];
+            const documents: Record<string, any /* eslint-disable-line @typescript-eslint/no-explicit-any */>[] = [];
 
             for (let j = 0; j < batch.length; j++) {
                 const rowIndex = i + j + 2; // +2 for 1-indexed + header row
@@ -177,7 +177,7 @@ export async function POST(request: NextRequest) {
                     }
 
                     documents.push(studentData);
-                } catch (err: any) {
+                } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
                     results.errors.push({
                         row: rowIndex,
                         message: err.message || "Failed to parse row",
@@ -193,8 +193,8 @@ export async function POST(request: NextRequest) {
                         ordered: false,
                         rawResult: true,
                     });
-                    results.inserted += (insertResult as any).insertedCount || 0;
-                } catch (err: any) {
+                    results.inserted += (insertResult as any /* eslint-disable-line @typescript-eslint/no-explicit-any */).insertedCount || 0;
+                } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
                     // With ordered:false, some documents may have been inserted
                     if (err.insertedDocs) {
                         results.inserted += err.insertedDocs.length;

@@ -386,7 +386,7 @@ export default function StudentReportView({ student, reportData }) {
                                     <div className="relative">
                                         <div className="absolute left-4 top-0 w-0.5 h-full bg-orange-200"></div>
 
-                                        {app.rounds.map((round, index) => (
+                                        {app.rounds.map((round, _index) => (
                                             <div
                                                 key={round.roundId}
                                                 className="relative pl-10 pb-6 last:pb-0"

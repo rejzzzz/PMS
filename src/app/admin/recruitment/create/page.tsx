@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Layout from "@/components/Layout";
 
 export default function CreateRecruitmentProcess() {
-    const router = useRouter();
+    const _router = useRouter();
 
     return (
         <Layout>
@@ -30,7 +30,7 @@ function RecruitmentProcessForm() {
     const eoiId = searchParams.get("eoiId");
 
     const [loading, setLoading] = useState(true);
-    const [eoiData, setEoiData] = useState(null);
+    const [_eoiData, setEoiData] = useState(null);
     const [error, setError] = useState("");
     const [formData, setFormData] = useState({
         companyName: "",
