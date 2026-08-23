@@ -22,7 +22,7 @@ export default function StudentProfilePage() {
                 } else {
                     setError(data.message);
                 }
-            } catch (err) {
+            } catch (_err) {
                 setError("Failed to fetch student data");
             } finally {
                 setLoading(false);

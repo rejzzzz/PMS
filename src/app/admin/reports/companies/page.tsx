@@ -10,7 +10,7 @@ import Link from "next/link";
 
 export default function CompanyReportsPage() {
     const [companies, setCompanies] = useState([]);
-    const [selectedCompany, setSelectedCompany] = useState(null);
+    const [_selectedCompany, setSelectedCompany] = useState(null);
     const [loading, setLoading] = useState(false);
     const [companyReport, setCompanyReport] = useState(null);
 

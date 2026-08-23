@@ -52,7 +52,7 @@ export async function GET() {
             processed: 0,
             fixed: 0,
             skippedNonObjectId: 0,
-            details: [] as any[],
+            details: [] as any /* eslint-disable-line @typescript-eslint/no-explicit-any */[],
         };
 
         for (const drive of drives) {

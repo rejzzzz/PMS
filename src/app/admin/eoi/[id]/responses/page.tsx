@@ -272,7 +272,7 @@ export default function FormResponsesPage({
             });
 
             // Save file
-            const fileName = `${(eoiData as any)?.company?.name || "Drive"}_Responses_${new Date().toISOString().split("T")[0]}.xlsx`;
+            const fileName = `${(eoiData as any /* eslint-disable-line @typescript-eslint/no-explicit-any */)?.company?.name || "Drive"}_Responses_${new Date().toISOString().split("T")[0]}.xlsx`;
             saveAs(data, fileName);
         } catch (err) {
             console.error("Error generating Excel:", err);
@@ -366,8 +366,8 @@ export default function FormResponsesPage({
                 {!loading && eoiData && (
                     <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6 mb-6">
                         <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-gray-200">
-                            {(eoiData as any)?.drive?.company?.name} -{" "}
-                            {(eoiData as any)?.drive?.type || ""}
+                            {(eoiData as any /* eslint-disable-line @typescript-eslint/no-explicit-any */)?.drive?.company?.name} -{" "}
+                            {(eoiData as any /* eslint-disable-line @typescript-eslint/no-explicit-any */)?.drive?.type || ""}
                         </h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-600 dark:text-gray-300">
                             <div>

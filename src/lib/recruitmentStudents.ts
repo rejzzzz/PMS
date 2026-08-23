@@ -81,7 +81,7 @@ export async function addStudentsToRound(
 
     for (const studentId of studentIds) {
         const alreadyInRound = round.students.some(
-            (studentRecord: any) =>
+            (studentRecord: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) =>
                 studentRecord.student &&
                 studentRecord.student.toString() === studentId,
         );

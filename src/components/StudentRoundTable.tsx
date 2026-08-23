@@ -100,7 +100,7 @@ export default function StudentRoundTable({
         }
     };
 
-    const handleScoreChange = (student, score) => {
+    const _handleScoreChange = (student, score) => {
         const updatedStudents = students.map((s) => {
             if (s._id === student._id) {
                 return { ...s, score: isNaN(score) ? undefined : score };

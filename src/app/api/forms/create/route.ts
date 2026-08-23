@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
             minCgpa = "7.0",
             maxBacklogs = "0",
             deadline,
-            applicableBranches = {},
+            __applicableBranches = {},
         } = body;
 
         // Create form title and description

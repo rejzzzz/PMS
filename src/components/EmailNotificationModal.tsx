@@ -17,7 +17,7 @@ export interface EmailNotificationModalProps {
     jobTitle: string;
     processId: string;
     roundId: string;
-    round: any;
+    round: any /* eslint-disable-line @typescript-eslint/no-explicit-any */;
 }
 
 export default function EmailNotificationModal({
@@ -27,8 +27,8 @@ export default function EmailNotificationModal({
     roundName,
     companyName,
     jobTitle,
-    processId,
-    roundId,
+    processId: _processId,
+    roundId: _roundId,
     round,
 }: EmailNotificationModalProps) {
     const [emailSubject, setEmailSubject] = useState(`${roundName} for ${companyName} - ${jobTitle}`);

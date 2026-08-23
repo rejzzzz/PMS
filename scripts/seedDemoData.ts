@@ -23,7 +23,7 @@ async function loadEnv() {
 			}
 		});
 		console.log("Loaded environment from .env.local");
-	} catch (err) {
+	} catch (_err) {
 		console.warn("Could not load .env.local, relying on system environment.");
 	}
 }
@@ -48,9 +48,10 @@ async function readDemoData() {
 	return JSON.parse(raw);
 }
 
-function stripId(obj) {
+function stripId(obj: Record<string, unknown>) {
 	if (!obj) return obj;
-	const { _id, ...rest } = obj;
+	const rest = { ...obj };
+	delete rest._id;
 	return rest;
 }
 
@@ -86,7 +87,7 @@ async function main() {
 			{ $set: doc },
 			{ upsert: true }
 		);
-		const saved = await Company.findOne({ name: doc.name }).lean() as any;
+		const saved = await Company.findOne({ name: doc.name }).lean() as { _id: unknown; name: string } | null;
 		if (saved) {
 			companyIdMapByName.set(saved.name, saved._id);
 			summary.companiesUpserted += 1;
@@ -101,7 +102,7 @@ async function main() {
 		// Only set password if the student doesn't already have one
 		const existing = await Student.findOne({ rollNumber: doc.rollNumber }).select("+password");
 		if (!existing?.password) {
-			const hashedPassword = await bcrypt.hash(doc.rollNumber, 10);
+			const hashedPassword = await bcrypt.hash(String(doc.rollNumber), 10);
 			doc.password = hashedPassword;
 		}
 		await Student.updateOne(
@@ -113,10 +114,10 @@ async function main() {
 	}
 
 	// Fetch inserted/updated students to map demo ids to actual ObjectIds
-	const rollNumbers = (data.students || []).map((s) => s.rollNumber);
+	const rollNumbers = (data.students || []).map((s: { rollNumber: string }) => s.rollNumber);
 	const dbStudents = await Student.find({ rollNumber: { $in: rollNumbers } })
 		.select({ rollNumber: 1 })
-		.lean() as any[];
+		.lean() as { rollNumber: string; _id: unknown }[];
 	const studentByRoll = new Map(dbStudents.map((s) => [s.rollNumber, s]));
 	const demoStudentIdToObjectId = new Map();
 	for (const s of data.students || []) {
@@ -130,7 +131,7 @@ async function main() {
 	for (const eoi of data.eois || []) {
 		const doc = stripId(eoi);
 		await EOI.updateOne({ formId: doc.formId }, { $set: doc }, { upsert: true });
-		const saved = await EOI.findOne({ formId: doc.formId }).lean() as any;
+		const saved = await EOI.findOne({ formId: doc.formId }).lean() as { _id: unknown } | null;
 		if (saved) {
 			demoEoiIdToObjectId.set(eoi._id, saved._id);
 			summary.eoisUpserted += 1;
@@ -149,7 +150,7 @@ async function main() {
 		}
 
 		// Copy and transform rounds
-		const rounds = (rp.rounds || []).map((rnd) => {
+		const rounds = (rp.rounds || []).map((rnd: { _id?: unknown; students?: { student: string; [key: string]: unknown }[]; [key: string]: unknown }) => {
 			const { _id: _rid, students = [], ...restRound } = rnd;
 			const transformedStudents = (students || [])
 				.map((sr) => {
@@ -178,7 +179,7 @@ async function main() {
 			{ upsert: true }
 		);
 
-		const savedRp = await RecruitmentProcess.findOne({ eoi: eoiId }).lean() as any;
+		const savedRp = await RecruitmentProcess.findOne({ eoi: eoiId }).lean() as { _id: unknown } | null;
 		if (savedRp) {
 			// back-link to EOI
 			await EOI.updateOne(

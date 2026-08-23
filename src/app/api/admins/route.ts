@@ -80,7 +80,7 @@ export async function POST(req: Request) {
         await admin.save();
 
         // Don't return password
-        const { password: _pw, ...safeAdmin } = admin.toObject();
+        const { password: __password, ...safeAdmin } = admin.toObject();
 
         return NextResponse.json(
             { success: true, data: safeAdmin, message: "Admin created successfully" },

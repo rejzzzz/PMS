@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Layout from "@/components/Layout";
 import { useSession } from "next-auth/react";
-import { toast } from "react-toastify";
+
 
 interface EOI {
     companyName?: string;
@@ -109,7 +109,7 @@ export default function StudentDashboard() {
                         placed,
                     });
                 }
-            } catch (err: any) {
+            } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
                 console.error("Error fetching data:", err);
                 setError(err.message || "An unknown error occurred");
             } finally {

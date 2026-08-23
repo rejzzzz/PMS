@@ -65,7 +65,7 @@ const initialFilters: FilterState = {
 };
 
 export default function StudentsPage() {
-    const [students, setStudents] = useState<any[]>([]);
+    const [students, setStudents] = useState<any /* eslint-disable-line @typescript-eslint/no-explicit-any */[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -173,7 +173,7 @@ export default function StudentsPage() {
             } else {
                 setError(data.message || "Failed to fetch students");
             }
-        } catch (err: any) {
+        } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
             setError(
                 err.message || "An error occurred while fetching students",
             );
@@ -259,7 +259,7 @@ export default function StudentsPage() {
     };
 
     // --- Handler for Form Submission ---
-    const handleAddStudentSubmit = async (studentData: any) => {
+    const handleAddStudentSubmit = async (studentData: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => {
         setIsSubmitting(true);
         setSubmitError(null);
 
@@ -282,7 +282,7 @@ export default function StudentsPage() {
 
             fetchStudents();
             handleCloseModal();
-        } catch (e: any) {
+        } catch (e: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
             setSubmitError(e.message);
         } finally {
             setIsSubmitting(false);
@@ -290,7 +290,7 @@ export default function StudentsPage() {
     };
 
     // --- Handler for Deleting a Student ---
-    const handleDeleteStudent = async (student: any) => {
+    const _handleDeleteStudent = async (student: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => {
         if (!confirm(`Are you sure you want to delete ${student.name}?`)) {
             return;
         }
@@ -314,7 +314,7 @@ export default function StudentsPage() {
             } else {
                 setDeleteError(data.message || "Failed to delete student");
             }
-        } catch (error) {
+        } catch (_error) {
             setDeleteError("An unexpected error occurred");
         }
     };

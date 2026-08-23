@@ -21,7 +21,7 @@ async function loadEnv() {
             }
         });
         console.log("Loaded environment from .env.local");
-    } catch (err) {
+    } catch (_err) {
         console.warn(
             "Could not load .env.local, relying on system environment.",
         );
@@ -154,7 +154,43 @@ const genders = ["Male", "Female", "Other"] as const;
 const eligibilityStatuses = ["Yes", "No", ""] as const;
 const onOffStatuses = ["On Campus", "Off Campus", ""] as const;
 
-function generateStudent(index: number, year: number, companies: any[]) {
+interface GeneratedOffer {
+    company: unknown;
+    type: string;
+    stipend?: number;
+    ctc?: number;
+}
+
+interface GeneratedStudent {
+    rollNumber: string;
+    name: string;
+    passingOutYear: number;
+    branch: string;
+    gender: string;
+    cgpa: number;
+    backlogs: number;
+    mobile: string;
+    email: string;
+    placementOpted: boolean;
+    petStatuses: { t1: boolean; t2: boolean; t3: boolean };
+    eligibilityStatus: string;
+    attendance: number;
+    slpOnly: boolean;
+    fteOnly: boolean;
+    lorApplied: boolean;
+    password?: string;
+    role: string;
+    placed?: boolean;
+    onOff?: string;
+    stipend?: number;
+    slpFte?: boolean;
+    ctc?: number;
+    offer2?: boolean;
+    ctc2?: number;
+    offers?: GeneratedOffer[];
+}
+
+function generateStudent(index: number, year: number, companies: { _id: unknown }[]): GeneratedStudent {
     const rollNumber = `S${year}${String(index).padStart(4, "0")}`;
     const firstName = randomElement(firstNames);
     const lastName = randomElement(lastNames);
@@ -192,7 +228,7 @@ function generateStudent(index: number, year: number, companies: any[]) {
         eligibilityStatus === "Yes" &&
         randomBoolean(placementProbability);
 
-    const student: any = {
+    const student: GeneratedStudent = {
         rollNumber,
         name,
         passingOutYear: year + 4,
@@ -242,7 +278,7 @@ function generateStudent(index: number, year: number, companies: any[]) {
         for (let i = 0; i < numOffers && companies.length > 0; i++) {
             const company = randomElement(companies);
             const offerType = randomElement(["Internship", "Full-Time", "PPO"]);
-            const offer: any = {
+            const offer: GeneratedOffer = {
                 company: company._id,
                 type: offerType,
             };

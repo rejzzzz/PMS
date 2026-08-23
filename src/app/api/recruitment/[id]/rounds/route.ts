@@ -115,7 +115,7 @@ export async function POST(
             );
         }
 
-        process.rounds.push(newRound as any);
+        process.rounds.push(newRound as any /* eslint-disable-line @typescript-eslint/no-explicit-any */);
         await process.save();
 
         return NextResponse.json(

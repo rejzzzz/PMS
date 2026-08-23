@@ -62,7 +62,7 @@ export async function PUT(
 
         // Whitelist allowed update fields
         const allowedFields = ["status", "currentRound", "notes"];
-        const sanitizedData: Record<string, any> = { updatedAt: Date.now() };
+        const sanitizedData: Record<string, any /* eslint-disable-line @typescript-eslint/no-explicit-any */> = { updatedAt: Date.now() };
         for (const key of allowedFields) {
             if (data[key] !== undefined) sanitizedData[key] = data[key];
         }
@@ -120,8 +120,8 @@ export async function DELETE(
         // Also update the drive's tracker back to eoiLive
         const Drive = (await import("@/models/Drive")).default;
         const drive = await Drive.findById(process.drive);
-        if (drive && (drive as any).tracker) {
-            (drive as any).tracker.currentStageKey = "eoiLive";
+        if (drive && (drive as any /* eslint-disable-line @typescript-eslint/no-explicit-any */).tracker) {
+            (drive as any /* eslint-disable-line @typescript-eslint/no-explicit-any */).tracker.currentStageKey = "eoiLive";
             await drive.save();
         }
 

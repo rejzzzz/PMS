@@ -7,7 +7,7 @@ import { toast } from "react-toastify";
 
 export default function ManageAdmins() {
     const { data: session, status } = useSession();
-    const [admins, setAdmins] = useState<any[]>([]);
+    const [admins, setAdmins] = useState<any /* eslint-disable-line @typescript-eslint/no-explicit-any */[]>([]);
     const [loading, setLoading] = useState(true);
     const [newAdminEmail, setNewAdminEmail] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);

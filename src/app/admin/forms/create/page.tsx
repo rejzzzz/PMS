@@ -168,7 +168,7 @@ export default function CreateFormPage() {
 
                 {/* Form Fields */}
                 <div className="space-y-4">
-                    {fields.map((field, index) => (
+                    {fields.map((field, _index) => (
                         <div key={field.id} className="bg-white shadow-sm rounded-lg p-6 border border-gray-200 hover:shadow-md transition-shadow relative group">
                             {/* Drag Handle (Visual Only for now) */}
                             <div className="absolute top-2 left-1/2 transform -translate-x-1/2 text-gray-300 cursor-move opacity-0 group-hover:opacity-100">

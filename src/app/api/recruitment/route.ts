@@ -12,7 +12,7 @@ type DriveTracker = {
     };
 };
 
-export async function GET() {
+export async function GET(_request: NextRequest) {
     try {
         const auth = await requireAuth();
         if (auth.error) return auth.error;

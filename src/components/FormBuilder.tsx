@@ -143,7 +143,7 @@ export default function FormBuilder({ initialTitle = "Untitled Form", onClose, o
                     </div>
 
                     <div className="space-y-4">
-                        {fields.map((field, index) => (
+                        {fields.map((field, _index) => (
                             <div key={field.id} className="bg-white shadow-sm rounded-lg p-6 border border-gray-200 hover:shadow-md transition-shadow relative">
                                 <div className="flex flex-col md:flex-row gap-4 mb-4">
                                     <div className="flex-grow">

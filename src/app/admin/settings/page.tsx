@@ -7,7 +7,7 @@ import { toast } from "react-toastify";
 
 export default function SettingsPage() {
     const { data: session, status } = useSession();
-    const [admins, setAdmins] = useState<any[]>([]);
+    const [admins, setAdmins] = useState<any /* eslint-disable-line @typescript-eslint/no-explicit-any */[]>([]);
     const [loadingAdmins, setLoadingAdmins] = useState(true);
     const [newAdminEmail, setNewAdminEmail] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);

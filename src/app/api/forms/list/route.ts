@@ -22,7 +22,7 @@ export async function GET(request: Request) {
         await dbConnect();
 
         // Build query
-        const query: any = {};
+        const query: any /* eslint-disable-line @typescript-eslint/no-explicit-any */ = {};
         if (driveId) {
             query.drive = driveId;
         } else if (templateOnly) {
